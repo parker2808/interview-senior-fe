@@ -31,17 +31,18 @@ Needs a content tree: pulled `.data/content` (`CONTENT_REPO_TOKEN` or `CONTENT_L
 
 ### `context-check.sh`
 
-Ensures `PROJECT_CONTEXT.md` exists at HEAD and was updated when non-`docs/` files change (docs-only exempt). Label `skip-context` bypasses CI only.
+Ensures `PROJECT_CONTEXT.md` exists at HEAD and was updated when the diff vs base includes paths outside `docs/`. Only changes under `docs/` are exempt (see `.github/scripts/context-check.sh`: `grep -v '^docs/'`). Root files such as `CLAUDE.md`, `AGENTS.md`, `README.md`, and `.claude/**` are **not** exempt. Label `skip-context` bypasses CI only.
+
+## Which steps when
+
+Follow **AGENTS.md** → **Navigation and checks** for required commands (`npm ci`, `npm test` before a PR, `npm run build` for app/build changes, `npm run data:validate` for content-shape changes, `context-check.sh` after commit). This skill does not relax those rules.
+
+- Content-shape edits: always `data:validate` plus a coordinated data PR when applicable.
+- Report **NOT RUN** only when the brief or environment blocks a step (missing content token for `build`, etc.).
 
 ## Browser / PDF
 
 Do not launch Chrome for checks unless both `--use-mock-keychain` and `--password-store=basic` are set; otherwise mark browser-dependent steps **NOT RUN**.
-
-## Scope-specific shortcuts
-
-- Docs-only under `docs/` and agent markdown: context check still recommended; full `npm test`/`build` optional if no app change (state what you skipped).
-- Content-shape edits: always `data:validate` + coordinated data PR.
-- App-only: `npm test`; `build` when routes, Nitro, or Nuxt config change.
 
 ## Related skills
 

@@ -17,19 +17,23 @@ From repo root:
 npm run data:validate
 ```
 
-Equivalent: `node scripts/validate-content.mjs`. Optional root override:
+Equivalent: `node scripts/validate-content.mjs`. Content root resolution (first match wins):
+
+1. `CONTENT_DIR` environment variable
+2. `process.argv[2]` (directory path argument)
+3. Default `.data/content` beside `scripts/`
 
 ```bash
 CONTENT_DIR=/path/to/fixture-tree node scripts/validate-content.mjs
+# or
+node scripts/validate-content.mjs /path/to/fixture-tree
 ```
-
-Or pass a directory as `argv[2]` (see script header).
 
 ## What it checks
 
 `scripts/validate-content.mjs` walks the content tree and:
 
-- Requires knowledge-base docs (except `index.json`), **30** files under `plan/days/`, plan resources, Q&A bank, and optional practice/design blocks.
+- Requires knowledge-base docs (except `index.json`), **30** files under `plan/days/`, Q&A bank. Each file under `plan/resources/` is validated when present (empty/missing directory skips resources). When a `practice/` tree exists (`meta.json`, `index.json`, or `steps/`), validates `practice/meta.json`, optional `practice/index.json`, step JSON under `practice/steps/`, then `practice/design/` when applicable via `validatePracticeTree()`.
 - Enforces required fields per document type (KB `slug`, `sections`, plan day `studyLinks`, `algorithm`, etc.).
 - Recursively verifies every `Localized` object has non-empty `en` and `vi` when either side is non-empty.
 

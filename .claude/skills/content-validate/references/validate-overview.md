@@ -14,12 +14,12 @@ Missing root → exit 1 with `Content directory not found`.
 | --- | --- |
 | `knowledge-base/*.json` | Each doc needs `slug`, `title`, `summary`, `category`, `order`, `sections` |
 | `plan/days/*.json` | Exactly 30 day files; required day fields; optional `lab` stub |
-| `plan/resources/*.json` | `id`, `title`, `sections` |
+| `plan/resources/*.json` | Each file validated if any exist; no files when directory missing |
 | `plan/meta.json` | Optional; localized if present |
 | `qna/categories.json`, `qna/questions.json` | Non-empty arrays |
-| `practice/design/` | Validated only when `index.json` exists |
+| `practice/` | When `practice/` exists and has `meta.json`, `index.json`, or `steps/`, requires `meta.json`, step files, milestone wiring; optional `index.json`. Always ends with `validatePracticeDesign()` (design gallery when `practice/design/index.json` exists). When `practice/` is absent or has no step tree, only design validation runs if applicable. |
 
-Errors accumulate in an array and print before exit 1. Success prints nothing and exits 0.
+Errors accumulate in an array and print before exit 1. Success prints `Content OK (<root>)` and exits 0.
 
 ## Pull vs validate
 
