@@ -32,6 +32,9 @@ Every existing gate and ban remains mandatory: green CI or the required local ga
 - Keep `pages/` thin, features in `src/modules/`, server helpers in `server/utils/`, schema in `schema/`, and UI strings in `i18n/locales/`. Follow `STRUCTURE.md`.
 - Vietnamese must read naturally. Mobile tables scroll inside the table; the page never scrolls sideways.
 
+## Skills
+- Repo-local task skills live in `.claude/skills/<name>/SKILL.md` (name = folder, lowercase-hyphen). Read a skill when its frontmatter matches the task; skills wrap existing docs and scripts and do not override this file, gates, or merge policy.
+
 ## Safety
 - Never commit secrets, Parker's personal email or phone, or private repository names. Use `<email>`, `<phone>`, `<private-content-repo>`, and `<private-memory-repo>`.
 - Never invent facts or metrics; mark unknowns **(uncertain)**.

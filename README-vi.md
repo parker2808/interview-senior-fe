@@ -8,6 +8,19 @@ App Nuxt để **ôn phỏng vấn Senior Frontend**: knowledge base song ngữ,
 
 **Live:** [parker-interview-senior-fe.vercel.app](https://parker-interview-senior-fe.vercel.app)
 
+## Bắt đầu tại đây (agent)
+
+| Tài liệu | Mục đích |
+| --- | --- |
+| [AGENTS.md](./AGENTS.md) | Quy tắc, kiểm tra và quy trình chuẩn |
+| [PROJECT_CONTEXT.md](./PROJECT_CONTEXT.md) | Sự thật dự án, cấm, mục mở, changelog |
+| [STRUCTURE.md](./STRUCTURE.md) | Bố cục và đặt tên module |
+| [docs/README.md](./docs/README.md) | Mục lục thư mục `docs/` |
+| [docs/LESSONS.md](./docs/LESSONS.md) | Nhật ký bài học |
+| [docs/specs/](./docs/specs/) | Spec tính năng |
+
+Skill cho agent: xem [.claude/skills/](.claude/skills/) (mỗi skill một `SKILL.md`).
+
 ## Tính năng
 
 - **Knowledge base** — 23 chủ đề vi/en (gồm giáo trình backend), sidebar, tìm full-text, TOC lồng heading

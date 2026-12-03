@@ -6,6 +6,19 @@ Nuxt app for **Senior Frontend interview prep**: a bilingual knowledge base, a 3
 
 **Live:** [parker-interview-senior-fe.vercel.app](https://parker-interview-senior-fe.vercel.app)
 
+## Start here (agents)
+
+| Doc | Use |
+| --- | --- |
+| [AGENTS.md](./AGENTS.md) | Canonical rules, checks, workflow |
+| [PROJECT_CONTEXT.md](./PROJECT_CONTEXT.md) | Facts, bans, open items, changelog |
+| [STRUCTURE.md](./STRUCTURE.md) | Module layout and naming |
+| [docs/README.md](./docs/README.md) | Index of `docs/` |
+| [docs/LESSONS.md](./docs/LESSONS.md) | Lessons log |
+| [docs/specs/](./docs/specs/) | Feature specs |
+
+Agent skills: see [.claude/skills/](.claude/skills/) (`SKILL.md` per skill).
+
 ## Features
 
 - **Knowledge base** — 23 vi/en topics (including a backend learning path), sidebar, full-text search, nested heading TOC

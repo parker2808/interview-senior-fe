@@ -57,6 +57,7 @@
 - FDE route and optional content endpoint are paired with a separate data PR. Merge data first, app second only after Parker's approval. Fresh offline reload is not supported; search continues on an already loaded page.
 - Backend guide PR #43 documents the round-five EN/VI guide on the existing route and new 23rd catalog entry (22 on `main`); it depends on content PR #65. The paired content now distinguishes local Prisma lab output from expected/live behavior. Neither PR may be merged or deployed to production independently. No route, scope or feature-flag behavior changes.
 - Agent rules: `AGENTS.md` is canonical; `AGENT_RULES.md` points to it. `docs/LESSONS.md` records new lessons. Branch and secret-scan guardrails are in place.
+- Docs rollout (branch `docs/agent-presentation-skills`): README start-here table, `docs/README.md` index, `CLAUDE.md` entry, `.claude/skills/` for content validation, bilingual content, plan changes, and local gate — docs only; no runtime change until merged.
 - PR #34 review fixes: context-file existence check, accurate CI wording, private source placeholder, and corrected auth/local-dev descriptions.
 - (uncertain) anything not confirmed by Parker is listed here before acting on it.
 
@@ -84,5 +85,6 @@ Older and full entries: `docs/CHANGELOG_ARCHIVE.md` (read only when needed).
 - 2026-10-31 — Added `AGENT_RULES.md` linked from `AGENTS.md`.
 
 ## Changelog
+- 2026-12-04: Agent presentation and skills — README start-here links, `docs/README.md`, `CLAUDE.md`, and `.claude/skills/` (content-validate, bilingual-content, plan-rewrite, nuxt-local-gate); documentation only.
 - 2026-11-22: Graphify refresh (auto weekly, parker bot).
 - 2026-11-15: Graphify refresh (auto weekly, parker bot).
