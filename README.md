@@ -17,7 +17,7 @@ Nuxt app for **Senior Frontend interview prep**: a bilingual knowledge base, a 3
 | [docs/LESSONS.md](./docs/LESSONS.md) | Lessons log |
 | [docs/specs/](./docs/specs/) | Feature specs |
 
-Agent skills: see [.claude/skills/](.claude/skills/) (`SKILL.md` per skill).
+Agent skills: see [.agents/skills/](.agents/skills/) (`SKILL.md` per skill).
 
 ## Features
 

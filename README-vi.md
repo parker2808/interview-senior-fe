@@ -19,7 +19,7 @@ App Nuxt để **ôn phỏng vấn Senior Frontend**: knowledge base song ngữ,
 | [docs/LESSONS.md](./docs/LESSONS.md) | Nhật ký bài học |
 | [docs/specs/](./docs/specs/) | Spec tính năng |
 
-Skill cho agent: xem [.claude/skills/](.claude/skills/) (mỗi skill một `SKILL.md`).
+Skill cho agent: xem [.agents/skills/](.agents/skills/) (mỗi skill một `SKILL.md`).
 
 ## Tính năng
 

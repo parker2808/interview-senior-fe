@@ -33,7 +33,14 @@ Every existing gate and ban remains mandatory: green CI or the required local ga
 - Vietnamese must read naturally. Mobile tables scroll inside the table; the page never scrolls sideways.
 
 ## Skills
-- Repo-local task skills live in `.claude/skills/<name>/SKILL.md` (name = folder, lowercase-hyphen). Read a skill when its frontmatter matches the task; skills wrap existing docs and scripts and do not override this file, gates, or merge policy.
+
+- **Repo-local skills:** `.agents/skills/<name>/SKILL.md` (Agent Skills standard; name = folder, lowercase-hyphen). `.claude/skills` is a **relative symlink** to `../.agents/skills` for Claude Code only; do not treat it as a second canonical tree.
+- **Core skills (user-level):** `~/.agents/skills` (installed from `<private-memory-repo>` via `scripts/install-skills.sh` when Parker approves). `~/.claude/skills` and `~/.cursor/skills` should point at the same tree (symlink or copy per the agent-neutral skills runbook in that repo).
+- **How to load:** When your agent has a skill loader, use it when a skill description matches the task. Otherwise open the `SKILL.md` path directly.
+- **Authority:** Skills never override `AGENTS.md`, CI gates, or repo rules in this file; skills are not authority or proof of live state.
+- **CLAUDE.md:** Points to `AGENTS.md` only; keep Claude-specific entry there, not duplicate Skills wording.
+
+Prefer **content-validate**, **bilingual-content**, **plan-rewrite**, and **nuxt-local-gate** for this repository; for shared hygiene steps, use the core skills **local-gate-first**, **secrets-hygiene**, and **docs-sync-for-pr** by name only.
 
 ## Safety
 - Never commit secrets, Parker's personal email or phone, or private repository names. Use `<email>`, `<phone>`, `<private-content-repo>`, and `<private-memory-repo>`.
