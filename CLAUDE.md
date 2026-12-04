@@ -6,4 +6,4 @@ Before a PR, follow the local checks listed under **Navigation and checks** in A
 
 Never merge to `main` until Parker says **merge**.
 
-Task-specific agent skills live under [.claude/skills/](.claude/skills/); open a skill’s `SKILL.md` when the task matches its description.
+Skills: see [AGENTS.md#skills](AGENTS.md#skills).
