@@ -62,6 +62,7 @@
 - (uncertain) anything not confirmed by Parker is listed here before acting on it.
 
 ## 9. Changelog
+- 2026-12-04: Agent-neutral skills — repo-local skills moved to `.agents/skills/`, `.claude/skills` is a relative symlink, AGENTS.md `## Skills` updated; documentation only.
 - 2026-11-18: Document Parker’s task-scoped full decision authority in AGENTS.md and link it from the README; all existing gates remain mandatory. No runtime change.
 
 - 2026-11-15: Added edit-only JD archive/restore handoffs, server-gated archived listing and copyable bot-command fallback without web mutations.
@@ -85,7 +86,6 @@ Older and full entries: `docs/CHANGELOG_ARCHIVE.md` (read only when needed).
 - 2026-10-31 — Added `AGENT_RULES.md` linked from `AGENTS.md`.
 
 ## Changelog
-- 2026-12-04: Agent-neutral skills — repo-local skills moved to `.agents/skills/`, `.claude/skills` is a relative symlink, AGENTS.md `## Skills` updated; documentation only.
 - 2026-12-04: Agent presentation and skills — README start-here links, `docs/README.md`, `CLAUDE.md`, and `.claude/skills/` (content-validate, bilingual-content, plan-rewrite, nuxt-local-gate); documentation only.
 - 2026-11-22: Graphify refresh (auto weekly, parker bot).
 - 2026-11-15: Graphify refresh (auto weekly, parker bot).
