@@ -86,6 +86,7 @@ Older and full entries: `docs/CHANGELOG_ARCHIVE.md` (read only when needed).
 - 2026-10-31 — Added `AGENT_RULES.md` linked from `AGENTS.md`.
 
 ## Changelog
+- 2026-12-06: Graphify refresh (auto weekly, parker bot).
 - 2026-12-04: Agent presentation and skills — README start-here links, `docs/README.md`, `CLAUDE.md`, and `.claude/skills/` (content-validate, bilingual-content, plan-rewrite, nuxt-local-gate); documentation only.
 - 2026-11-22: Graphify refresh (auto weekly, parker bot).
 - 2026-11-15: Graphify refresh (auto weekly, parker bot).
