@@ -1,0 +1,1649 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141d1c">
+<meta name="robots" content="noindex">
+<title>Ôn phỏng vấn FE: React hoặc Angular, dự án tài chính</title>
+<script>try{var t=localStorage.getItem('fid-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<style>
+:root{
+  color-scheme: light;
+  --bg:#f4f6f5; --surface:#ffffff; --surface-2:#eaf0ee; --surface-3:#f8faf9;
+  --text:#15211f; --muted:#4d5c59; --border:#d5dedb; --border-strong:#b7c4c0;
+  --accent:#0b5f59; --accent-ink:#ffffff; --accent-soft:#dcefeb;
+  --p0:#9a3412; --p0-bg:#ffedd5; --p1:#1d4ed8; --p1-bg:#dbeafe; --p2:#475569; --p2-bg:#e2e8f0;
+  --ok:#166534; --ok-bg:#dcfce7; --warn:#854d0e; --warn-bg:#fef9c3; --bad:#9f1239; --bad-bg:#ffe4e6;
+  --code-bg:#0f1a19; --code-text:#e3efec; --code-border:#1f3230;
+  --shadow:0 1px 2px rgba(15,30,28,.06), 0 4px 14px rgba(15,30,28,.05);
+  --radius:14px;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --topbar-h:56px;
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#0d1413; --surface:#141d1c; --surface-2:#1b2725; --surface-3:#111918;
+  --text:#e6efec; --muted:#a3b3af; --border:#283734; --border-strong:#3a4d49;
+  --accent:#6fd3c7; --accent-ink:#06201d; --accent-soft:#16332f;
+  --p0:#fdba74; --p0-bg:#3b2314; --p1:#93c5fd; --p1-bg:#172a4a; --p2:#cbd5e1; --p2-bg:#27313d;
+  --ok:#86efac; --ok-bg:#13301f; --warn:#fde047; --warn-bg:#332c0c; --bad:#fda4af; --bad-bg:#3b1520;
+  --code-bg:#0a100f; --code-text:#dcebe7; --code-border:#223330;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --bg:#0d1413; --surface:#141d1c; --surface-2:#1b2725; --surface-3:#111918;
+    --text:#e6efec; --muted:#a3b3af; --border:#283734; --border-strong:#3a4d49;
+    --accent:#6fd3c7; --accent-ink:#06201d; --accent-soft:#16332f;
+    --p0:#fdba74; --p0-bg:#3b2314; --p1:#93c5fd; --p1-bg:#172a4a; --p2:#cbd5e1; --p2-bg:#27313d;
+    --ok:#86efac; --ok-bg:#13301f; --warn:#fde047; --warn-bg:#332c0c; --bad:#fda4af; --bad-bg:#3b1520;
+    --code-bg:#0a100f; --code-text:#dcebe7; --code-border:#223330;
+    --shadow:0 1px 2px rgba(0,0,0,.4);
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;scroll-behavior:smooth;scroll-padding-top:calc(var(--topbar-h) + 12px)}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto} *{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.6;overflow-wrap:anywhere}
+a{color:var(--accent);text-underline-offset:2px}
+code{font-family:var(--mono);font-size:.88em;background:var(--surface-2);padding:.08em .35em;border-radius:5px;overflow-wrap:anywhere}
+pre code{background:none;padding:0;font-size:.84rem;line-height:1.55;overflow-wrap:normal}
+button,summary,input,label.chk{touch-action:manipulation}
+button,summary{-webkit-user-select:none;user-select:none}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+.skip{position:absolute;left:-9999px;top:0;background:var(--accent);color:var(--accent-ink);padding:10px 14px;z-index:100}
+.skip:focus{left:8px;top:8px}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:40;background:var(--surface);border-bottom:1px solid var(--border);padding-top:env(safe-area-inset-top)}
+.topbar-in{max-width:1240px;margin:0 auto;min-height:var(--topbar-h);display:flex;align-items:center;gap:8px;padding:6px max(12px,env(safe-area-inset-right)) 6px max(12px,env(safe-area-inset-left))}
+.brand{font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px;color:var(--text);text-decoration:none;margin-right:auto;min-width:0}
+.brand .dot{width:10px;height:10px;border-radius:50%;background:var(--accent);flex:none}
+.brand span.t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn{min-height:44px;min-width:44px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);border-radius:10px;padding:6px 12px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:active{background:var(--surface-2)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.small{min-height:44px;font-size:13px;padding:4px 10px}
+.progress-mini{display:none;align-items:center;gap:6px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+@media (min-width:560px){.progress-mini{display:flex}}
+.progress-mini .bar{width:64px}
+
+/* layout */
+.layout{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:20px;padding:16px max(12px,env(safe-area-inset-right)) 64px max(12px,env(safe-area-inset-left))}
+.toc{display:none}
+@media (min-width:1024px){
+  .layout{grid-template-columns:280px minmax(0,1fr);padding-top:24px}
+  .toc{display:block;position:sticky;top:calc(var(--topbar-h) + 16px);align-self:start;max-height:calc(100dvh - var(--topbar-h) - 32px);overflow:auto;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px}
+  .toc-mobile{display:none!important}
+}
+.toc h2{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:4px 8px 8px}
+.toc ol,.toc-mobile ol{list-style:none;margin:0;padding:0}
+.toc-mobile li a{display:flex;align-items:center;min-height:44px;padding:8px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:15px}
+.toc-mobile li.sub a{padding-left:24px;font-size:14.5px;color:var(--muted)}
+.toc li a{display:flex;gap:8px;align-items:flex-start;padding:9px 8px;min-height:44px;border-radius:8px;color:var(--text);text-decoration:none;font-size:14.5px;line-height:1.35}
+.toc li.sub a{padding-left:22px;font-size:14px;color:var(--muted)}
+.toc li a.here{background:var(--accent-soft);color:var(--accent);font-weight:600}
+@media (hover:hover) and (pointer:fine){.toc li a:hover{background:var(--surface-2)}}
+.toc-mobile{margin:0 0 14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius)}
+.toc-mobile>summary{min-height:48px;padding:10px 14px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:space-between}
+.toc-mobile nav{padding:0 8px 8px;max-height:60dvh;overflow:auto}
+main{min-width:0}
+
+/* hero */
+.hero{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:20px 18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0 auto 0 0;width:6px;background:var(--accent)}
+.kicker{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin:0 0 6px}
+h1{font-size:clamp(24px,5.4vw,36px);line-height:1.2;margin:0 0 10px;letter-spacing:-.01em}
+.lead{font-size:17px;margin:0 0 14px;color:var(--text)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0 0}
+@media (min-width:720px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.stat{background:var(--surface-3);border:1px solid var(--border);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font-size:20px;line-height:1.2;color:var(--accent)}
+.stat span{font-size:13px;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center;font-size:14px;color:var(--muted)}
+
+/* sections */
+section.sec{margin-top:22px;scroll-margin-top:calc(var(--topbar-h) + 12px)}
+.sec-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px}
+.sec-head h2{font-size:clamp(20px,4.4vw,26px);line-height:1.25;margin:0;letter-spacing:-.01em}
+.sec-head .num{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:36px;padding:0 8px;border-radius:10px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:16px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.card + .card{margin-top:12px}
+h3{font-size:18px;line-height:1.35;margin:18px 0 8px}
+h4{font-size:16px;margin:14px 0 6px}
+p{margin:0 0 10px}
+ul,ol{margin:0 0 10px;padding-left:22px}
+li{margin:3px 0}
+li::marker{color:var(--accent)}
+
+/* collapsible topic */
+details.topic{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-top:10px;box-shadow:var(--shadow)}
+details.topic>summary{list-style:none;cursor:pointer;min-height:56px;padding:12px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-weight:700;font-size:17px;border-radius:var(--radius)}
+details.topic>summary::-webkit-details-marker{display:none}
+details.topic>summary .chev{margin-left:auto;width:10px;height:10px;border-right:2.5px solid var(--muted);border-bottom:2.5px solid var(--muted);transform:rotate(45deg);transition:transform .15s;flex:none;margin-right:4px}
+details.topic[open]>summary .chev{transform:rotate(-135deg)}
+details.topic[open]>summary{border-bottom:1px solid var(--border);border-radius:var(--radius) var(--radius) 0 0}
+details.topic>.body{padding:14px}
+details.topic[id]{scroll-margin-top:calc(var(--topbar-h) + 12px)}
+
+/* chips */
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700;line-height:1;padding:5px 8px;border-radius:999px;white-space:nowrap}
+.chip.p0{color:var(--p0);background:var(--p0-bg)}
+.chip.p1{color:var(--p1);background:var(--p1-bg)}
+.chip.p2{color:var(--p2);background:var(--p2-bg)}
+.chip.ok{color:var(--ok);background:var(--ok-bg)}
+.chip.warn{color:var(--warn);background:var(--warn-bg)}
+.chip.bad{color:var(--bad);background:var(--bad-bg)}
+.chip.vue{color:var(--accent);background:var(--accent-soft)}
+
+/* callouts */
+.callout{border:1px solid var(--border);border-left:4px solid var(--accent);background:var(--surface-3);border-radius:10px;padding:12px 14px;margin:10px 0}
+.callout.warn{border-left-color:var(--p0)}
+.callout.bad{border-left-color:var(--bad)}
+.callout.ok{border-left-color:var(--ok)}
+.callout .lbl{display:block;font-weight:700;margin-bottom:2px}
+.callout>:last-child{margin-bottom:0}
+
+/* vue note */
+.vnote{display:flex;gap:10px;align-items:flex-start;background:var(--accent-soft);border-radius:10px;padding:10px 12px;margin:10px 0;font-size:15px}
+.vnote .tag{flex:none;font-size:12px;font-weight:800;color:var(--accent-ink);background:var(--accent);border-radius:6px;padding:3px 6px;margin-top:2px}
+.vnote p{margin:0}
+
+/* code */
+.code{position:relative;margin:10px 0}
+.code .cap{font-size:13px;color:var(--muted);margin:0 0 4px;font-weight:600}
+pre{margin:0;background:var(--code-bg);color:var(--code-text);border:1px solid var(--code-border);border-radius:10px;padding:12px 14px;overflow-x:auto;-webkit-overflow-scrolling:touch;tab-size:2}
+pre code{color:inherit}
+.tok-k{color:#c4b5fd}.tok-s{color:#86efac}.tok-c{color:#94a3b8;font-style:italic}.tok-n{color:#fcd34d}
+:root[data-theme="light"] .tok-k{color:#c4b5fd}
+.code .copy{position:absolute;right:6px;top:6px;min-height:36px;min-width:44px;font-size:12.5px;padding:2px 8px;border-radius:8px;border:1px solid #3a4d49;background:#162321;color:#dcebe7;cursor:pointer}
+.code.has-cap .copy{top:26px}
+
+/* tables */
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px 0;border:1px solid var(--border);border-radius:10px}
+.tw .hint{display:none}
+table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:520px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--border)}
+th{background:var(--surface-2);font-weight:700;font-size:13.5px}
+tr:last-child td{border-bottom:0}
+td code,th code{font-size:.85em}
+table.cmp td:first-child{font-weight:600}
+@media (max-width:640px){
+  .tw.stack{overflow:visible;border:0}
+  .tw.stack table{min-width:0;display:block}
+  .tw.stack thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .tw.stack tbody,.tw.stack tr{display:block}
+  .tw.stack tr{background:var(--surface-3);border:1px solid var(--border);border-radius:10px;margin-bottom:8px;padding:4px 0}
+  .tw.stack td{display:grid;grid-template-columns:minmax(84px,34%) minmax(0,1fr);gap:8px;border-bottom:1px dashed var(--border);padding:7px 10px}
+  .tw.stack td:last-child{border-bottom:0}
+  .tw.stack td::before{content:attr(data-label);font-weight:700;color:var(--muted);font-size:13px}
+}
+
+/* checklists */
+.checks{list-style:none;padding:0;margin:6px 0 10px}
+.checks li{margin:0}
+label.chk{display:flex;gap:10px;align-items:flex-start;min-height:44px;padding:8px 6px;border-radius:8px;cursor:pointer}
+label.chk input{flex:none;width:22px;height:22px;margin:2px 0 0;accent-color:var(--accent);cursor:pointer}
+label.chk span{flex:1}
+label.chk input:checked + span{color:var(--muted);text-decoration:line-through;text-decoration-thickness:1px}
+.day{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-top:10px;box-shadow:var(--shadow);overflow:hidden}
+.day-h{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--surface-2);border-bottom:1px solid var(--border)}
+.day-h .d{flex:none;width:40px;height:40px;border-radius:12px;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;font-weight:800}
+.day-h h3{margin:0;font-size:17px;flex:1}
+.day-h .cnt{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.day .body{padding:8px 10px 12px}
+.day .practice{margin:6px 6px 0;padding:10px 12px;border-radius:10px;background:var(--surface-3);border:1px dashed var(--border-strong);font-size:15px}
+.bar{height:8px;border-radius:999px;background:var(--surface-2);overflow:hidden;border:1px solid var(--border)}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+.progress-box{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 4px}
+.progress-box .bar{flex:1;min-width:140px;height:10px}
+.progress-box .pct{font-weight:700;font-variant-numeric:tabular-nums}
+
+/* quiz */
+.quiz{border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--surface-3)}
+.quiz .q{font-weight:700;margin:0 0 4px}
+.quiz .q .en{display:block}
+.quiz .q .vi{display:block;font-weight:500;color:var(--muted);font-size:15px}
+.quiz .meta{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+.quiz details{margin-top:6px}
+.quiz details>summary{cursor:pointer;min-height:44px;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--border-strong);border-radius:10px;font-weight:600;font-size:14.5px;background:var(--surface)}
+.quiz details>summary::after{content:"▸";color:var(--muted)}
+.quiz details[open]>summary::after{content:"▾"}
+.quiz .ans{margin-top:10px;border-left:3px solid var(--ok);padding:4px 0 4px 12px}
+.quiz .ans h5{margin:8px 0 4px;font-size:14px;color:var(--ok);text-transform:uppercase;letter-spacing:.04em}
+.quiz .ans>:last-child{margin-bottom:0}
+.mark{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.mark label{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:4px 10px;border:1px solid var(--border);border-radius:10px;font-size:14px;cursor:pointer;background:var(--surface)}
+.mark input{width:18px;height:18px;accent-color:var(--accent)}
+
+/* filters & tools */
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0 6px}
+.tools input[type=search]{flex:1;min-width:180px;min-height:44px;font-size:16px;padding:8px 12px;border-radius:10px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text)}
+.seg{display:inline-flex;border:1px solid var(--border-strong);border-radius:10px;overflow:hidden}
+.seg button{min-height:44px;border:0;border-right:1px solid var(--border);background:var(--surface);color:var(--text);padding:6px 12px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.hidden-f{display:none!important}
+.empty-f{color:var(--muted);font-size:15px}
+
+.grid2{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+@media (min-width:720px){.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mini{border:1px solid var(--border);border-radius:12px;padding:12px;background:var(--surface-3)}
+.mini h4{margin-top:0}
+.mini>:last-child{margin-bottom:0}
+footer{margin-top:28px;color:var(--muted);font-size:14px}
+footer ul{padding-left:18px}
+@media print{
+  .topbar,.toc,.toc-mobile,.tools,.copy,.mark,.btn{display:none!important}
+  details{display:block}
+  details>*{display:block!important}
+  body{background:#fff;color:#000}
+  .layout{display:block}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Tới nội dung chính</a>
+<div class="topbar"><div class="topbar-in">
+  <a class="brand" href="#top"><span class="dot" aria-hidden="true"></span><span class="t">Ôn phỏng vấn FE</span></a>
+  <span class="progress-mini"><span class="bar"><i data-progress-fill></i></span><span data-progress-text></span></span>
+  <button class="btn small" type="button" id="themeBtn">☾ Tối</button>
+</div></div>
+<div class="layout">
+  <aside class="toc" aria-label="Mục lục"><h2>Mục lục</h2><ol><li class=""><a href="#cach-dung">0. Cách dùng trang này</a></li>
+<li class=""><a href="#boi-canh">1. Bối cảnh: Fiducian và dự án</a></li>
+<li class=""><a href="#react">2. React cốt lõi so với Vue</a></li>
+<li class="sub"><a href="#react-render">2.1 Render, reconciliation, key</a></li>
+<li class="sub"><a href="#react-state">2.2 useState, props, bất biến</a></li>
+<li class="sub"><a href="#react-hooks">2.3 Hooks chuyên sâu</a></li>
+<li class="sub"><a href="#react-advanced">2.4 Context, Error Boundary, Next.js</a></li>
+<li class=""><a href="#state">3. State, TanStack Query và form</a></li>
+<li class="sub"><a href="#state-layers">3.1 Các tầng state</a></li>
+<li class="sub"><a href="#state-query">3.2 TanStack Query</a></li>
+<li class="sub"><a href="#forms">3.3 Form</a></li>
+<li class=""><a href="#perf-test">4. Performance và testing</a></li>
+<li class=""><a href="#jsts">5. JavaScript và TypeScript</a></li>
+<li class=""><a href="#finance">6. FE đặc thù tài chính</a></li>
+<li class="sub"><a href="#money">6.1 Tiền, AUD, múi giờ</a></li>
+<li class="sub"><a href="#security">6.2 Bảo mật FE</a></li>
+<li class="sub"><a href="#tables">6.3 Bảng lớn, dashboard</a></li>
+<li class="sub"><a href="#a11y">6.4 Accessibility</a></li>
+<li class=""><a href="#angular">7. Angular qua Vue và NestJS</a></li>
+<li class=""><a href="#node">8. Node.js phần phụ</a></li>
+<li class=""><a href="#system">9. System design FE senior</a></li>
+<li class=""><a href="#so-sanh">10. Bảng so sánh</a></li>
+<li class=""><a href="#cau-hoi">11. Câu hỏi phỏng vấn</a></li>
+<li class=""><a href="#hoi-nguoc">12. Câu hỏi ngược lại</a></li>
+<li class=""><a href="#lo-trinh">13. Lộ trình 6 ngày</a></li>
+<li class=""><a href="#nguon">14. Nguồn</a></li></ol></aside>
+  <main id="main">
+
+<header class="hero" id="top">
+  <p class="kicker">Sổ tay ôn phỏng vấn · Frontend</p>
+  <h1>Ôn phỏng vấn FE: React hoặc Angular, dự án tài chính</h1>
+  <p class="lead">Trang này gom những gì anh cần học cho buổi phỏng vấn FE sắp tới: từng khái niệm cụ thể, bẫy hay gặp, so sánh với Vue/Nuxt mà anh đang làm hằng ngày, code mẫu ngắn, câu tự kiểm tra có đáp án và checklist 6 ngày. Dự án tuyển FE biết React hoặc Angular, có một phần backend Node.js, nhưng anh phỏng vấn chủ yếu ở mảng FE.</p>
+  <div class="callout warn"><span class="lbl">Về khách hàng cuối</span>Tin đồn là dự án làm cho Fiducian bên Úc, hiện chưa được xác nhận. Fiducian Group (ASX: FID) là tập đoàn quản lý tài sản, không phải ngân hàng. Vì vậy trang ôn theo dạng cổng tài chính và wealth management nói chung, không giả định stack của họ.</div>
+  <div class="stats">
+    <div class="stat"><b>12</b><span>phần học, có nhãn ưu tiên</span></div>
+    <div class="stat"><b>6</b><span>ngày ôn có checklist</span></div>
+    <div class="stat"><b id="statQ">56</b><span>câu tự kiểm tra có đáp án (24 trong bài, 32 ở mục 11)</span></div>
+    <div class="stat"><b>3</b><span>bảng so sánh Vue, React, Angular</span></div>
+  </div>
+  <div class="legend"><span>Mức ưu tiên:</span><span class="chip p0">P0 · Học trước</span><span class="chip p1">P1 · Nên vững</span><span class="chip p2">P2 · Biết khung là đủ</span></div>
+  <div class="progress-box"><span>Tiến độ checklist:</span><div class="bar" role="progressbar" aria-label="Tiến độ checklist"><i data-progress-fill></i></div><span class="pct" data-progress-text>0/0</span><button class="btn small" type="button" id="resetProgress">Đặt lại</button></div>
+  <div class="tools"><button class="btn small" type="button" id="expandAll">Mở hết mục</button><button class="btn small" type="button" id="collapseAll">Thu gọn hết mục</button></div>
+</header>
+
+<details class="toc-mobile">
+  <summary>Mục lục <span aria-hidden="true">☰</span></summary>
+  <nav aria-label="Mục lục trên điện thoại"><ol id="tocMobileList"></ol></nav>
+</details>
+
+<section class="sec" id="cach-dung">
+  <div class="sec-head"><span class="num">0</span><h2>Cách dùng trang này</h2></div>
+  <div class="card">
+    <ul>
+      <li>Mỗi mục học có nhãn ưu tiên. Nếu ít thời gian, học hết P0 trước, rồi tới P1. P2 chỉ cần nói được ở mức khái niệm.</li>
+      <li>Bấm vào tiêu đề mục để mở hoặc thu gọn. Ô <b>So với Vue</b> giải thích khái niệm bằng thứ anh đã quen.</li>
+      <li>Cuối mỗi mục có <b>Tự kiểm tra</b>. Anh tự trả lời thành tiếng trước, rồi mới bấm <b>Xem đáp án</b>. Tick <b>Chưa chắc</b> để lần sau lọc lại đúng những câu đó.</li>
+      <li>Checklist ở mục 13 lưu ngay trên máy anh (trình duyệt này), không gửi đi đâu cả.</li>
+      <li>Nút <b>Tối / Sáng</b> ở trên cùng đổi giao diện. Mặc định trang theo cài đặt sáng tối của máy.</li>
+    </ul>
+    <div class="callout"><span class="lbl">Nguyên tắc trả lời</span>Chỉ kể những gì anh thật sự đã làm. Với React, nói thật mức độ hiện tại và cho thấy anh hiểu nguyên lý, như vậy đáng tin hơn là tự nhận đã làm React nhiều năm.</div>
+  </div>
+</section>
+
+<section class="sec" id="boi-canh">
+  <div class="sec-head"><span class="num">1</span><h2>Bối cảnh: Fiducian và dự án</h2></div>
+  <div class="card">
+    <div class="grid2">
+      <div class="mini">
+        <h4><span class="chip ok">Đã kiểm chứng</span></h4>
+        <ul>
+          <li>Fiducian Group Limited niêm yết trên sàn Úc với mã ASX: FID. Hoạt động chính là dịch vụ tài chính và quản lý tài sản.</li>
+          <li>Các mảng chính gồm financial planning, quản lý quỹ, superannuation (quỹ hưu trí), quản trị nền tảng đầu tư (platform administration) và phát triển phần mềm IT.</li>
+          <li>Báo cáo thường niên 2026 nêu ba hệ thống tự xây: <b>FORCe</b> (phần mềm lập kế hoạch tài chính cho adviser), <b>FasTrack</b> (hệ thống quản trị nền tảng) và <b>Fiducian Online</b> (giao diện cho khách hàng và công cụ báo cáo tài khoản).</li>
+          <li>Báo cáo cũng nói họ đang mở rộng digital advice, bắt đầu đưa AI vào một số nghiệp vụ, và coi trọng cybersecurity cùng việc bảo vệ dữ liệu khách hàng.</li>
+          <li>Fiducian có nền tảng gắn thương hiệu riêng (badged platforms) và Auxilium, dịch vụ quản trị dành cho adviser độc lập bên ngoài.</li>
+        </ul>
+      </div>
+      <div class="mini">
+        <h4><span class="chip warn">Chưa xác nhận</span></h4>
+        <ul>
+          <li>Khách hàng cuối của dự án là Fiducian: mới chỉ là tin đồn.</li>
+          <li>Stack FE của dự án là React hay Angular, phiên bản nào, có dùng Next.js hay không: chưa rõ.</li>
+          <li>Không tìm thấy nguồn công khai nào nêu stack React, Angular hay Node.js của các hệ thống Fiducian.</li>
+          <li>Team FE sẽ làm phần nào: cổng cho khách hàng, công cụ cho adviser hay hệ thống quản trị.</li>
+        </ul>
+      </div>
+    </div>
+    <h3>Dùng thông tin này thế nào</h3>
+    <ul>
+      <li>Không gọi Fiducian là "bank" nếu anh có nhắc tới họ. Nói "wealth management group" sẽ chính xác hơn.</li>
+      <li>Nếu được hỏi vì sao quan tâm dự án, anh có thể nói về dạng sản phẩm: cổng khách hàng xem số dư, danh mục, giao dịch, sao kê; công cụ cho adviser. Đây là suy luận từ sản phẩm họ công bố, nên nói là "em hiểu các sản phẩm kiểu này thường có...".</li>
+      <li>Hỏi lại interviewer về stack và module ngay khi có cơ hội (xem mục 12).</li>
+    </ul>
+    <h3>Định vị bản thân</h3>
+    <ul>
+      <li>Nền mạnh của anh là Vue 3, Nuxt, TypeScript, kiến trúc component, performance và accessibility. Những thứ này dùng được ở cả React lẫn Angular.</li>
+      <li>Với React, dựa vào những gì anh đã dùng thật, ví dụ Next.js, TanStack Query, TanStack Table hoặc Form, Zod, nếu đúng với dự án của anh. Nói rõ đã dùng ở đâu thay vì nói chung là "biết React".</li>
+      <li>Angular: nắm khung khái niệm. Cầu nối tốt là NestJS, vì module, dependency injection và decorator của NestJS được lấy cảm hứng từ Angular.</li>
+      <li>Node.js: đủ để nói về REST API, xác thực, event loop và validation.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec" id="react">
+  <div class="sec-head"><span class="num">2</span><h2>React cốt lõi so với Vue</h2><span class="chip p0">P0 · Học trước</span></div>
+  <div class="card">
+    <p>Đây là phần dễ bị hỏi sâu nhất nếu dự án dùng React. Mục tiêu: giải thích được React khác Vue ở mô hình cập nhật, và chỉ ra các bẫy mà người quen Vue hay mắc.</p>
+  </div>
+
+  <details class="topic" id="react-render" open>
+    <summary>2.1 Mô hình render, reconciliation và key <span class="chip p0">P0</span><span class="chev" aria-hidden="true"></span></summary>
+    <div class="body">
+      <div class="vnote"><span class="tag">So với Vue</span><p>Vue 3 theo dõi dependency: đổi một <code>ref</code> thì chỉ phần phụ thuộc nó được cập nhật, và <code>setup</code> chỉ chạy một lần. React thì gọi lại cả hàm component mỗi lần state đổi, tạo cây element mới rồi so với cây cũ.</p></div>
+      <h4>Cần nắm</h4>
+      <ul>
+        <li><b>UI = f(state).</b> Mỗi lần render là một lần gọi hàm component, với props, state và closure riêng của lần đó. State là ảnh chụp (snapshot) tại lần render đó.</li>
+        <li><b>Ba pha:</b> trigger (gọi <code>setState</code>), render (gọi hàm component, tạo cây element mới), commit (áp thay đổi vào DOM thật, sau đó chạy effect).</li>
+        <li><b>Reconciliation:</b> React khớp cây mới với cây cũ theo loại element và vị trí, với list thì theo <code>key</code>. Cùng loại và cùng key thì cập nhật tại chỗ và giữ state. Khác loại hoặc khác key thì unmount rồi mount lại, state bị reset.</li>
+        <li><b>Fiber:</b> cấu trúc nội bộ chia công việc render thành các đơn vị nhỏ, nhờ đó React có thể tạm dừng và ưu tiên việc gấp. Chỉ cần giải thích ở mức khái niệm.</li>
+        <li><b>Batching:</b> React 18 gom nhiều lần <code>setState</code> trong cùng một lượt, kể cả trong promise hay timeout, thành một lần render. Gọi <code>setCount(count + 1)</code> ba lần chỉ tăng 1, vì cả ba đều đọc cùng một <code>count</code> của lần render hiện tại.</li>
+      </ul>
+      <div class="code"><p class="cap">Batching và functional updater</p><pre><code>// Chỉ tăng 1: cả ba lần đều dùng count của render hiện tại
+setCount(count + 1);
+setCount(count + 1);
+setCount(count + 1);
+
+// Tăng 3: mỗi lần nhận giá trị mới nhất trong hàng đợi
+setCount(prev =&gt; prev + 1);
+setCount(prev =&gt; prev + 1);
+setCount(prev =&gt; prev + 1);</code></pre></div>
+      <h4>Key trong list</h4>
+      <ul>
+        <li><code>key</code> là danh tính của phần tử qua các lần render, cùng ý nghĩa với <code>:key</code> trong <code>v-for</code>.</li>
+        <li>Dùng index làm key chỉ an toàn khi list tĩnh. Khi xoá, chèn hoặc sort, state bên trong hàng (ví dụ chữ đang gõ trong input) bị gắn nhầm sang hàng khác.</li>
+        <li>Không bao giờ dùng <code>Math.random()</code> làm key, vì mỗi lần render hàng sẽ bị mount lại.</li>
+        <li>Đổi <code>key</code> của một component là cách chủ động reset state của nó, ví dụ <code>&lt;ProfileForm key={userId} /&gt;</code> khi chuyển sang user khác.</li>
+        <li><code>&lt;&gt;...&lt;/&gt;</code> không nhận key. Khi cần key cho fragment, dùng <code>&lt;Fragment key={id}&gt;</code>.</li>
+      </ul>
+      <div class="code"><p class="cap">Bẫy key trong bảng giao dịch có ô ghi chú</p><pre><code>// Sai: xoá một dòng thì ghi chú đã nhập nhảy sang dòng khác
+{rows.map((tx, i) =&gt; &lt;TxRow key={i} tx={tx} /&gt;)}
+
+// Đúng: id ổn định từ dữ liệu
+{rows.map((tx) =&gt; &lt;TxRow key={tx.id} tx={tx} /&gt;)}</code></pre></div>
+      <h4>JSX cần nhớ</h4>
+      <ul>
+        <li><code>false</code>, <code>null</code>, <code>undefined</code>, <code>true</code> không render gì. Nhưng <code>0</code> thì render ra chữ "0", nên <code>{count &amp;&amp; &lt;Badge /&gt;}</code> khi count bằng 0 sẽ hiện số 0. Dùng <code>count &gt; 0 &amp;&amp; ...</code> hoặc toán tử ba ngôi.</li>
+        <li>React tự escape nội dung trong JSX, nên chèn chuỗi người dùng nhập vẫn an toàn. Ngoại lệ là <code>dangerouslySetInnerHTML</code>.</li>
+      </ul>
+      <div class="quiz" data-group="react">
+        <p class="q"><span class="en">Why does using the array index as a key cause bugs?</span><span class="vi">Vì sao dùng index làm key lại gây lỗi?</span></p>
+        <details><summary>Xem đáp án</summary><div class="ans">
+          <p>Key cho React biết phần tử nào là phần tử nào giữa hai lần render. Với index, khi xoá hoặc sort, vị trí 0 vẫn là key 0 nhưng dữ liệu đã đổi. React tưởng đó vẫn là phần tử cũ nên giữ lại state bên trong nó, ví dụ nội dung input, và state đó bị gắn sang dữ liệu khác. Dùng id ổn định từ dữ liệu để sửa.</p>
+        </div></details>
+        <div class="mark"><label><input type="checkbox" data-k="q-key" data-unknown><span>Chưa chắc</span></label></div>
+      </div>
+    </div>
+  </details>
+
+  <details class="topic" id="react-state">
+    <summary>2.2 useState, props và tính bất biến <span class="chip p0">P0</span><span class="chev" aria-hidden="true"></span></summary>
+    <div class="body">
+      <div class="vnote"><span class="tag">So với Vue</span><p><code>ref()</code> của Vue tương ứng <code>useState</code> của React, không phải <code>useRef</code>. Vue cho mutate trực tiếp vì Proxy theo dõi thay đổi. React so sánh state cũ và mới bằng <code>Object.is</code>, nên nếu đưa lại cùng một tham chiếu thì React coi như không có gì đổi.</p></div>
+      <ul>
+        <li>Props là dữ liệu chỉ đọc từ cha truyền xuống, giống Vue. Con muốn đổi thì gọi callback do cha truyền xuống, tương đương <code>emit</code>.</li>
+        <li>Luôn tạo object hoặc array mới khi cập nhật: spread, <code>map</code>, <code>filter</code>. Không dùng <code>push</code>, <code>splice</code> hay gán thuộc tính trực tiếp lên state.</li>
+        <li>Functional updater <code>prev =&gt; ...</code> khi giá trị mới phụ thuộc giá trị cũ.</li>
+        <li>Lazy initial state <code>useState(() =&gt; compute())</code> khi giá trị khởi tạo tốn công tính. Nếu viết <code>useState(compute())</code> thì <code>compute()</code> chạy lại ở mọi lần render dù kết quả bị bỏ.</li>
+        <li><code>useReducer</code> hợp khi state có nhiều trường liên quan hoặc nhiều loại hành động, ví dụ state của một wizard nhiều bước.</li>
+        <li>Giá trị suy ra từ props hoặc state thì tính thẳng khi render, giống <code>computed</code>. Đừng copy props vào state rồi đồng bộ lại.</li>
+      </ul>
+      <div class="code"><p class="cap">Cập nhật object và array</p><pre><code>// Sai: mutate rồi set lại cùng tham chiếu, UI không đổi
+user.name = 'An';
+setUser(user);
+
+// Đúng
+setUser(prev =&gt; ({ ...prev, name: 'An' }));
+setRows(prev =&gt; prev.filter(r =&gt; r.id !== id));
+setRows(prev =&gt; [...prev, newRow]);</code></pre></div>
+      <div class="callout"><span class="lbl">Lưu ý về spread</span>Spread chỉ copy nông. Với object lồng nhau, phải copy cả tầng bên trong, ví dụ <code>{ ...prev, address: { ...prev.address, city } }</code>.</div>
+      <div class="quiz" data-group="react">
+        <p class="q"><span class="en">What is the React equivalent of Vue's ref()?</span><span class="vi">Tương đương của ref() trong Vue bên React là gì?</span></p>
+        <details><summary>Xem đáp án</summary><div class="ans"><p><code>useState</code> (hoặc <code>useReducer</code>). <code>useRef</code> chỉ tương ứng với template ref khi dùng để giữ phần tử DOM, hoặc dùng làm hộp lưu giá trị thay đổi mà không gây render lại. Khác biệt chính: Vue mutate <code>count.value++</code>, còn React thay state bằng giá trị mới qua setter.</p></div></details>
+        <div class="mark"><label><input type="checkbox" data-k="q-refmap" data-unknown><span>Chưa chắc</span></label></div>
+      </div>
+    </div>
+  </details>
+
+  <details class="topic" id="react-hooks">
+    <summary>2.3 Hooks: useEffect, useRef, useMemo, useCallback, custom hooks <span class="chip p0">P0</span><span class="chev" aria-hidden="true"></span></summary>
+    <div class="body">
+      <h4>Rules of Hooks</h4>
+      <ul>
+        <li>Chỉ gọi hook ở top level của function component hoặc custom hook. Không gọi trong điều kiện, vòng lặp hay sau <code>return</code> sớm.</li>
+        <li>Lý do: React lưu state của các hook thành một danh sách trên fiber và ghép theo thứ tự gọi. Đổi thứ tự thì state bị lệch sang hook khác.</li>
+        <li>Bật <code>eslint-plugin-react-hooks</code> để bắt lỗi này.</li>
+      </ul>
+      <h4>useEffect</h4>
+      <ul>
+        <li>Effect dùng để đồng bộ React với hệ thống bên ngoài sau khi commit: subscription, timer, listener, DOM API, widget của bên thứ ba.</li>
+        <li>Không có mảng deps: chạy sau mọi lần render. Mảng rỗng: chạy sau mount. Có deps: chạy lại khi một dep đổi theo <code>Object.is</code>.</li>
+        <li>Hàm cleanup chạy trước lần effect kế tiếp và khi unmount. Dùng để clear timer, gỡ listener, huỷ request, unsubscribe.</li>
+        <li><b>Không dùng effect để:</b> tính giá trị dẫn xuất (tính khi render), xử lý sự kiện người dùng (để trong handler), hay đồng bộ state này theo state khác.</li>
+        <li>Strict Mode ở dev chạy effect theo kiểu mount, cleanup, mount lại để lộ effect thiếu cleanup. Đây là hành vi cố ý.</li>
+        <li>Lấy dữ liệu từ server: ưu tiên TanStack Query hoặc loader của framework thay vì tự viết fetch trong effect.</li>
+      </ul>
+      <div class="vnote"><span class="tag">So với Vue</span><p>Thói quen Vue dễ gây lỗi nhất là map <code>onMounted</code> và <code>watch(id, fetch)</code> sang <code>useEffect</code>. Trong React, <code>watch</code> không mặc định là <code>useEffect</code>, và fetch nên giao cho thư viện server state.</p></div>
+      <div class="code"><p class="cap">Stale closure: interval giữ count của lần render đầu</p><pre><code>// Bug: count luôn là 0 trong closure, nên luôn set về 1
+useEffect(() =&gt; {
+  const id = setInterval(() =&gt; setCount(count + 1), 1000);
+  return () =&gt; clearInterval(id);
+}, []);
+
+// Cách 1: functional updater
+setCount(prev =&gt; prev + 1);
+
+// Cách 2: giữ giá trị mới nhất trong ref
+const countRef = useRef(count);
+countRef.current = count;
+
+// Vue 3 không gặp lỗi này vì ref luôn đọc giá trị mới nhất
+// const count = ref(0);
+// setInterval(() =&gt; { count.value++; }, 1000);</code></pre></div>
+      <div class="code"><p class="cap">Race condition khi fetch: huỷ request cũ</p><pre><code>useEffect(() =&gt; {
+  const ac = new AbortController();
+  fetch('/api/portfolio/' + id, { signal: ac.signal })
+    .then(r =&gt; r.json())
+    .then(setData)
+    .catch(e =&gt; { if (e.name !== 'AbortError') setError(e); });
+  return () =&gt; ac.abort();
+}, [id]);
+
+// Vue 3
+// watch(id, async (newId, _old, onCleanup) =&gt; {
+//   const ac = new AbortController();
+//   onCleanup(() =&gt; ac.abort());
+//   data.value = await $fetch('/api/portfolio/' + newId, { signal: ac.signal });
+// }, { immediate: true });</code></pre></div>
+      <h4>useRef</h4>
+      <ul>
+        <li>Hai công dụng: giữ tham chiếu tới phần tử DOM (giống template ref), hoặc giữ giá trị thay đổi mà không gây render lại (id của timer, giá trị mới nhất).</li>
+        <li>Đổi <code>ref.current</code> không làm component render lại. Muốn hiển thị giá trị thì dùng state.</li>
+        <li>React 19 cho truyền <code>ref</code> như một prop bình thường, nên thường không cần <code>forwardRef</code> nữa.</li>
+      </ul>
+      <h4>useMemo, useCallback và React.memo</h4>
+      <ul>
+        <li>Mặc định cứ tính giá trị dẫn xuất khi render. <code>useMemo</code> là cache tự khai báo, chỉ cần khi tính toán thật sự nặng, hoặc khi giá trị là dependency của hook khác hay prop của component bọc <code>memo</code>.</li>
+        <li><code>useCallback</code> giữ nguyên tham chiếu của hàm. Nó không làm thân hàm chạy nhanh hơn. Chỉ cần khi tham chiếu hàm là một "hợp đồng": prop của con bọc <code>memo</code>, dep của effect, value của context.</li>
+        <li><code>React.memo</code> bỏ qua render lại nếu props không đổi theo so sánh nông. Nó mất tác dụng nếu mỗi lần cha render lại tạo object, array hay hàm mới.</li>
+        <li>React Compiler có thể tự memoize lúc build, nhưng anh vẫn cần hiểu quy tắc tham chiếu để đọc code cũ.</li>
+      </ul>
+      <div class="vnote"><span class="tag">So với Vue</span><p><code>computed</code> tự theo dõi dependency và tự cache. <code>useMemo</code> thì anh phải tự liệt kê deps, và mặc định của React là tính lại khi render. Vue ít khi cần <code>useCallback</code> vì con theo dõi dữ liệu, không theo dõi tham chiếu hàm của cha.</p></div>
+      <h4>Custom hooks</h4>
+      <ul>
+        <li>Cùng ý tưởng với composable của Vue: tách logic có state ra hàm <code>useXxx</code> để dùng lại.</li>
+        <li>Khác biệt: custom hook chạy lại mỗi lần component render và phải tuân thủ Rules of Hooks. Composable của Vue chỉ chạy một lần trong <code>setup</code>.</li>
+        <li>Mỗi component gọi cùng một custom hook sẽ có state riêng. Muốn dùng chung state thì cần context hoặc store.</li>
+      </ul>
+      <div class="code"><p class="cap">Custom hook useDebouncedValue</p><pre><code>function useDebouncedValue&lt;T&gt;(value: T, delay = 300) {
+  const [debounced, setDebounced] = useState(value);
+  useEffect(() =&gt; {
+    const id = setTimeout(() =&gt; setDebounced(value), delay);
+    return () =&gt; clearTimeout(id);
+  }, [value, delay]);
+  return debounced;
+}</code></pre></div>
+      <div class="quiz" data-group="react">
+        <p class="q"><span class="en">When should you not use useEffect?</span><span class="vi">Khi nào không nên dùng useEffect?</span></p>
+        <details><summary>Xem đáp án</summary><div class="ans"><p>Khi không có hệ thống bên ngoài cần đồng bộ. Cụ thể: tính giá trị dẫn xuất từ props hoặc state (tính khi render), phản hồi hành động của người dùng (để trong event handler), đồng bộ một state theo state khác, và lấy dữ liệu server khi đã có TanStack Query hoặc loader. Effect chỉ dành cho subscription, timer, listener, DOM API và widget bên ngoài.</p></div></details>
+        <div class="mark"><label><input type="checkbox" data-k="q-noeffect" data-unknown><span>Chưa chắc</span></label></div>
+      </div>
+      <div class="quiz" data-group="react">
+        <p class="q"><span class="en">What is the difference between useMemo and useCallback?</span><span class="vi">useMemo khác useCallback thế nào?</span></p>
+        <details><summary>Xem đáp án</summary><div class="ans"><p><code>useMemo(() =&gt; fn, deps)</code> cache giá trị mà hàm trả về. <code>useCallback(fn, deps)</code> cache chính hàm đó, tương đương <code>useMemo(() =&gt; fn, deps)</code>. Cả hai chỉ có ý nghĩa khi cần giữ tham chiếu ổn định hoặc bỏ qua tính toán nặng. Không nên bọc mọi thứ theo thói quen.</p></div></details>
+        <div class="mark"><label><input type="checkbox" data-k="q-memo" data-unknown><span>Chưa chắc</span></label></div>
+      </div>
+    </div>
+  </details>
+
+  <details class="topic" id="react-advanced">
+    <summary>2.4 Context, Error Boundary, Suspense, concurrent, Next.js <span class="chip p1">P1</span><span class="chev" aria-hidden="true"></span></summary>
+    <div class="body">
+      <h4>Context</h4>
+      <ul>
+        <li>Context truyền dữ liệu xuống cây mà không phải chuyền props qua từng tầng, gần với <code>provide</code> / <code>inject</code>.</li>
+        <li>Khác biệt quan trọng: mọi component đọc context đều render lại khi value đổi. Vue <code>provide</code> thì chỉ cập nhật nơi thật sự dùng giá trị reactive.</li>
+        <li>Hợp với dữ liệu ít đổi như theme, locale, user, <code>QueryClient</code>. Nếu value là object tạo mới mỗi lần render, bọc bằng <code>useMemo</code> hoặc tách context.</li>
+      </ul>
+      <h4>Error Boundary</h4>
+      <ul>
+        <li>Bắt lỗi xảy ra khi render, trong lifecycle và trong constructor của cây con, rồi hiện UI dự phòng.</li>
+        <li>Không bắt lỗi trong event handler, code bất đồng bộ (setTimeout, promise), lỗi khi server render, hay lỗi của chính boundary đó.</li>
+        <li>Trong core React, Error Boundary vẫn phải viết bằng class (<code>componentDidCatch</code>, <code>getDerivedStateFromError</code>). Thực tế hay dùng thư viện <code>react-error-boundary</code>.</li>
+        <li>Tương đương gần nhất bên Vue là <code>onErrorCaptured</code>.</li>
+      </ul>
+      <h4>Portal và Suspense</h4>
+      <ul>
+        <li><code>createPortal</code> render con ra một node DOM khác, giống <code>&lt;Teleport&gt;</code>. Sự kiện vẫn nổi bọt theo cây React, không theo cây DOM.</li>
+        <li><code>&lt;Suspense fallback&gt;</code> hiện fallback khi con đang chờ, ví dụ component tải bằng <code>React.lazy</code> hoặc dữ liệu đọc qua cơ chế hỗ trợ Suspense.</li>
+      </ul>
+      <h4>Concurrent: startTransition và useDeferredValue</h4>
+      <ul>
+        <li><code>startTransition</code> đánh dấu một cập nhật là không gấp, để việc gấp như gõ phím không bị chặn.</li>
+        <li><code>useDeferredValue</code> cho phép phần con nặng hiển thị chậm hơn giá trị hiện tại một chút.</li>
+        <li>Chúng hạ độ ưu tiên, không làm cho tính toán nặng trở nên nhẹ. Với list hàng nghìn dòng vẫn cần virtualize.</li>
+      </ul>
+      <div class="code"><p class="cap">Lọc danh sách lớn mà ô nhập vẫn mượt</p><pre><code>const [q, setQ] = useState('');
+const deferredQ = useDeferredValue(q);
+// input dùng q (gấp), danh sách dùng deferredQ (không gấp)
+&lt;input value={q} onChange={e =&gt; setQ(e.target.value)} /&gt;
+&lt;HoldingsList query={deferredQ} /&gt;</code></pre></div>
+      <h4>Next.js ở mức khái niệm</h4>
+      <ul>
+        <li>Next.js với React giống Nuxt với Vue: routing theo file, layout, SSR/SSG, API route.</li>
+        <li>App Router: Server Component chạy trên server, không có state hay effect, gửi HTML và dữ liệu đã serialize xuống client. Client Component có <code>'use client'</code> và dùng được hooks.</li>
+        <li>Chỉ truyền dữ liệu serialize được qua ranh giới server sang client, không truyền hàm hay instance class.</li>
+        <li>Middleware của Next chạy ở edge trước khi trả HTML. Nó hợp để chuyển hướng, nhưng không thay cho kiểm tra quyền ở API.</li>
+        <li>Lỗi production hay gặp: lệch hydration giữa server và client, lộ secret của server sang client, waterfall do nhiều <code>await</code> nối tiếp.</li>
+      </ul>
+      <div class="quiz" data-group="react">
+        <p class="q"><span class="en">What do React Error Boundaries catch and not catch?</span><span class="vi">Error Boundary bắt được lỗi nào và không bắt được lỗi nào?</span></p>
+        <details><summary>Xem đáp án</summary><div class="ans"><p>Bắt lỗi trong lúc render, lifecycle và constructor của component con. Không bắt lỗi trong event handler, trong code bất đồng bộ, khi server render, hay lỗi bên trong chính boundary. Với lỗi gọi API, xử lý bằng state lỗi của TanStack Query hoặc try/catch, rồi hiển thị thông báo.</p></div></details>
+        <div class="mark"><label><input type="checkbox" data-k="q-eb" data-unknown><span>Chưa chắc</span></label></div>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="sec" id="state">
+  <div class="sec-head"><span class="num">3</span><h2>State, TanStack Query và form</h2><span class="chip p0">P0 · Học trước</span></div>
+
+  <details class="topic" id="state-layers" open>
+    <summary>3.1 Đặt dữ liệu ở đâu: các tầng state <span class="chip p0">P0</span><span class="chev" aria-hidden="true"></span></summary>
+    <div class="body">
+      <p>Câu hỏi "Redux, Context hay Query?" thực ra hỏi anh đặt từng dữ liệu vào đúng tầng nào. Quy tắc: mỗi dữ liệu có một nơi sở hữu, chọn tầng hẹp nhất mà vẫn chia sẻ đủ.</p>
+      <div class="tw stack"><table class="cmp">
+        <thead><tr><th>Tầng</th><th>Công cụ React</th><th>Tương đương Vue/Nuxt</th><th>Ví dụ trong cổng tài chính</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Tầng">UI cục bộ</td><td data-label="React"><code>useState</code>, <code>useReducer</code></td><td data-label="Vue/Nuxt"><code>ref</code>, <code>reactive</code></td><td data-label="Ví dụ">Modal đang mở, tab đang chọn</td></tr>
+          <tr><td data-label="Tầng">URL</td><td data-label="React"><code>searchParams</code></td><td data-label="Vue/Nuxt"><code>route.query</code></td><td data-label="Ví dụ">Trang, bộ lọc, sort của bảng giao dịch</td></tr>
+          <tr><td data-label="Tầng">Phiên đăng nhập</td><td data-label="React">Cookie httpOnly + server</td><td data-label="Vue/Nuxt"><code>useCookie</code> (httpOnly phía server)</td><td data-label="Ví dụ">Ai đang đăng nhập</td></tr>
+          <tr><td data-label="Tầng">Server state</td><td data-label="React">TanStack Query, SWR, RSC</td><td data-label="Vue/Nuxt"><code>useAsyncData</code>, <code>useFetch</code></td><td data-label="Ví dụ">Danh sách giao dịch, số dư, danh mục</td></tr>
+          <tr><td data-label="Tầng">Context</td><td data-label="React">Context API</td><td data-label="Vue/Nuxt"><code>provide</code> / <code>inject</code></td><td data-label="Ví dụ">Theme, locale, cấu hình thương hiệu</td></tr>
+          <tr><td data-label="Tầng">Store client</td><td data-label="React">Zustand, Redux Toolkit, Jotai</td><td data-label="Vue/Nuxt">Pinia, Vuex</td><td data-label="Ví dụ">Wizard mở tài khoản nhiều bước</td></tr>
+        </tbody>
+      </table></div>
+      <ul>
+        <li>Đẩy state xuống gần nơi dùng nhất, chỉ nâng lên khi có component anh em cần dùng chung.</li>
+        <li>Bộ lọc, trang, sort nên nằm trên URL: chia sẻ link được, F5 không mất, nút Back chạy đúng.</li>
+        <li>Không để danh sách lấy từ API trong Redux hay Zustand. Đó là việc của TanStack Query.</li>
+        <li>Không copy dữ liệu của Query vào store, vì sẽ có hai bản và dễ lệch nhau.</li>
+      </ul>
+      <h4>Chọn store client</h4>
+      <ul>
+        <li><b>Zustand:</b> gọn, cách dùng gần Pinia. Cần chọn đúng slice bằng selector, nếu không component sẽ render lại khi bất kỳ phần nào của store đổi.</li>
+        <li><b>Redux Toolkit:</b> quy ước chặt, hợp team lớn. Mutation và action của Vuex tương ứng reducer và thunk của RTK.</li>
+        <li><b>Jotai:</b> nhiều atom nhỏ, hợp khi state là một đồ thị phụ thuộc.</li>
+      </ul>
+      <div class="code"><p class="cap">Zustand với selector hẹp</p><pre><code>const useWizard = create&lt;WizardState&gt;((set) =&gt; ({
+  step: 1,
+  draft: {},
+  next: () =&gt; set((s) =&gt; ({ step: s.step + 1 })),
+}));
+
+// Chỉ render lại khi step đổi
+const step = useWizard((s) =&gt; s.step);</code></pre></div>
+      <div class="quiz" data-group="state">
+        <p class="q"><span class="en">Where would you keep the filters and page of a transactions table?</span><span class="vi">Anh để bộ lọc và số trang của bảng giao dịch ở đâu?</span></p>
+        <details><summary>Xem đáp án</summary><div class="ans"><p>Trên URL qua search params. Như vậy link chia sẻ được, tải lại trang không mất, nút Back hoạt động đúng. Dữ liệu bảng lấy bằng TanStack Query với <code>queryKey</code> chứa các tham số đó. Không copy bộ lọc vào store, vì store sẽ đánh nhau với URL và nút Back.</p></div></details>
+        <div class="mark"><label><input type="checkbox" data-k="q-url" data-unknown><span>Chưa chắc</span></label></div>
+      </div>
+    </div>
+  </details>
+
+  <details class="topic" id="state-query">
+    <summary>3.2 TanStack Query: server state <span class="chip p0">P0</span><span class="chev" aria-hidden="true"></span></summary>
+    <div class="body">
+      <div class="vnote"><span class="tag">So với Vue</span><p>Gần với <code>useAsyncData</code> / <code>useFetch</code> của Nuxt về vai trò: cache dữ liệu bất đồng bộ, trạng thái loading và lỗi, làm mới. Khác biệt là key của Nuxt là chuỗi, còn <code>queryKey</code> là mảng.</p></div>
+      <ul>
+        <li><b><code>queryKey</code></b> là danh tính của cache. Phải chứa mọi tham số ảnh hưởng kết quả, ví dụ <code>['transactions', { accountId, page, filter }]</code>.</li>
+        <li><b><code>staleTime</code>:</b> khoảng thời gian dữ liệu được coi là còn mới, trong đó không refetch. <b><code>gcTime</code>:</b> thời gian giữ cache sau khi không còn component nào dùng (trước đây tên là <code>cacheTime</code>).</li>
+        <li><b>Deduplication:</b> nhiều component cùng dùng một <code>queryKey</code> thì chỉ có một request.</li>
+        <li><b>Invalidation:</b> sau mutation, gọi <code>invalidateQueries</code> theo key để lấy dữ liệu mới.</li>
+        <li><b>Optimistic update:</b> cập nhật UI trước khi server trả lời, lưu bản cũ, và khôi phục nếu lỗi.</li>
+        <li>Mặc định có refetch khi quay lại tab (<code>refetchOnWindowFocus</code>) và tự thử lại khi lỗi. Chỉnh theo loại dữ liệu.</li>
+        <li><code>placeholderData: keepPreviousData</code> giữ dữ liệu trang cũ trong lúc tải trang mới, tránh bảng nhấp nháy.</li>
+        <li>Trạng thái: <code>isPending</code> (chưa có dữ liệu), <code>isFetching</code> (đang gọi, kể cả gọi nền), <code>isError</code>, <code>error</code>.</li>
+        <li>TanStack Query tự huỷ request cũ khi key đổi nếu <code>queryFn</code> dùng <code>signal</code> được truyền vào.</li>
+      </ul>
+      <div class="code"><p class="cap">Danh sách giao dịch có phân trang</p><pre><code>function useTransactions(accountId: string, page: number) {
+  return useQuery({
+    queryKey: ['transactions', accountId, page],
+    queryFn: ({ signal }) =&gt;
+      api.getTransactions({ accountId, page }, { signal }),
+    staleTime: 30_000,
+    placeholderData: keepPreviousData,
+  });
+}</code></pre></div>
+      <div class="code"><p class="cap">Optimistic update có rollback</p><pre><code>const qc = useQueryClient();
+const key = ['watchlist'];
+
+const mutation = useMutation({
+  mutationFn: api.addToWatchlist,
+  onMutate: async (item) =&gt; {
+    await qc.cancelQueries({ queryKey: key });
+    const prev = qc.getQueryData&lt;Item[]&gt;(key);
+    qc.setQueryData&lt;Item[]&gt;(key, (old = []) =&gt; [...old, item]);
+    return { prev };
+  },
+  onError: (_err, _item, ctx) =&gt; {
+    qc.setQueryData(key, ctx?.prev);
+  },
+  onSettled: () =&gt; qc.invalidateQueries({ queryKey: key }),
+});</code></pre></div>
+      <div class="callout warn"><span class="lbl">Cẩn thận với dữ liệu tiền</span>Optimistic update hợp với thao tác ít rủi ro như thêm vào danh sách theo dõi. Với thao tác tiền như chuyển tiền hay đặt lệnh, nên chờ server xác nhận, hoặc hiển thị rõ trạng thái "đang xử lý" thay vì báo thành công trước.</div>
+      <div class="quiz" data-group="state">
+        <p class="q"><span class="en">What is the difference between staleTime and gcTime?</span><span class="vi">staleTime khác gcTime thế nào?</span></p>
+        <details><summary>Xem đáp án</summary><div class="ans"><p><code>staleTime</code> là thời gian dữ liệu còn được coi là mới. Trong khoảng đó, component mount lại hoặc quay lại tab sẽ dùng cache mà không refetch. <code>gcTime</code> là thời gian cache không còn ai dùng vẫn được giữ trong bộ nhớ trước khi bị xoá. Một cái quyết định độ tươi, một cái quyết định thời gian lưu.</p></div></details>
+        <div class="mark"><label><input type="checkbox" data-k="q-stale" data-unknown><span>Chưa chắc</span></label></div>
+      </div>
+    </div>
+  </details>
+
+  <details class="topic" id="forms">
+    <summary>3.3 Form: controlled, React Hook Form, Zod, wizard <span class="chip p1">P1</span><span class="chev" aria-hidden="true"></span></summary>
+    <div class="body">
+      <div class="vnote"><span class="tag">So với Vue</span><p><code>v-model</code> là đường tắt cho cặp <code>value</code> + <code>onChange</code> trong React. Bên Vue anh có thể dùng VeeValidate hoặc Zod trực tiếp. Bên React, lựa chọn phổ biến là React Hook Form kết hợp Zod resolver.</p></div>
+      <ul>
+        <li><b>Controlled:</b> React giữ giá trị qua state, dễ validate hoặc format theo từng ký tự, nhưng render lại mỗi lần gõ. <b>Uncontrolled:</b> DOM giữ giá trị, đọc qua ref hoặc <code>FormData</code>, ít render hơn.</li>
+        <li>Không để input chuyển từ uncontrolled sang controlled. Nếu <code>value</code> có thể là <code>undefined</code>, dùng <code>value={name ?? ''}</code> ngay từ đầu.</li>
+        <li>Input file luôn là uncontrolled. Đọc <code>e.target.files</code>, không gán <code>value</code>.</li>
+        <li><b>React Hook Form:</b> mặc định uncontrolled qua <code>register</code>. Dùng <code>Controller</code> cho component UI không chuyển tiếp ref chuẩn, như select hay date picker của thư viện.</li>
+        <li><b>Zod:</b> một schema dùng được cho cả FE và BE, suy ra type bằng <code>z.infer</code>.</li>
+        <li>Lỗi từ server, ví dụ số tài khoản đã tồn tại, cần được gắn vào đúng field bằng <code>setError</code>.</li>
+        <li><b>dirty</b> là đã thay đổi so với giá trị ban đầu, dùng để cảnh báo khi rời trang. <b>touched</b> là đã focus rồi rời đi, dùng để chỉ hiện lỗi sau khi người dùng đã qua field đó.</li>
+        <li><b>Wizard nhiều bước:</b> mỗi bước một schema, gộp dữ liệu vào một object, validate trước khi sang bước sau, quay lại không mất dữ liệu, có lưu nháp.</li>
+        <li><b>Field có điều kiện:</b> hiện hoặc ẩn theo giá trị khác. Field đang ẩn không được chặn submit, nên dùng schema phân nhánh, ví dụ <code>discriminatedUnion</code>.</li>
+        <li><b>Validate chéo field:</b> ngày kết thúc sau ngày bắt đầu, xác nhận số tài khoản khớp, tổng tỷ lệ phân bổ bằng 100%. Trong Zod dùng <code>refine</code> hoặc <code>superRefine</code>.</li>
+      </ul>
+      <div class="code"><p class="cap">Phân bổ tài sản có tổng 100%</p><pre><code>const allocationSchema = z
+  .object({
+    cash: z.number().min(0).max(100),
+    bonds: z.number().min(0).max(100),
+    shares: z.number().min(0).max(100),
+  })
+  .refine((v) =&gt; v.cash + v.bonds + v.shares === 100, {
+    message: 'Tổng tỷ lệ phân bổ phải bằng 100%',
+    path: ['shares'],
+  });
+
+type Allocation = z.infer&lt;typeof allocationSchema&gt;;</code></pre></div>
+      <div class="code"><p class="cap">React Hook Form với Zod</p><pre><code>const { register, handleSubmit, formState: { errors } } =
+  useForm&lt;Allocation&gt;({ resolver: zodResolver(allocationSchema) });
+
+&lt;form onSubmit={handleSubmit(onValid)} noValidate&gt;
+  &lt;label htmlFor="cash"&gt;Tiền mặt (%)&lt;/label&gt;
+  &lt;input id="cash" type="number" inputMode="decimal"
+    aria-invalid={!!errors.cash}
+    aria-describedby={errors.cash ? 'cash-err' : undefined}
+    {...register('cash', { valueAsNumber: true })} /&gt;
+  {errors.cash &amp;&amp; &lt;p id="cash-err" role="alert"&gt;{errors.cash.message}&lt;/p&gt;}
+&lt;/form&gt;</code></pre></div>
+      <div class="quiz" data-group="state">
+        <p class="q"><span class="en">Controlled vs uncontrolled inputs: when do you choose each?</span><span class="vi">Khi nào chọn controlled, khi nào chọn uncontrolled?</span></p>
+        <details><summary>Xem đáp án</summary><div class="ans"><p>Controlled khi React cần biết giá trị ở mỗi lần gõ, ví dụ format số tiền khi nhập, bật tắt nút theo nội dung, hoặc lọc trực tiếp. Uncontrolled khi chỉ cần đọc giá trị lúc submit, hoặc với input file. Form lớn thường dùng React Hook Form ở chế độ uncontrolled để tránh render lại cả form mỗi lần gõ.</p></div></details>
+        <div class="mark"><label><input type="checkbox" data-k="q-ctrl" data-unknown><span>Chưa chắc</span></label></div>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="sec" id="perf-test">
+  <div class="sec-head"><span class="num">4</span><h2>Performance và testing</h2><span class="chip p1">P1 · Nên vững</span></div>
+
+  <details class="topic" id="perf">
+    <summary>4.1 Performance trong React <span class="chip p1">P1</span><span class="chev" aria-hidden="true"></span></summary>
+    <div class="body">
+      <p>Quy trình tối ưu giống như anh làm với Vue: đo, xác định nghẽn ở đâu (network, JavaScript, render, layout), sửa đúng chỗ đó, rồi đo lại bằng cùng chỉ số.</p>
+      <h4>Thứ tự xem xét</h4>
+      <ol>
+        <li><b>Kiến trúc state:</b> input đặt ở component lá, đừng để mỗi lần gõ làm render lại cả trang.</li>
+        <li><b>Dữ liệu:</b> tránh waterfall request nối tiếp, dùng cache của TanStack Query, gọi song song khi độc lập.</li>
+        <li><b>Bundle:</b> tách theo route bằng <code>React.lazy</code> + <code>Suspense</code>, tách widget nặng như biểu đồ. Tương đương dynamic import hoặc <code>defineAsyncComponent</code> trong Nuxt.</li>
+        <li><b>DOM:</b> danh sách hàng nghìn dòng thì virtualize.</li>
+        <li><b>Memo:</b> chỉ sau khi Profiler chỉ ra component nào đang tốn.</li>
+      </ol>
+      <ul>
+        <li><b>Virtualization:</b> <code>@tanstack/react-virtual</code> chỉ render các dòng đang hiển thị. Kết hợp TanStack Table để sort, filter, phân trang.</li>
+        <li><b>Debounce</b> chờ người dùng ngừng thao tác rồi chạy một lần, hợp ô tìm kiếm. <b>Throttle</b> chạy đều đặn theo khoảng thời gian, hợp scroll hoặc resize.</li>
+        <li><b>React DevTools Profiler:</b> xem component nào render, mất bao lâu, và vì sao render lại.</li>
+        <li><b>Core Web Vitals:</b> LCP (tốt khi từ 2,5 giây trở xuống), INP (tốt khi từ 200 ms trở xuống, đã thay FID), CLS (tốt khi từ 0,1 trở xuống).</li>
+        <li>Đặt sẵn kích thước cho biểu đồ và ảnh để tránh layout shift. Khi tải dữ liệu, skeleton nên giữ đúng chiều cao của nội dung thật.</li>
+      </ul>
+      <div class="code"><p class="cap">Tách bundle cho biểu đồ nặng</p><pre><code>const PerformanceChart = lazy(() =&gt; import('./PerformanceChart'));
+
+&lt;Suspense fallback={&lt;ChartSkeleton /&gt;}&gt;
+  &lt;PerformanceChart data={series} /&gt;
+&lt;/Suspense&gt;</code></pre></div>
+      <div class="quiz" data-group="perf">
+        <p class="q"><span class="en">A page with a large table feels slow when typing in the filter box. How do you investigate?</span><span class="vi">Trang có bảng lớn bị chậm khi gõ vào ô lọc. Anh điều tra thế nào?</span></p>
+        <details><summary>Xem đáp án</summary><div class="ans"><p>Mở Profiler để xem mỗi lần gõ làm những component nào render và mất bao lâu. Kiểm tra state của ô lọc có nằm ở component cha chung với bảng không. Các hướng sửa: tách state ô nhập xuống component riêng, dùng <code>useDeferredValue</code> cho giá trị lọc, virtualize bảng, và chỉ memo khi Profiler cho thấy cần. Sau đó đo lại INP.</p></div></details>
+        <div class="mark"><label><input type="checkbox" data-k="q-perf" data-unknown><span>Chưa chắc</span></label></div>
+      </div>
+    </div>
+  </details>
+
+  <details class="topic" id="testing">
+    <summary>4.2 Testing: Vitest, React Testing Library, MSW, Playwright <span class="chip p1">P1</span><span class="chev" aria-hidden="true"></span></summary>
+    <div class="body">
+      <div class="vnote"><span class="tag">So với Vue</span><p>Anh đã quen Vitest và Vue Test Utils. Bên React, runner vẫn có thể là Vitest hoặc Jest, còn phần component dùng React Testing Library. Cách nghĩ giống Vue Testing Library: kiểm tra hành vi người dùng thấy, tìm phần tử theo role và label.</p></div>
+      <ul>
+        <li><b>Unit test</b> cho hàm thuần có rủi ro cao: tính tổng tiền, làm tròn, kiểm tra quyền, parse dữ liệu.</li>
+        <li><b>React Testing Library:</b> tìm theo <code>getByRole</code>, <code>getByLabelText</code>. Dùng <code>findBy...</code> cho nội dung xuất hiện bất đồng bộ. Tránh test chi tiết cài đặt như tên state.</li>
+        <li><b><code>userEvent</code></b> mô phỏng gõ và click sát thực tế hơn <code>fireEvent</code>.</li>
+        <li><b>MSW</b> chặn request ở tầng network để giả lập API, nhờ đó test được trạng thái loading, lỗi và dữ liệu rỗng mà không mock module.</li>
+        <li><b>Playwright</b> cho E2E trên luồng quan trọng: đăng nhập, bị từ chối quyền, gửi form. Dựa vào auto-wait của assertion, không dùng chờ cố định.</li>
+        <li><b>Coverage</b> hữu ích nhất khi đo nhánh của phần rủi ro như tiền và phân quyền, không phải để đạt một con số.</li>
+        <li>Thêm kiểm tra accessibility tự động bằng axe trong test component hoặc E2E, nhưng vẫn phải thử bằng bàn phím.</li>
+      </ul>
+      <div class="code"><p class="cap">Test trạng thái lỗi của danh sách giao dịch</p><pre><code>import { render, screen } from '@testing-library/react';
+import { http, HttpResponse } from 'msw';
+import { setupServer } from 'msw/node';
+
+const server = setupServer(
+  http.get('/api/transactions', () =&gt; new HttpResponse(null, { status: 500 })),
+);
+
+test('shows an error with a retry button', async () =&gt; {
+  render(&lt;TransactionsTable accountId="a1" /&gt;);
+  expect(await screen.findByRole('alert')).toHaveTextContent(/không tải được/i);
+  expect(screen.getByRole('button', { name: /thử lại/i })).toBeEnabled();
+});</code></pre></div>
+      <div class="quiz" data-group="perf">
+        <p class="q"><span class="en">What does a good frontend testing strategy look like?</span><span class="vi">Một chiến lược test FE tốt trông thế nào?</span></p>
+        <details><summary>Xem đáp án</summary><div class="ans"><p>Nhiều unit test cho logic thuần như tiền, quyền, parser. Một lớp component test bằng Testing Library và MSW cho các trạng thái loading, lỗi, rỗng, thành công. Ít E2E bằng Playwright cho luồng quan trọng như đăng nhập và gửi giao dịch. Test theo hành vi người dùng, và ưu tiên nhánh rủi ro cao hơn là chạy theo phần trăm coverage.</p></div></details>
+        <div class="mark"><label><input type="checkbox" data-k="q-test" data-unknown><span>Chưa chắc</span></label></div>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="sec" id="jsts">
+  <div class="sec-head"><span class="num">5</span><h2>JavaScript và TypeScript</h2><span class="chip p0">P0 · Học trước</span></div>
+  <div class="card"><p>Phần này không phụ thuộc framework, nên chắc chắn dùng được dù dự án chọn React hay Angular. TypeScript là điểm mạnh của anh, hãy dùng nó để ghi điểm.</p></div>
+
+  <details class="topic" id="js" open>
+    <summary>5.1 JavaScript nâng cao <span class="chip p0">P0</span><span class="chev" aria-hidden="true"></span></summary>
+    <div class="body">
+      <ul>
+        <li><b>Event loop:</b> chạy hết code đồng bộ, rồi chạy hết microtask (<code>Promise.then</code>, <code>queueMicrotask</code>, phần sau <code>await</code>), rồi mới tới một macrotask (<code>setTimeout</code>, <code>setInterval</code>, sự kiện I/O), và lặp lại.</li>
+        <li><b>Closure:</b> hàm nhớ được biến của scope nơi nó được tạo. Đây là gốc của stale closure trong React hook, và là nền của custom hook.</li>
+        <li><b><code>this</code>:</b> phụ thuộc cách hàm được gọi. Arrow function không có <code>this</code> riêng mà lấy từ scope ngoài. Biết <code>bind</code>, <code>call</code>, <code>apply</code>, và lỗi mất <code>this</code> khi truyền method làm callback.</li>
+        <li><b>Copy và bất biến:</b> spread và <code>Object.assign</code> chỉ copy nông. <code>structuredClone</code> copy sâu nhưng không copy được function.</li>
+        <li><b>Promise combinators:</b> <code>all</code> fail ngay khi một promise fail. <code>allSettled</code> chờ tất cả và trả kết quả từng cái, hợp khi dashboard gọi nhiều widget. <code>race</code> lấy kết quả đầu tiên hoàn tất. <code>any</code> lấy kết quả thành công đầu tiên.</li>
+        <li><b>AbortController:</b> huỷ fetch, listener. Huỷ là tự nguyện, code không kiểm tra signal thì vẫn chạy tiếp. Không báo lỗi <code>AbortError</code> như lỗi thật.</li>
+        <li><b>Hoisting và TDZ:</b> function declaration dùng được trước khi khai báo, <code>var</code> là <code>undefined</code>, còn <code>let</code>, <code>const</code>, <code>class</code> báo <code>ReferenceError</code> nếu truy cập trước dòng khai báo.</li>
+        <li><b>Memory leak:</b> quên gỡ listener, timer, observer hoặc subscription khi component bị huỷ.</li>
+        <li>Ôn thêm: <code>==</code> và <code>===</code>, optional chaining, nullish coalescing, event bubbling và delegation.</li>
+      </ul>
+      <div class="code"><p class="cap">Đoán thứ tự output</p><pre><code>console.log('A');
+setTimeout(() =&gt; console.log('B'), 0);
+Promise.resolve().then(() =&gt; console.log('C'));
+queueMicrotask(() =&gt; console.log('D'));
+console.log('E');
+// Kết quả: A, E, C, D, B</code></pre></div>
+      <div class="code"><p class="cap">Live coding: debounce</p><pre><code>function debounce&lt;A extends unknown[]&gt;(fn: (...args: A) =&gt; void, wait = 300) {
+  let timer: ReturnType&lt;typeof setTimeout&gt; | undefined;
+  return (...args: A) =&gt; {
+    clearTimeout(timer);
+    timer = setTimeout(() =&gt; fn(...args), wait);
+  };
+}</code></pre></div>
+      <div class="quiz" data-group="jsts">
+        <p class="q"><span class="en">Explain the JavaScript event loop.</span><span class="vi">Giải thích event loop của JavaScript.</span></p>
+        <details><summary>Xem đáp án</summary><div class="ans"><p>JavaScript chạy trên một luồng với call stack. Tác vụ bất đồng bộ được trình duyệt hoặc Node xử lý, xong thì callback được đưa vào hàng đợi. Khi stack rỗng, event loop chạy hết hàng microtask trước, rồi lấy một macrotask, rồi lại xả microtask. Vì vậy trong ví dụ trên, các callback promise chạy trước <code>setTimeout</code>.</p></div></details>
+        <div class="mark"><label><input type="checkbox" data-k="q-loop" data-unknown><span>Chưa chắc</span></label></div>
+      </div>
+    </div>
+  </details>
+
+  <details class="topic" id="ts">
+    <summary>5.2 TypeScript cho dữ liệu tài chính <span class="chip p0">P0</span><span class="chev" aria-hidden="true"></span></summary>
+    <div class="body">
+      <ul>
+        <li><b>Discriminated union:</b> mô hình trạng thái UI bất đồng bộ hoặc các loại giao dịch khác nhau, để trạng thái không hợp lệ không thể xảy ra.</li>
+        <li><b>Generics:</b> dùng khi người gọi biết type mà hàm không biết, ví dụ <code>ApiResponse&lt;T&gt;</code>, <code>ColumnDef&lt;T&gt;</code>. Ràng buộc bằng <code>extends</code>.</li>
+        <li><b>Utility types:</b> <code>Pick</code>, <code>Omit</code>, <code>Partial</code>, <code>Record</code>, <code>ReturnType</code>, <code>Awaited</code>. Lưu ý chúng đều nông. Tránh dùng <code>Partial&lt;Entity&gt;</code> làm body PATCH, nên <code>Pick</code> đúng các trường được sửa.</li>
+        <li><b>Type guard:</b> <code>typeof</code>, <code>in</code>, <code>instanceof</code>, và hàm tự viết dạng <code>value is T</code>. Guard là lời hứa với compiler, nên phải kiểm tra thật.</li>
+        <li><b><code>unknown</code> và <code>any</code>:</b> dữ liệu từ API hoặc <code>JSON.parse</code> nên là <code>unknown</code> và được parse bằng schema. <code>any</code> tắt kiểm tra kiểu. <code>never</code> dùng để bắt trường hợp thiếu trong <code>switch</code>.</li>
+        <li><b><code>as const</code></b> giữ literal type. <b><code>satisfies</code></b> kiểm tra object khớp type mà vẫn giữ kiểu cụ thể.</li>
+        <li><b>Branded type:</b> phân biệt những giá trị cùng là <code>number</code> nhưng khác ý nghĩa, ví dụ số tiền theo cent với số lượng đơn vị quỹ.</li>
+        <li>Bật <code>strict</code>. Cân nhắc <code>noUncheckedIndexedAccess</code> khi làm việc nhiều với mảng.</li>
+      </ul>
+      <div class="code"><p class="cap">Discriminated union cho trạng thái tải và loại giao dịch</p><pre><code>type AsyncState&lt;T&gt; =
+  | { status: 'idle' }
+  | { status: 'loading' }
+  | { status: 'error'; error: Error }
+  | { status: 'success'; data: T };
+
+type Transaction =
+  | { kind: 'deposit'; amountCents: number }
+  | { kind: 'withdrawal'; amountCents: number; feeCents: number }
+  | { kind: 'fee'; amountCents: number; feeCode: string };
+
+function describe(tx: Transaction) {
+  switch (tx.kind) {
+    case 'deposit': return 'Nạp ' + tx.amountCents;
+    case 'withdrawal': return 'Rút ' + tx.amountCents + ', phí ' + tx.feeCents;
+    case 'fee': return 'Phí ' + tx.feeCode;
+    default: return assertNever(tx);
+  }
+}
+function assertNever(x: never): never {
+  throw new Error('Loại chưa xử lý: ' + JSON.stringify(x));
+}</code></pre></div>
+      <div class="code"><p class="cap">Branded type và response API dạng generic</p><pre><code>type Cents = number &amp; { readonly __brand: 'Cents' };
+type Units = number &amp; { readonly __brand: 'Units' };
+
+// Lỗi compile: không cộng nhầm tiền với số đơn vị quỹ
+// const wrong = (a: Cents, b: Units) =&gt; a + b;
+
+interface ApiResponse&lt;T&gt; {
+  data: T;
+  meta: { page: number; pageSize: number; total: number };
+}</code></pre></div>
+      <div class="quiz" data-group="jsts">
+        <p class="q"><span class="en">What is the difference between any, unknown, and never?</span><span class="vi">any, unknown và never khác nhau thế nào?</span></p>
+        <details><summary>Xem đáp án</summary><div class="ans"><p><code>any</code> tắt kiểm tra kiểu, gán đi đâu cũng được. <code>unknown</code> là kiểu an toàn cho giá trị chưa biết: phải kiểm tra hoặc parse trước khi dùng, hợp với dữ liệu từ API. <code>never</code> là kiểu không có giá trị nào, dùng cho hàm luôn throw hoặc để kiểm tra đã xử lý hết các nhánh của union.</p></div></details>
+        <div class="mark"><label><input type="checkbox" data-k="q-unknown" data-unknown><span>Chưa chắc</span></label></div>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="sec" id="finance">
+  <div class="sec-head"><span class="num">6</span><h2>FE đặc thù tài chính và wealth management</h2><span class="chip p0">P0 · Học trước</span></div>
+  <div class="card"><p>Đây là phần giúp anh khác biệt với ứng viên FE thông thường. Cổng đầu tư thường có số dư, danh mục, phân bổ tài sản, lịch sử giao dịch, sao kê và form nghiệp vụ. Mỗi màn đều có yêu cầu riêng về độ chính xác, bảo mật và khả năng tiếp cận.</p></div>
+
+  <details class="topic" id="money" open>
+    <summary>6.1 Tiền, độ chính xác, AUD và múi giờ <span class="chip p0">P0</span><span class="chev" aria-hidden="true"></span></summary>
+    <div class="body">
+      <ul>
+        <li><b>Bẫy số thực IEEE 754:</b> <code>0.1 + 0.2 === 0.30000000000000004</code>. Không dùng số thực để tính tiền.</li>
+        <li><b>Cách 1:</b> lưu và tính bằng số nguyên theo đơn vị nhỏ nhất, ví dụ cent. Chú ý <code>Number</code> chỉ biểu diễn chính xác số nguyên tới <code>Number.MAX_SAFE_INTEGER</code>. Với giá trị rất lớn, dùng <code>bigint</code> hoặc chuỗi.</li>
+        <li><b>Cách 2:</b> API trả tiền dạng chuỗi thập phân, FE tính bằng thư viện như decimal.js hoặc big.js.</li>
+        <li><b>Làm tròn:</b> thống nhất quy tắc làm tròn và số chữ số với nghiệp vụ. Hạn chế làm tròn giữa các bước tính, và kiểm tra tổng sau khi làm tròn có khớp không, ví dụ chia tiền theo tỷ lệ phân bổ.</li>
+        <li><b>Hiển thị:</b> <code>Intl.NumberFormat</code> với locale và currency. Số âm, phần trăm lợi nhuận và số lớn rút gọn cần định dạng riêng.</li>
+        <li><b>Ô nhập tiền:</b> giữ chuỗi người dùng đang gõ, chỉ parse khi blur hoặc submit. Dùng <code>inputmode="decimal"</code> để điện thoại hiện bàn phím số.</li>
+        <li><b>Múi giờ:</b> lưu thời gian ở UTC. Hiển thị theo múi giờ đã thống nhất, ví dụ <code>Australia/Sydney</code>, nơi có giờ mùa hè nên lệch UTC+10 hoặc UTC+11 tuỳ thời điểm. Dùng <code>Intl.DateTimeFormat</code> với <code>timeZone</code>.</li>
+        <li><b>Ngày giao dịch:</b> ngày không có giờ, ví dụ ngày sao kê, nên truyền dạng <code>YYYY-MM-DD</code> để không bị lệch ngày khi đổi múi giờ.</li>
+      </ul>
+      <div class="code"><p class="cap">Tiền theo cent và định dạng AUD</p><pre><code>// Ví dụ minh hoạ
+console.log(0.1 + 0.2); // 0.30000000000000004
+
+function parseAudToCents(input: string): number | null {
+  const clean = input.replace(/[,\s$]/g, '');
+  if (!/^\d+(\.\d{1,2})?$/.test(clean)) return null;
+  const [dollars, cents = ''] = clean.split('.');
+  return Number(dollars) * 100 + Number(cents.padEnd(2, '0'));
+}
+
+const aud = new Intl.NumberFormat('en-AU', {
+  style: 'currency',
+  currency: 'AUD',
+});
+aud.format(1234567 / 100); // "$12,345.67"
+
+const pct = new Intl.NumberFormat('en-AU', {
+  style: 'percent',
+  minimumFractionDigits: 2,
+  signDisplay: 'exceptZero',
+});
+pct.format(-0.0234); // "-2.34%"
+
+new Intl.DateTimeFormat('en-AU', {
+  dateStyle: 'medium',
+  timeStyle: 'short',
+  timeZone: 'Australia/Sydney',
+}).format(new Date('2026-12-20T00:00:00Z'));</code></pre></div>
+      <div class="callout"><span class="lbl">Chia tiền theo tỷ lệ</span>Khi chia một khoản theo tỷ lệ, phần dư do làm tròn phải được xử lý rõ, ví dụ cộng phần dư vào dòng cuối, để tổng các phần luôn bằng khoản gốc.</div>
+      <div class="quiz" data-group="finance">
+        <p class="q"><span class="en">How do you handle money safely on the frontend?</span><span class="vi">Xử lý tiền trên FE sao cho an toàn?</span></p>
+        <details><summary>Xem đáp án</summary><div class="ans"><p>Không tính tiền bằng số thực. Dùng số nguyên theo đơn vị nhỏ nhất, hoặc chuỗi thập phân cùng thư viện decimal. Thống nhất quy tắc làm tròn với backend, chỉ làm tròn ở bước hiển thị hoặc theo quy tắc nghiệp vụ, và kiểm tra tổng. Hiển thị bằng <code>Intl.NumberFormat</code> với đúng currency. Viết unit test cho các trường hợp làm tròn, số âm và số lớn. Backend vẫn là nơi quyết định số tiền cuối cùng.</p></div></details>
+        <div class="mark"><label><input type="checkbox" data-k="q-money" data-unknown><span>Chưa chắc</span></label></div>
+      </div>
+    </div>
+  </details>
+
+  <details class="topic" id="security">
+    <summary>6.2 Bảo mật FE <span class="chip p0">P0</span><span class="chev" aria-hidden="true"></span></summary>
+    <div class="body">
+      <ul>
+        <li><b>XSS:</b> HTML hoặc JS của kẻ tấn công chạy trong origin của ứng dụng. React escape nội dung trong JSX. Rủi ro nằm ở <code>dangerouslySetInnerHTML</code>, <code>innerHTML</code>, và URL do người dùng nhập. Nếu bắt buộc render HTML thì sanitize bằng DOMPurify, và dùng CSP để hạn chế script lạ.</li>
+        <li><b>CSRF:</b> trang độc hại kích hoạt request làm thay đổi dữ liệu mà trình duyệt tự gắn cookie. Phòng bằng <code>SameSite</code> cookie, CSRF token, kiểm tra Origin, và không đổi dữ liệu bằng GET.</li>
+        <li><b>Lưu token:</b> ưu tiên cookie session httpOnly, Secure, hoặc access token trong bộ nhớ kèm refresh token trong cookie httpOnly. <code>localStorage</code> bị đọc nếu có XSS. httpOnly ngăn JS đọc cookie nhưng không ngăn trình duyệt tự gửi cookie, nên vẫn cần chống CSRF.</li>
+        <li><b>Refresh token rotation:</b> mỗi lần refresh cấp token mới và vô hiệu token cũ. Nếu token cũ bị dùng lại thì thu hồi cả nhóm, vì có thể đã bị đánh cắp.</li>
+        <li><b>401 hàng loạt:</b> khi nhiều request cùng gặp 401, chỉ refresh một lần (single-flight), xếp các request còn lại vào hàng đợi rồi gửi lại. Chỉ đăng xuất khi refresh cũng thất bại. 403 là không có quyền, không nên đăng xuất.</li>
+        <li><b>RBAC trên UI:</b> ẩn hoặc hiện menu, nút theo vai trò adviser, khách hàng, quản trị chỉ để trải nghiệm tốt hơn. Quyền thật phải được backend kiểm tra trên từng API và từng bản ghi.</li>
+        <li><b>Route guard phía client</b> chỉ là UX, không phải bảo mật.</li>
+        <li><b>Idle timeout:</b> theo dõi không hoạt động, cảnh báo trước khi hết phiên, cho gia hạn hoặc đăng xuất, xoá dữ liệu nhạy cảm khỏi màn hình và cache.</li>
+        <li><b>Dữ liệu nhạy cảm:</b> không đưa vào URL, log, analytics hay công cụ theo dõi lỗi. Không lưu báo cáo tài chính vào cache dùng chung.</li>
+        <li><b>Secret phía client:</b> biến có tiền tố <code>VITE_</code>, <code>NEXT_PUBLIC_</code> hay nằm trong <code>runtimeConfig.public</code> đều bị đưa vào bundle và ai cũng đọc được.</li>
+        <li><b>Bên thứ ba:</b> script analytics, chat hay SDK bên ngoài đều có thể đọc dữ liệu trên trang. Cân nhắc kỹ trước khi thêm vào trang có dữ liệu tài chính.</li>
+      </ul>
+      <div class="code"><p class="cap">Single-flight refresh khi gặp 401</p><pre><code>let refreshing: Promise&lt;boolean&gt; | null = null;
+
+async function fetchWithAuth(input: RequestInfo, init?: RequestInit) {
+  let res = await fetch(input, { ...init, credentials: 'include' });
+  if (res.status !== 401) return res;
+
+  // Nhiều request 401 cùng lúc dùng chung một lần refresh
+  refreshing ??= refreshSession().finally(() =&gt; { refreshing = null; });
+  const ok = await refreshing;
+  if (!ok) {
+    redirectToLogin();
+    return res;
+  }
+  return fetch(input, { ...init, credentials: 'include' });
+}</code></pre></div>
+      <div class="quiz" data-group="finance">
+        <p class="q"><span class="en">Where should auth tokens be stored?</span><span class="vi">Nên lưu token đăng nhập ở đâu?</span></p>
+        <details><summary>Xem đáp án</summary><div class="ans"><p>Nêu được đánh đổi là đủ. Cookie httpOnly, Secure, SameSite thì JS không đọc được nên chống bị lấy qua XSS, nhưng trình duyệt tự gửi cookie nên cần chống CSRF. Access token trong bộ nhớ giảm rủi ro lưu trữ lâu dài nhưng mất khi tải lại trang, nên thường đi kèm refresh token trong cookie httpOnly. <code>localStorage</code> dễ dùng nhưng bị lấy nếu có XSS, nên không phải lựa chọn mặc định cho dữ liệu tài chính.</p></div></details>
+        <div class="mark"><label><input type="checkbox" data-k="q-token" data-unknown><span>Chưa chắc</span></label></div>
+      </div>
+      <div class="quiz" data-group="finance">
+        <p class="q"><span class="en">Does hiding a button based on role secure the action?</span><span class="vi">Ẩn nút theo vai trò đã đủ bảo vệ hành động đó chưa?</span></p>
+        <details><summary>Xem đáp án</summary><div class="ans"><p>Chưa. Ẩn nút chỉ là UX. Người dùng vẫn có thể gọi API trực tiếp. Backend phải kiểm tra quyền trên từng request và từng bản ghi, ví dụ adviser chỉ xem được khách hàng thuộc mình. FE nên xử lý 403 một cách rõ ràng.</p></div></details>
+        <div class="mark"><label><input type="checkbox" data-k="q-rbac" data-unknown><span>Chưa chắc</span></label></div>
+      </div>
+    </div>
+  </details>
+
+  <details class="topic" id="tables">
+    <summary>6.3 Bảng dữ liệu lớn và dashboard chịu lỗi <span class="chip p1">P1</span><span class="chev" aria-hidden="true"></span></summary>
+    <div class="body">
+      <ul>
+        <li>Phân trang, sort và filter phía server cho lịch sử giao dịch lớn. Đồng bộ trạng thái với URL.</li>
+        <li>Offset pagination đơn giản. Cursor pagination ổn định hơn khi dữ liệu liên tục được thêm mới.</li>
+        <li>Virtualize khi phải hiển thị nhiều dòng cùng lúc trên một trang.</li>
+        <li>Header dính và cột đầu tiên dính cho bảng rộng. Cột số căn phải và dùng chữ số đều chiều rộng (<code>font-variant-numeric: tabular-nums</code>).</li>
+        <li>Dùng <code>&lt;table&gt;</code>, <code>&lt;th scope="col"&gt;</code> cho bảng dữ liệu. Bảng rộng trên điện thoại nên cuộn ngang trong khung riêng, hoặc chuyển sang dạng thẻ.</li>
+        <li><b>Error Boundary theo từng widget:</b> một API lỗi chỉ làm hỏng widget đó, các widget khác vẫn chạy. Kèm nút thử lại.</li>
+        <li>Trạng thái loading, rỗng và lỗi phải rõ ràng. Khi refetch, giữ dữ liệu cũ và ghi thời điểm cập nhật, không hiện số dư bằng 0 hay số sai.</li>
+        <li>Xuất CSV hoặc PDF: xử lý đúng định dạng số và ngày, và không xuất dữ liệu ngoài quyền của người dùng.</li>
+      </ul>
+      <div class="code"><p class="cap">Dashboard với boundary riêng cho từng widget</p><pre><code>&lt;DashboardGrid&gt;
+  &lt;ErrorBoundary fallback={&lt;WidgetError title="Số dư" /&gt;}&gt;
+    &lt;BalanceWidget /&gt;
+  &lt;/ErrorBoundary&gt;
+  &lt;ErrorBoundary fallback={&lt;WidgetError title="Phân bổ" /&gt;}&gt;
+    &lt;Suspense fallback={&lt;ChartSkeleton /&gt;}&gt;
+      &lt;AllocationChart /&gt;
+    &lt;/Suspense&gt;
+  &lt;/ErrorBoundary&gt;
+&lt;/DashboardGrid&gt;</code></pre></div>
+      <div class="quiz" data-group="finance">
+        <p class="q"><span class="en">How would you build a large transaction table?</span><span class="vi">Anh xây bảng giao dịch lớn thế nào?</span></p>
+        <details><summary>Xem đáp án</summary><div class="ans"><p>Phân trang, sort và filter ở server. Giữ trang, bộ lọc và sort trên URL. Dùng TanStack Query với key chứa các tham số, giữ dữ liệu trang trước khi chuyển trang. Virtualize nếu một trang có nhiều dòng. Dùng id ổn định làm key. Bảng dùng HTML ngữ nghĩa, cột số căn phải, định dạng tiền bằng <code>Intl</code>, lãi lỗ có dấu kèm màu. Có trạng thái loading, rỗng, lỗi và thử lại. Kiểm tra dùng được bằng bàn phím và trên điện thoại.</p></div></details>
+        <div class="mark"><label><input type="checkbox" data-k="q-table" data-unknown><span>Chưa chắc</span></label></div>
+      </div>
+    </div>
+  </details>
+
+  <details class="topic" id="a11y">
+    <summary>6.4 Accessibility (WCAG AA) <span class="chip p1">P1</span><span class="chev" aria-hidden="true"></span></summary>
+    <div class="body">
+      <ul>
+        <li>WCAG 2.2 AA là mức thường được yêu cầu. Ba điểm bắt được phần lớn lỗi FE: tên, vai trò và trạng thái của phần tử; dùng được bằng bàn phím; độ tương phản.</li>
+        <li>Tương phản tối thiểu 4.5:1 cho chữ thường, 3:1 cho chữ lớn và thành phần giao diện.</li>
+        <li><b>Quy tắc đầu tiên của ARIA:</b> dùng phần tử HTML gốc nếu nó đã làm được việc đó. <code>&lt;button&gt;</code> cho hành động, <code>&lt;a&gt;</code> cho điều hướng.</li>
+        <li><b>Bàn phím:</b> thứ tự Tab theo thứ tự DOM. Không dùng <code>tabindex</code> lớn hơn 0. Focus luôn nhìn thấy được.</li>
+        <li><b>Modal:</b> lưu phần tử đã mở, đưa focus vào modal, giữ focus trong modal, Esc để đóng, trả focus về nút mở.</li>
+        <li><b>Form:</b> <code>label</code> gắn với input, <code>aria-invalid</code> khi lỗi, <code>aria-describedby</code> trỏ tới thông báo lỗi. Lỗi hiện bằng chữ, không chỉ bằng màu.</li>
+        <li><b>Form nhiều bước:</b> khi sang bước mới, chuyển focus sang tiêu đề bước đó và thông báo bước hiện tại, ví dụ "Bước 2 trên 3".</li>
+        <li><b>Lãi lỗ:</b> không chỉ dùng xanh và đỏ. Thêm dấu + hoặc −, mũi tên hoặc chữ.</li>
+        <li><b>Biểu đồ:</b> cần phần mô tả hoặc bảng dữ liệu thay thế cho người dùng trình đọc màn hình.</li>
+        <li><b>Thông báo động:</b> dùng vùng <code>aria-live</code> để báo kết quả lưu, lỗi tải dữ liệu.</li>
+        <li>Tôn trọng <code>prefers-reduced-motion</code> cho hiệu ứng.</li>
+      </ul>
+      <div class="code"><p class="cap">Lãi lỗ dễ tiếp cận</p><pre><code>&lt;span class="loss"&gt;
+  &lt;span aria-hidden="true"&gt;▼&lt;/span&gt;
+  −2.34%
+  &lt;span class="sr-only"&gt;giảm&lt;/span&gt;
+&lt;/span&gt;</code></pre></div>
+      <div class="quiz" data-group="finance">
+        <p class="q"><span class="en">How do you make a multi-step form accessible?</span><span class="vi">Làm form nhiều bước dễ tiếp cận thế nào?</span></p>
+        <details><summary>Xem đáp án</summary><div class="ans"><p>Mỗi input có label gắn đúng. Khi chuyển bước, đưa focus về tiêu đề của bước mới và cho biết đang ở bước nào. Khi có lỗi, hiện danh sách lỗi bằng chữ ở đầu form hoặc ngay dưới field, gắn với field bằng <code>aria-describedby</code>, đánh dấu <code>aria-invalid</code>, và đưa focus tới lỗi đầu tiên. Không chỉ dùng màu để báo lỗi. Nút Back giữ lại dữ liệu đã nhập. Toàn bộ form dùng được chỉ bằng bàn phím.</p></div></details>
+        <div class="mark"><label><input type="checkbox" data-k="q-a11y" data-unknown><span>Chưa chắc</span></label></div>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="sec" id="angular">
+  <div class="sec-head"><span class="num">7</span><h2>Angular: nắm khung qua Vue và NestJS</h2><span class="chip p2">P2 · Biết khung là đủ</span></div>
+  <div class="card">
+    <p>Nếu dự án dùng Angular, anh cần nói được các khái niệm chính và nối chúng với thứ đã biết. Không cần học sâu cả React lẫn Angular. Nếu được biết trước dự án dùng gì, dồn thời gian vào framework đó.</p>
+    <div class="vnote"><span class="tag">Cầu nối</span><p>NestJS lấy cảm hứng từ Angular: module, provider, dependency injection, decorator, guard và interceptor. Nếu anh đã làm NestJS, anh đã quen mô hình này từ phía backend.</p></div>
+  </div>
+
+  <details class="topic" id="ng-core">
+    <summary>7.1 Component, template, DI và Signals <span class="chip p2">P2</span><span class="chev" aria-hidden="true"></span></summary>
+    <div class="body">
+      <ul>
+        <li><b>Standalone component:</b> component tự khai báo <code>imports</code>, không bắt buộc NgModule. Đây là cách mặc định trong Angular hiện đại.</li>
+        <li><b>Control flow trong template:</b> <code>@if</code>, <code>@for</code> (bắt buộc có <code>track</code>, giống <code>key</code>), <code>@switch</code>. Tương đương <code>v-if</code>, <code>v-for</code>.</li>
+        <li><b>Binding:</b> <code>[value]</code> truyền vào, <code>(input)</code> lắng nghe sự kiện, <code>[(ngModel)]</code> hai chiều giống <code>v-model</code>.</li>
+        <li><b>Input và Output:</b> <code>input()</code> nhận dữ liệu từ cha, <code>output()</code> phát sự kiện lên cha, giống props và emit.</li>
+        <li><b>Dependency Injection:</b> <code>inject(Service)</code> hoặc inject qua constructor. <code>providedIn: 'root'</code> tạo một instance dùng chung toàn app.</li>
+        <li><b>Signals:</b> <code>signal()</code>, <code>computed()</code>, <code>effect()</code>. Song song trực tiếp với <code>ref</code>, <code>computed</code>, <code>watchEffect</code> của Vue.</li>
+        <li><b>Change detection:</b> mặc định Angular kiểm tra lại component theo chu kỳ. <code>OnPush</code> chỉ kiểm tra khi input đổi tham chiếu, có sự kiện, hoặc signal được đọc trong template thay đổi. Tinh thần gần với việc Vue chỉ cập nhật nơi phụ thuộc thay đổi.</li>
+      </ul>
+      <div class="code"><p class="cap">Standalone component với Signals</p><pre><code>@Component({
+  selector: 'app-balance',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: \`
+    &lt;p&gt;Tổng: {{ total() | currency:'AUD' }}&lt;/p&gt;
+    @for (h of holdings(); track h.id) {
+      &lt;div&gt;{{ h.name }}: {{ h.value | currency:'AUD' }}&lt;/div&gt;
+    } @empty {
+      &lt;p&gt;Chưa có khoản đầu tư&lt;/p&gt;
+    }
+  \`,
+})
+export class BalanceComponent {
+  private portfolio = inject(PortfolioService);
+  holdings = this.portfolio.holdings; // signal
+  total = computed(() =&gt;
+    this.holdings().reduce((sum, h) =&gt; sum + h.value, 0),
+  );
+}</code></pre></div>
+      <div class="quiz" data-group="angular">
+        <p class="q"><span class="en">Explain Angular dependency injection compared to NestJS.</span><span class="vi">Giải thích DI của Angular so với NestJS.</span></p>
+        <details><summary>Xem đáp án</summary><div class="ans"><p>Cả hai đều khai báo provider và inject service vào nơi cần dùng, qua constructor hoặc hàm <code>inject()</code>. NestJS lấy ý tưởng từ Angular nên mô hình giống nhau. Khác biệt là phạm vi: NestJS chạy trên server và provider thường là singleton cho cả ứng dụng, còn Angular chạy trên trình duyệt và injector có phân cấp theo component. Gần với Vue nhất là <code>provide</code> / <code>inject</code>, nhưng Vue không tự tạo instance từ class.</p></div></details>
+        <div class="mark"><label><input type="checkbox" data-k="q-di" data-unknown><span>Chưa chắc</span></label></div>
+      </div>
+    </div>
+  </details>
+
+  <details class="topic" id="ng-rxjs">
+    <summary>7.2 RxJS, form, router và HTTP <span class="chip p2">P2</span><span class="chev" aria-hidden="true"></span></summary>
+    <div class="body">
+      <ul>
+        <li><b>Observable và Promise:</b> Promise trả một giá trị và chạy ngay khi được tạo. Observable là luồng nhiều giá trị theo thời gian, chỉ chạy khi có subscribe, huỷ được, và có nhiều operator để biến đổi.</li>
+        <li><b>BehaviorSubject:</b> giữ giá trị hiện tại và phát ngay cho subscriber mới. Hay dùng làm store trạng thái đơn giản.</li>
+        <li><b><code>switchMap</code>:</b> huỷ việc trước khi có giá trị mới, hợp cho ô tìm kiếm hoặc khi đổi id.</li>
+        <li><b><code>mergeMap</code>:</b> chạy song song các việc.</li>
+        <li><b><code>concatMap</code>:</b> chạy lần lượt theo thứ tự.</li>
+        <li><b><code>exhaustMap</code>:</b> bỏ qua giá trị mới khi việc trước chưa xong, hợp cho nút submit để chống bấm hai lần.</li>
+        <li><b><code>async</code> pipe</b> tự subscribe và unsubscribe khi component bị huỷ. <code>takeUntilDestroyed()</code> dùng khi phải subscribe thủ công, tránh memory leak.</li>
+        <li>Angular hiện đại có <code>toSignal()</code> để chuyển Observable thành signal dùng trong template.</li>
+        <li><b>Reactive Forms:</b> <code>FormGroup</code>, <code>FormControl</code>, <code>Validators</code>. Đọc giá trị và trạng thái <code>valid</code>, <code>dirty</code>, <code>touched</code>. Angular cũng có Signal Forms mới hơn, chỉ cần biết tên.</li>
+        <li><b>Route guard</b> như <code>canActivate</code> chặn route theo trạng thái đăng nhập hoặc quyền. Guard dạng hàm là cách hiện nay, guard dạng class là cách cũ.</li>
+        <li><b>HTTP interceptor</b> gắn token và xử lý lỗi 401 tập trung, giống interceptor của Axios hoặc của NestJS.</li>
+      </ul>
+      <div class="code"><p class="cap">Tìm kiếm với switchMap</p><pre><code>results$ = this.search.valueChanges.pipe(
+  debounceTime(300),
+  distinctUntilChanged(),
+  switchMap((q) =&gt; this.api.searchFunds(q)),
+);
+// template: @for (f of results$ | async; track f.id) { ... }</code></pre></div>
+      <div class="quiz" data-group="angular">
+        <p class="q"><span class="en">What is the difference between Observables and Promises?</span><span class="vi">Observable khác Promise thế nào?</span></p>
+        <details><summary>Xem đáp án</summary><div class="ans"><p>Promise đại diện cho một giá trị trong tương lai, chạy ngay khi tạo, không huỷ được trực tiếp. Observable có thể phát nhiều giá trị theo thời gian, chỉ chạy khi subscribe, huỷ được bằng unsubscribe, và có operator như <code>map</code>, <code>switchMap</code>, <code>debounceTime</code> để xử lý luồng sự kiện.</p></div></details>
+        <div class="mark"><label><input type="checkbox" data-k="q-rxjs" data-unknown><span>Chưa chắc</span></label></div>
+      </div>
+      <div class="quiz" data-group="angular">
+        <p class="q"><span class="en">When would you use switchMap instead of mergeMap?</span><span class="vi">Khi nào dùng switchMap thay vì mergeMap?</span></p>
+        <details><summary>Xem đáp án</summary><div class="ans"><p><code>switchMap</code> khi chỉ quan tâm kết quả của lần mới nhất, ví dụ tìm kiếm hoặc đổi tài khoản đang xem, vì nó huỷ request cũ và tránh kết quả cũ về sau ghi đè kết quả mới. <code>mergeMap</code> khi các việc độc lập và cần chạy song song, ví dụ tải chi tiết cho nhiều mục cùng lúc.</p></div></details>
+        <div class="mark"><label><input type="checkbox" data-k="q-switch" data-unknown><span>Chưa chắc</span></label></div>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="sec" id="node">
+  <div class="sec-head"><span class="num">8</span><h2>Node.js backend: phần phụ</h2><span class="chip p2">P2 · Biết khung là đủ</span></div>
+  <details class="topic" id="node-core">
+    <summary>8.1 Những ý cần nói được <span class="chip p2">P2</span><span class="chev" aria-hidden="true"></span></summary>
+    <div class="body">
+      <ul>
+        <li><b>Event loop và non-blocking I/O:</b> một luồng chính chạy JavaScript. I/O được giao cho hệ thống hoặc thread pool, xong thì callback được chạy. Tác vụ CPU nặng sẽ chặn cả server, nên chuyển sang worker hoặc hàng đợi.</li>
+        <li><b>Thứ tự trong Node:</b> microtask gồm <code>process.nextTick</code> và promise chạy trước timer. <code>process.nextTick</code> chạy trước callback của promise.</li>
+        <li><b>Lỗi bất đồng bộ:</b> dùng try/catch với <code>await</code>, không để promise bị reject mà không ai bắt. Trả lỗi cho client theo một định dạng thống nhất.</li>
+        <li><b>HTTP status:</b> 200, 201, 204, 400 sai dữ liệu, 401 chưa xác thực, 403 không có quyền, 404, 409 xung đột, 422 không xử lý được, 429 quá nhiều request, 500.</li>
+        <li><b>Validation ở biên:</b> kiểm tra input bằng Zod hoặc class-validator trước khi vào logic nghiệp vụ. Không tin dữ liệu từ FE.</li>
+        <li><b>Idempotency key:</b> client gửi kèm một key cho thao tác quan trọng như chuyển tiền hay đặt lệnh. Server lưu kết quả theo key, nên request gửi lại không tạo giao dịch trùng.</li>
+        <li><b>Tiền trong database:</b> dùng số nguyên đơn vị nhỏ nhất hoặc kiểu decimal, không dùng float.</li>
+        <li><b>Pagination:</b> offset và limit đơn giản. Cursor ổn định hơn khi dữ liệu thay đổi liên tục như lịch sử giao dịch.</li>
+        <li><b>Auth:</b> access token ngắn hạn kèm refresh token, có rotation. Phân quyền kiểm tra ở server.</li>
+        <li><b>CORS:</b> chỉ cho phép origin đã biết. Khi dùng cookie thì không được kết hợp credentials với <code>Access-Control-Allow-Origin: *</code>.</li>
+        <li><b>Rate limiting:</b> giới hạn theo IP hoặc user, nhất là ở đăng nhập và các thao tác quan trọng.</li>
+        <li><b>Audit log:</b> ghi ai làm gì, lúc nào, trên đối tượng nào. Không ghi dữ liệu cá nhân, token hay mật khẩu vào log.</li>
+        <li><b>BFF (Backend for Frontend):</b> một lớp backend phục vụ riêng cho FE, gom nhiều API, giấu token ở phía server và định hình dữ liệu theo màn hình.</li>
+      </ul>
+      <div class="callout"><span class="lbl">Khi kể kinh nghiệm</span>Chỉ nêu những gì anh đã làm thật với Node.js hoặc NestJS, và nói rõ phần nào anh tự làm. Nếu chưa làm phần nào, nói thẳng và giải thích cách anh sẽ tiếp cận.</div>
+      <div class="quiz" data-group="node">
+        <p class="q"><span class="en">How does the Node.js event loop work?</span><span class="vi">Event loop của Node.js hoạt động thế nào?</span></p>
+        <details><summary>Xem đáp án</summary><div class="ans"><p>Node chạy JavaScript trên một luồng chính. Các thao tác I/O như đọc file, gọi mạng, truy vấn database được xử lý bất đồng bộ, và callback được đưa vào hàng đợi khi xong. Event loop đi qua các pha như timers, poll, check. Giữa các bước, microtask được chạy trước, trong đó <code>process.nextTick</code> trước promise. Vì chỉ có một luồng chính, một vòng lặp CPU nặng sẽ làm server chậm với mọi request, nên cần worker thread hoặc đưa việc nặng sang hàng đợi.</p></div></details>
+        <div class="mark"><label><input type="checkbox" data-k="q-node" data-unknown><span>Chưa chắc</span></label></div>
+      </div>
+      <div class="quiz" data-group="node">
+        <p class="q"><span class="en">Why is an idempotency key useful for a payment or order request?</span><span class="vi">Vì sao idempotency key hữu ích cho request thanh toán hoặc đặt lệnh?</span></p>
+        <details><summary>Xem đáp án</summary><div class="ans"><p>Mạng có thể lỗi sau khi server đã xử lý, và client hoặc người dùng có thể gửi lại. Nếu client gửi cùng một idempotency key, server nhận ra request đã xử lý và trả lại kết quả cũ thay vì tạo giao dịch mới. FE nên tạo key một lần cho mỗi thao tác, giữ nguyên khi thử lại, và khoá nút submit trong lúc gửi.</p></div></details>
+        <div class="mark"><label><input type="checkbox" data-k="q-idem" data-unknown><span>Chưa chắc</span></label></div>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="sec" id="system">
+  <div class="sec-head"><span class="num">9</span><h2>System design cho FE senior</h2><span class="chip p1">P1 · Nên vững</span></div>
+  <details class="topic" id="sd-framework" open>
+    <summary>9.1 Khung trả lời 6 bước <span class="chip p1">P1</span><span class="chev" aria-hidden="true"></span></summary>
+    <div class="body">
+      <ol>
+        <li><b>Làm rõ yêu cầu:</b> người dùng là ai (khách hàng, adviser, quản trị), màn hình chính, thiết bị, quy mô dữ liệu, yêu cầu bảo mật và accessibility.</li>
+        <li><b>Chia component và route:</b> layout, trang, widget, component dùng chung.</li>
+        <li><b>Dữ liệu và state:</b> API trả gì, dữ liệu nào ở server state, URL, store hay cục bộ.</li>
+        <li><b>Performance:</b> tải theo route, cache, virtualize, tránh waterfall.</li>
+        <li><b>Bảo mật và accessibility:</b> quyền, phiên đăng nhập, dữ liệu nhạy cảm, bàn phím, trình đọc màn hình.</li>
+        <li><b>Vận hành:</b> theo dõi lỗi, Core Web Vitals, feature flag, rollout và rollback.</li>
+      </ol>
+    </div>
+  </details>
+
+  <details class="topic" id="sd-dashboard">
+    <summary>9.2 Bài mẫu: dashboard danh mục đầu tư <span class="chip p1">P1</span><span class="chev" aria-hidden="true"></span></summary>
+    <div class="body">
+      <p>Bài tập giả định để luyện, không phải mô tả hệ thống của công ty nào. Yêu cầu giả định: khách hàng đăng nhập để xem tổng số dư, phân bổ tài sản, lịch sử hiệu suất, danh sách giao dịch và tải sao kê.</p>
+      <figure style="margin:10px 0">
+        <div class="tw"><table>
+          <thead><tr><th>Lớp</th><th>Thành phần</th><th>Ghi chú</th></tr></thead>
+          <tbody>
+            <tr><td>Trình duyệt</td><td>React SPA hoặc Angular</td><td>Route guard chỉ là UX</td></tr>
+            <tr><td>Trang</td><td>Dashboard, Giao dịch, Sao kê, Hồ sơ</td><td>Tách bundle theo route</td></tr>
+            <tr><td>Widget dashboard</td><td>Số dư, Phân bổ, Hiệu suất, Giao dịch gần đây</td><td>Mỗi widget có Error Boundary và trạng thái riêng</td></tr>
+            <tr><td>Dữ liệu</td><td>TanStack Query hoặc service RxJS</td><td>Cache theo key, ghi thời điểm cập nhật</td></tr>
+            <tr><td>API</td><td>BFF hoặc API backend</td><td>Kiểm tra quyền theo từng khách hàng, cookie httpOnly</td></tr>
+          </tbody>
+        </table></div>
+        <figcaption style="font-size:13px;color:var(--muted)">Sơ đồ dạng bảng cho bài giả định.</figcaption>
+      </figure>
+      <h4>Các điểm nên nói</h4>
+      <ul>
+        <li><b>Tải dữ liệu:</b> mỗi widget tự gọi dữ liệu của nó và chạy song song, hoặc dùng một endpoint tổng hợp của BFF nếu cần giảm số request. Một widget lỗi không làm hỏng cả trang.</li>
+        <li><b>Cache:</b> dữ liệu ít đổi như danh sách quỹ có thể có <code>staleTime</code> dài. Số dư và giao dịch cần mới hơn. Luôn hiện dữ liệu tính đến thời điểm nào.</li>
+        <li><b>Bộ lọc:</b> khoảng thời gian, loại tài khoản, loại giao dịch nằm trên URL.</li>
+        <li><b>Bảng giao dịch:</b> phân trang server, virtualize khi cần, định dạng tiền và ngày theo chuẩn.</li>
+        <li><b>Biểu đồ:</b> tải lười thư viện biểu đồ, có bảng dữ liệu thay thế cho accessibility.</li>
+        <li><b>Quyền:</b> adviser xem được khách hàng của mình, khách hàng chỉ xem tài khoản của mình. Server quyết định.</li>
+        <li><b>Phiên:</b> idle timeout, cảnh báo trước khi hết phiên, đăng xuất đồng bộ giữa các tab.</li>
+        <li><b>White label:</b> nếu sản phẩm phục vụ nhiều thương hiệu, dùng design token và cấu hình thương hiệu theo tenant, tải cấu hình lúc khởi động.</li>
+        <li><b>Quan sát:</b> theo dõi lỗi FE, Core Web Vitals, và không gửi dữ liệu nhạy cảm vào công cụ theo dõi.</li>
+      </ul>
+      <div class="quiz" data-group="system">
+        <p class="q"><span class="en">Design a client portfolio dashboard.</span><span class="vi">Thiết kế dashboard danh mục cho khách hàng.</span></p>
+        <details><summary>Xem đáp án</summary><div class="ans"><p>Đi theo 6 bước ở trên. Nêu người dùng và các widget. Chia route và tách bundle. Đặt bộ lọc trên URL, dữ liệu server trong lớp cache, trạng thái UI ở cục bộ. Mỗi widget có loading, lỗi và thử lại riêng. Nói về định dạng tiền, múi giờ, bảng lớn. Nói về quyền ở server, phiên đăng nhập, không lộ dữ liệu nhạy cảm. Kết bằng theo dõi lỗi và cách rollout an toàn. Nêu đánh đổi, ví dụ gọi song song từng widget hay dùng endpoint tổng hợp.</p></div></details>
+        <div class="mark"><label><input type="checkbox" data-k="q-sd" data-unknown><span>Chưa chắc</span></label></div>
+      </div>
+      <div class="quiz" data-group="system">
+        <p class="q"><span class="en">When would you introduce a BFF?</span><span class="vi">Khi nào nên thêm BFF?</span></p>
+        <details><summary>Xem đáp án</summary><div class="ans"><p>Khi FE phải gọi nhiều API để dựng một màn hình, khi cần gom và định hình dữ liệu theo nhu cầu UI, hoặc khi muốn giữ token ở phía server thay vì trong trình duyệt. BFF cùng origin cũng giảm vấn đề CORS có credentials. Không cần BFF nếu API hiện có đã khớp với nhu cầu của FE, vì nó thêm một dịch vụ phải vận hành.</p></div></details>
+        <div class="mark"><label><input type="checkbox" data-k="q-bff" data-unknown><span>Chưa chắc</span></label></div>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="sec" id="so-sanh">
+  <div class="sec-head"><span class="num">10</span><h2>Bảng so sánh Vue/Nuxt, React, Angular</h2></div>
+  <div class="card">
+    <div class="tw stack"><table class="cmp">
+      <thead><tr><th>Khái niệm</th><th>Vue / Nuxt</th><th>React</th><th>Angular</th></tr></thead>
+      <tbody>
+        <tr><td data-label="Khái niệm">Component</td><td data-label="Vue / Nuxt">SFC <code>.vue</code></td><td data-label="React">Hàm + JSX</td><td data-label="Angular">Class + template, standalone</td></tr>
+        <tr><td data-label="Khái niệm">State cục bộ</td><td data-label="Vue / Nuxt"><code>ref</code>, <code>reactive</code></td><td data-label="React"><code>useState</code>, <code>useReducer</code></td><td data-label="Angular"><code>signal()</code>, thuộc tính class</td></tr>
+        <tr><td data-label="Khái niệm">Giá trị dẫn xuất</td><td data-label="Vue / Nuxt"><code>computed</code></td><td data-label="React">Tính khi render, <code>useMemo</code></td><td data-label="Angular"><code>computed()</code>, pipe</td></tr>
+        <tr><td data-label="Khái niệm">Side effect</td><td data-label="Vue / Nuxt"><code>watch</code>, <code>watchEffect</code></td><td data-label="React"><code>useEffect</code></td><td data-label="Angular"><code>effect()</code>, lifecycle hooks</td></tr>
+        <tr><td data-label="Khái niệm">Tái sử dụng logic</td><td data-label="Vue / Nuxt">Composables</td><td data-label="React">Custom hooks</td><td data-label="Angular">Service + <code>inject()</code></td></tr>
+        <tr><td data-label="Khái niệm">Chia sẻ phụ thuộc</td><td data-label="Vue / Nuxt"><code>provide</code> / <code>inject</code></td><td data-label="React">Context</td><td data-label="Angular">DI với provider</td></tr>
+        <tr><td data-label="Khái niệm">Dữ liệu server</td><td data-label="Vue / Nuxt"><code>useAsyncData</code>, <code>useFetch</code></td><td data-label="React">TanStack Query, SWR</td><td data-label="Angular"><code>HttpClient</code> + RxJS</td></tr>
+        <tr><td data-label="Khái niệm">Store client</td><td data-label="Vue / Nuxt">Pinia</td><td data-label="React">Zustand, Redux Toolkit</td><td data-label="Angular">Service + signal hoặc NgRx</td></tr>
+        <tr><td data-label="Khái niệm">Form</td><td data-label="Vue / Nuxt"><code>v-model</code></td><td data-label="React">Controlled, React Hook Form</td><td data-label="Angular">Reactive Forms</td></tr>
+        <tr><td data-label="Khái niệm">Điều kiện / lặp</td><td data-label="Vue / Nuxt"><code>v-if</code>, <code>v-for</code> + <code>:key</code></td><td data-label="React"><code>&amp;&amp;</code>, <code>map</code> + <code>key</code></td><td data-label="Angular"><code>@if</code>, <code>@for</code> + <code>track</code></td></tr>
+        <tr><td data-label="Khái niệm">Hai chiều</td><td data-label="Vue / Nuxt"><code>v-model</code></td><td data-label="React"><code>value</code> + <code>onChange</code></td><td data-label="Angular"><code>[(ngModel)]</code>, model signal</td></tr>
+        <tr><td data-label="Khái niệm">Chặn route</td><td data-label="Vue / Nuxt">Router guard, Nuxt middleware</td><td data-label="React">Wrapper route, Next middleware</td><td data-label="Angular">Route guard</td></tr>
+        <tr><td data-label="Khái niệm">SSR / framework</td><td data-label="Vue / Nuxt">Nuxt</td><td data-label="React">Next.js</td><td data-label="Angular">Angular SSR</td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout"><span class="lbl">Những hàng dễ nhầm</span><code>ref()</code> của Vue là <code>useState</code>, không phải <code>useRef</code>. <code>watch</code> không mặc định là <code>useEffect</code>. Context phát lại cho mọi nơi đọc nó, còn <code>provide</code> thì chỉ cập nhật nơi dùng. Pinia không phải nơi giữ danh sách từ server.</div>
+  </div>
+</section>
+
+<section class="sec" id="cau-hoi">
+  <div class="sec-head"><span class="num">11</span><h2>Câu hỏi phỏng vấn và gợi ý trả lời</h2></div>
+  <div class="card">
+    <p>Tự trả lời thành tiếng, tốt nhất bằng tiếng Anh, trong khoảng 1 đến 2 phút mỗi câu. Sau đó mở đáp án để đối chiếu. Đáp án là gợi ý ý chính, không phải câu học thuộc. Tick <b>Chưa chắc</b> cho câu cần luyện lại.</p>
+    <div class="tools">
+      <input type="search" id="qSearch" placeholder="Tìm câu hỏi..." aria-label="Tìm câu hỏi">
+      <label style="display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:4px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);cursor:pointer"><input type="checkbox" id="onlyUnknown" style="width:18px;height:18px"> Chỉ câu chưa chắc</label>
+      <span id="qCount" style="color:var(--muted);font-size:14px"></span>
+    </div>
+    <div class="tools"><div class="seg" role="group" aria-label="Lọc theo nhóm" style="flex-wrap:wrap">
+      <button type="button" data-qgroup="all" aria-pressed="true">Tất cả</button><button type="button" data-qgroup="react" aria-pressed="false">React</button><button type="button" data-qgroup="state" aria-pressed="false">State & form</button><button type="button" data-qgroup="jsts" aria-pressed="false">JS/TS</button><button type="button" data-qgroup="finance" aria-pressed="false">Tài chính</button><button type="button" data-qgroup="perf" aria-pressed="false">Perf & test</button><button type="button" data-qgroup="angular" aria-pressed="false">Angular</button><button type="button" data-qgroup="node" aria-pressed="false">Node.js</button><button type="button" data-qgroup="system" aria-pressed="false">System design</button><button type="button" data-qgroup="behavior" aria-pressed="false">Hành vi</button></div></div>
+    <p id="qEmpty" class="empty-f" hidden>Không có câu nào khớp bộ lọc.</p>
+  </div>
+  <div class="quiz" data-group="react" id="q1">
+    <div class="meta"><span class="chip vue">React</span><span class="chip p2">Câu 1</span></div>
+    <p class="q"><span class="en">How does React's rendering differ from Vue's reactivity?</span><span class="vi">React render khác reactivity của Vue thế nào?</span></p>
+    <details><summary>Xem đáp án</summary><div class="ans"><h5>Gợi ý ý chính</h5><ul><li>Vue theo dõi dependency và chỉ cập nhật phần phụ thuộc. React gọi lại hàm component khi state đổi, rồi so cây element mới với cây cũ và cập nhật DOM.</li><li>Vì component chạy lại, React phải chú ý closure, mảng dependency và tham chiếu mới của object, array, hàm.</li><li>Vue <code>setup</code> chạy một lần. Hàm component React chạy lại mỗi lần render.</li></ul></div></details>
+    <div class="mark"><label><input type="checkbox" data-k="qa-1" data-unknown><span>Chưa chắc</span></label></div>
+  </div>
+  <div class="quiz" data-group="react" id="q2">
+    <div class="meta"><span class="chip vue">React</span><span class="chip p2">Câu 2</span></div>
+    <p class="q"><span class="en">What is a stale closure and how do you fix it?</span><span class="vi">Stale closure là gì, sửa thế nào?</span></p>
+    <details><summary>Xem đáp án</summary><div class="ans"><h5>Gợi ý ý chính</h5><ul><li>Callback hoặc effect giữ giá trị state của một lần render cũ, vì closure chụp lại giá trị tại lần render đó.</li><li>Ví dụ: interval tạo trong effect có deps rỗng luôn thấy count bằng 0.</li><li>Sửa bằng functional updater, khai báo đúng deps, hoặc lưu giá trị mới nhất trong ref.</li></ul></div></details>
+    <div class="mark"><label><input type="checkbox" data-k="qa-2" data-unknown><span>Chưa chắc</span></label></div>
+  </div>
+  <div class="quiz" data-group="react" id="q3">
+    <div class="meta"><span class="chip vue">React</span><span class="chip p2">Câu 3</span></div>
+    <p class="q"><span class="en">Why do hooks need rules like "call at the top level"?</span><span class="vi">Vì sao hook phải được gọi ở top level?</span></p>
+    <details><summary>Xem đáp án</summary><div class="ans"><h5>Gợi ý ý chính</h5><ul><li>React lưu state của các hook theo thứ tự gọi. Nếu một hook bị bỏ qua trong lần render nào đó, các hook sau sẽ nhận nhầm state.</li><li>Vì vậy không gọi hook trong điều kiện, vòng lặp hoặc sau return sớm.</li></ul></div></details>
+    <div class="mark"><label><input type="checkbox" data-k="qa-3" data-unknown><span>Chưa chắc</span></label></div>
+  </div>
+  <div class="quiz" data-group="react" id="q4">
+    <div class="meta"><span class="chip vue">React</span><span class="chip p2">Câu 4</span></div>
+    <p class="q"><span class="en">Why can setting state to the same object reference fail to update the UI?</span><span class="vi">Vì sao set state bằng cùng tham chiếu object lại không cập nhật UI?</span></p>
+    <details><summary>Xem đáp án</summary><div class="ans"><h5>Gợi ý ý chính</h5><ul><li>React so sánh state cũ và mới bằng <code>Object.is</code>. Mutate object rồi set lại chính nó thì tham chiếu không đổi, nên React bỏ qua.</li><li>Cần tạo object hoặc array mới. Vue không gặp vấn đề này vì Proxy theo dõi mutation.</li></ul></div></details>
+    <div class="mark"><label><input type="checkbox" data-k="qa-4" data-unknown><span>Chưa chắc</span></label></div>
+  </div>
+  <div class="quiz" data-group="react" id="q5">
+    <div class="meta"><span class="chip vue">React</span><span class="chip p2">Câu 5</span></div>
+    <p class="q"><span class="en">What does React Strict Mode do in development?</span><span class="vi">Strict Mode làm gì ở môi trường dev?</span></p>
+    <details><summary>Xem đáp án</summary><div class="ans"><h5>Gợi ý ý chính</h5><ul><li>Ở dev, Strict Mode gọi lại một số hàm và chạy effect theo kiểu mount, cleanup, mount lại để phát hiện side effect thiếu cleanup hoặc render không thuần.</li><li>Đây là hành vi cố ý, chỉ ở dev, không xảy ra trên production.</li></ul></div></details>
+    <div class="mark"><label><input type="checkbox" data-k="qa-5" data-unknown><span>Chưa chắc</span></label></div>
+  </div>
+  <div class="quiz" data-group="react" id="q6">
+    <div class="meta"><span class="chip vue">React</span><span class="chip p2">Câu 6</span></div>
+    <p class="q"><span class="en">What do React Error Boundaries catch and not catch?</span><span class="vi">Error Boundary bắt được và không bắt được lỗi nào?</span></p>
+    <details><summary>Xem đáp án</summary><div class="ans"><h5>Gợi ý ý chính</h5><ul><li>Bắt lỗi khi render, trong lifecycle và constructor của cây con.</li><li>Không bắt lỗi trong event handler, code bất đồng bộ, server render, hay chính boundary.</li></ul></div></details>
+    <div class="mark"><label><input type="checkbox" data-k="qa-6" data-unknown><span>Chưa chắc</span></label></div>
+  </div>
+  <div class="quiz" data-group="state" id="q7">
+    <div class="meta"><span class="chip vue">State & form</span><span class="chip p2">Câu 7</span></div>
+    <p class="q"><span class="en">When do you use TanStack Query instead of local state or a global store?</span><span class="vi">Khi nào dùng TanStack Query thay vì state cục bộ hay store?</span></p>
+    <details><summary>Xem đáp án</summary><div class="ans"><h5>Gợi ý ý chính</h5><ul><li>Dữ liệu từ server là server state: bất đồng bộ, có thể cũ, cần cache, refetch, invalidation, trạng thái loading và lỗi. TanStack Query lo phần này.</li><li>State cục bộ cho UI như modal, tab. Store client cho quy trình phía client phức tạp. Không copy dữ liệu Query vào store.</li></ul></div></details>
+    <div class="mark"><label><input type="checkbox" data-k="qa-7" data-unknown><span>Chưa chắc</span></label></div>
+  </div>
+  <div class="quiz" data-group="state" id="q8">
+    <div class="meta"><span class="chip vue">State & form</span><span class="chip p2">Câu 8</span></div>
+    <p class="q"><span class="en">What is React Context good for, and where does it break down?</span><span class="vi">Context hợp với việc gì, và yếu ở đâu?</span></p>
+    <details><summary>Xem đáp án</summary><div class="ans"><h5>Gợi ý ý chính</h5><ul><li>Hợp với dữ liệu ít đổi cần truyền xuống nhiều tầng: theme, locale, user, cấu hình.</li><li>Yếu khi value đổi thường xuyên, vì mọi component đọc context đều render lại. Khi đó tách context hoặc dùng store có selector.</li></ul></div></details>
+    <div class="mark"><label><input type="checkbox" data-k="qa-8" data-unknown><span>Chưa chắc</span></label></div>
+  </div>
+  <div class="quiz" data-group="state" id="q9">
+    <div class="meta"><span class="chip vue">State & form</span><span class="chip p2">Câu 9</span></div>
+    <p class="q"><span class="en">Controlled vs uncontrolled components: when would you choose each?</span><span class="vi">Khi nào chọn controlled, khi nào uncontrolled?</span></p>
+    <details><summary>Xem đáp án</summary><div class="ans"><h5>Gợi ý ý chính</h5><ul><li>Controlled khi React cần giá trị ở mỗi lần gõ. Uncontrolled khi chỉ đọc lúc submit, và với input file.</li><li>Form lớn thường dùng React Hook Form uncontrolled để tránh render lại nhiều.</li></ul></div></details>
+    <div class="mark"><label><input type="checkbox" data-k="qa-9" data-unknown><span>Chưa chắc</span></label></div>
+  </div>
+  <div class="quiz" data-group="jsts" id="q10">
+    <div class="meta"><span class="chip vue">JS/TS</span><span class="chip p2">Câu 10</span></div>
+    <p class="q"><span class="en">What is a closure and why does it matter?</span><span class="vi">Closure là gì và vì sao quan trọng?</span></p>
+    <details><summary>Xem đáp án</summary><div class="ans"><h5>Gợi ý ý chính</h5><ul><li>Closure là hàm ghi nhớ các biến của scope nơi nó được tạo, kể cả khi scope đó đã kết thúc.</li><li>Dùng trong debounce, module, custom hook. Cũng là nguyên nhân của stale closure khi closure giữ giá trị cũ.</li></ul></div></details>
+    <div class="mark"><label><input type="checkbox" data-k="qa-10" data-unknown><span>Chưa chắc</span></label></div>
+  </div>
+  <div class="quiz" data-group="jsts" id="q11">
+    <div class="meta"><span class="chip vue">JS/TS</span><span class="chip p2">Câu 11</span></div>
+    <p class="q"><span class="en">How do async/await work under the hood?</span><span class="vi">async/await hoạt động bên dưới thế nào?</span></p>
+    <details><summary>Xem đáp án</summary><div class="ans"><h5>Gợi ý ý chính</h5><ul><li>Hàm async luôn trả về promise. <code>await</code> tạm dừng hàm tại đó và phần còn lại chạy như callback của promise, tức là microtask.</li><li>Lỗi của promise được await sẽ ném ra như exception, bắt bằng try/catch.</li></ul></div></details>
+    <div class="mark"><label><input type="checkbox" data-k="qa-11" data-unknown><span>Chưa chắc</span></label></div>
+  </div>
+  <div class="quiz" data-group="jsts" id="q12">
+    <div class="meta"><span class="chip vue">JS/TS</span><span class="chip p2">Câu 12</span></div>
+    <p class="q"><span class="en">Which TypeScript utility types do you use most and why?</span><span class="vi">Anh hay dùng utility types nào và vì sao?</span></p>
+    <details><summary>Xem đáp án</summary><div class="ans"><h5>Gợi ý ý chính</h5><ul><li><code>Pick</code> và <code>Omit</code> để tạo type form hoặc DTO từ type gốc. <code>Partial</code> cho cập nhật từng phần, nhưng nên chọn đúng trường được sửa.</li><li><code>Record</code> cho map theo trạng thái. <code>ReturnType</code> và <code>Awaited</code> để lấy type từ hàm có sẵn.</li><li>Nhớ rằng các utility này đều nông.</li></ul></div></details>
+    <div class="mark"><label><input type="checkbox" data-k="qa-12" data-unknown><span>Chưa chắc</span></label></div>
+  </div>
+  <div class="quiz" data-group="jsts" id="q13">
+    <div class="meta"><span class="chip vue">JS/TS</span><span class="chip p2">Câu 13</span></div>
+    <p class="q"><span class="en">How do you type data coming from an API?</span><span class="vi">Anh định kiểu dữ liệu từ API thế nào?</span></p>
+    <details><summary>Xem đáp án</summary><div class="ans"><h5>Gợi ý ý chính</h5><ul><li>Coi dữ liệu là <code>unknown</code> và parse bằng schema như Zod ở biên, rồi suy ra type bằng <code>z.infer</code>.</li><li>Không dùng generic <code>useFetch&lt;T&gt;()</code> như một lời khẳng định, vì nó không kiểm tra dữ liệu thật.</li></ul></div></details>
+    <div class="mark"><label><input type="checkbox" data-k="qa-13" data-unknown><span>Chưa chắc</span></label></div>
+  </div>
+  <div class="quiz" data-group="finance" id="q14">
+    <div class="meta"><span class="chip vue">Tài chính</span><span class="chip p2">Câu 14</span></div>
+    <p class="q"><span class="en">How do you handle money safely on the frontend?</span><span class="vi">Xử lý tiền trên FE sao cho an toàn?</span></p>
+    <details><summary>Xem đáp án</summary><div class="ans"><h5>Gợi ý ý chính</h5><ul><li>Không dùng số thực cho tính toán tiền. Dùng số nguyên theo cent hoặc chuỗi cùng thư viện decimal.</li><li>Thống nhất quy tắc làm tròn, kiểm tra tổng sau khi chia tỷ lệ.</li><li>Hiển thị bằng <code>Intl.NumberFormat</code> với đúng currency. Backend là nơi quyết định số tiền cuối cùng.</li></ul></div></details>
+    <div class="mark"><label><input type="checkbox" data-k="qa-14" data-unknown><span>Chưa chắc</span></label></div>
+  </div>
+  <div class="quiz" data-group="finance" id="q15">
+    <div class="meta"><span class="chip vue">Tài chính</span><span class="chip p2">Câu 15</span></div>
+    <p class="q"><span class="en">How do you display dates for Australian users?</span><span class="vi">Hiển thị ngày giờ cho người dùng ở Úc thế nào?</span></p>
+    <details><summary>Xem đáp án</summary><div class="ans"><h5>Gợi ý ý chính</h5><ul><li>Lưu thời gian ở UTC. Hiển thị bằng <code>Intl.DateTimeFormat</code> với <code>timeZone</code> đã thống nhất, ví dụ Australia/Sydney, vì nơi này có giờ mùa hè.</li><li>Ngày không có giờ nên truyền dạng YYYY-MM-DD để không bị lệch ngày.</li></ul></div></details>
+    <div class="mark"><label><input type="checkbox" data-k="qa-15" data-unknown><span>Chưa chắc</span></label></div>
+  </div>
+  <div class="quiz" data-group="finance" id="q16">
+    <div class="meta"><span class="chip vue">Tài chính</span><span class="chip p2">Câu 16</span></div>
+    <p class="q"><span class="en">Where should auth tokens be stored?</span><span class="vi">Lưu token ở đâu?</span></p>
+    <details><summary>Xem đáp án</summary><div class="ans"><h5>Gợi ý ý chính</h5><ul><li>Ưu tiên cookie httpOnly, Secure, SameSite, hoặc access token trong bộ nhớ kèm refresh token httpOnly.</li><li><code>localStorage</code> bị đọc nếu có XSS. httpOnly không chống CSRF, nên vẫn cần SameSite hoặc CSRF token.</li></ul></div></details>
+    <div class="mark"><label><input type="checkbox" data-k="qa-16" data-unknown><span>Chưa chắc</span></label></div>
+  </div>
+  <div class="quiz" data-group="finance" id="q17">
+    <div class="meta"><span class="chip vue">Tài chính</span><span class="chip p2">Câu 17</span></div>
+    <p class="q"><span class="en">How do you explain XSS, CSRF, and CSP?</span><span class="vi">Giải thích XSS, CSRF và CSP thế nào?</span></p>
+    <details><summary>Xem đáp án</summary><div class="ans"><h5>Gợi ý ý chính</h5><ul><li>XSS: mã của kẻ tấn công chạy trong trang. Chống bằng escape mặc định, sanitize HTML, CSP.</li><li>CSRF: trang khác lợi dụng cookie tự gửi để thực hiện hành động thay người dùng. Chống bằng SameSite, CSRF token, kiểm tra Origin.</li><li>CSP: header giới hạn nguồn script và tài nguyên được phép chạy.</li></ul></div></details>
+    <div class="mark"><label><input type="checkbox" data-k="qa-17" data-unknown><span>Chưa chắc</span></label></div>
+  </div>
+  <div class="quiz" data-group="finance" id="q18">
+    <div class="meta"><span class="chip vue">Tài chính</span><span class="chip p2">Câu 18</span></div>
+    <p class="q"><span class="en">How do you handle a burst of 401 responses?</span><span class="vi">Xử lý nhiều response 401 cùng lúc thế nào?</span></p>
+    <details><summary>Xem đáp án</summary><div class="ans"><h5>Gợi ý ý chính</h5><ul><li>Chỉ thực hiện một lần refresh (single-flight), các request khác chờ rồi gửi lại.</li><li>Nếu refresh thất bại thì đăng xuất và chuyển về trang đăng nhập với đường dẫn quay lại an toàn. 403 thì không đăng xuất.</li></ul></div></details>
+    <div class="mark"><label><input type="checkbox" data-k="qa-18" data-unknown><span>Chưa chắc</span></label></div>
+  </div>
+  <div class="quiz" data-group="finance" id="q19">
+    <div class="meta"><span class="chip vue">Tài chính</span><span class="chip p2">Câu 19</span></div>
+    <p class="q"><span class="en">How would you build a large transaction table?</span><span class="vi">Xây bảng giao dịch lớn thế nào?</span></p>
+    <details><summary>Xem đáp án</summary><div class="ans"><h5>Gợi ý ý chính</h5><ul><li>Phân trang, sort, filter ở server. Trạng thái trên URL. Cache bằng TanStack Query.</li><li>Virtualize khi cần. Key ổn định. Cột số căn phải. Loading, rỗng, lỗi rõ ràng. Dùng được bằng bàn phím và trên điện thoại.</li></ul></div></details>
+    <div class="mark"><label><input type="checkbox" data-k="qa-19" data-unknown><span>Chưa chắc</span></label></div>
+  </div>
+  <div class="quiz" data-group="finance" id="q20">
+    <div class="meta"><span class="chip vue">Tài chính</span><span class="chip p2">Câu 20</span></div>
+    <p class="q"><span class="en">How do you make a multi-step form accessible?</span><span class="vi">Form nhiều bước dễ tiếp cận thế nào?</span></p>
+    <details><summary>Xem đáp án</summary><div class="ans"><h5>Gợi ý ý chính</h5><ul><li>Label gắn với input. Chuyển focus sang tiêu đề bước mới. Báo lỗi bằng chữ, <code>aria-invalid</code> và <code>aria-describedby</code>.</li><li>Không chỉ dùng màu. Dùng được hoàn toàn bằng bàn phím.</li></ul></div></details>
+    <div class="mark"><label><input type="checkbox" data-k="qa-20" data-unknown><span>Chưa chắc</span></label></div>
+  </div>
+  <div class="quiz" data-group="perf" id="q21">
+    <div class="meta"><span class="chip vue">Perf & test</span><span class="chip p2">Câu 21</span></div>
+    <p class="q"><span class="en">What are Core Web Vitals and how do you improve them?</span><span class="vi">Core Web Vitals là gì và cải thiện thế nào?</span></p>
+    <details><summary>Xem đáp án</summary><div class="ans"><h5>Gợi ý ý chính</h5><ul><li>LCP đo thời gian hiện nội dung chính, INP đo độ phản hồi khi tương tác, CLS đo độ dịch chuyển layout.</li><li>LCP: tối ưu ảnh chính và thời gian phản hồi server. INP: giảm việc trên main thread, chia nhỏ tác vụ. CLS: đặt kích thước trước cho ảnh, biểu đồ, skeleton.</li></ul></div></details>
+    <div class="mark"><label><input type="checkbox" data-k="qa-21" data-unknown><span>Chưa chắc</span></label></div>
+  </div>
+  <div class="quiz" data-group="perf" id="q22">
+    <div class="meta"><span class="chip vue">Perf & test</span><span class="chip p2">Câu 22</span></div>
+    <p class="q"><span class="en">What is a good frontend testing strategy?</span><span class="vi">Chiến lược test FE tốt là gì?</span></p>
+    <details><summary>Xem đáp án</summary><div class="ans"><h5>Gợi ý ý chính</h5><ul><li>Nhiều unit test cho logic tiền, quyền, parser. Component test với Testing Library và MSW cho các trạng thái. Ít E2E cho luồng quan trọng.</li><li>Test hành vi người dùng thấy, không test chi tiết cài đặt.</li></ul></div></details>
+    <div class="mark"><label><input type="checkbox" data-k="qa-22" data-unknown><span>Chưa chắc</span></label></div>
+  </div>
+  <div class="quiz" data-group="angular" id="q23">
+    <div class="meta"><span class="chip vue">Angular</span><span class="chip p2">Câu 23</span></div>
+    <p class="q"><span class="en">Explain Angular dependency injection compared to NestJS.</span><span class="vi">Giải thích DI của Angular so với NestJS.</span></p>
+    <details><summary>Xem đáp án</summary><div class="ans"><h5>Gợi ý ý chính</h5><ul><li>Cả hai khai báo provider và inject service qua constructor hoặc <code>inject()</code>. NestJS lấy ý tưởng từ Angular.</li><li>Angular có injector phân cấp trên trình duyệt. Gần Vue nhất là provide / inject.</li></ul></div></details>
+    <div class="mark"><label><input type="checkbox" data-k="qa-23" data-unknown><span>Chưa chắc</span></label></div>
+  </div>
+  <div class="quiz" data-group="angular" id="q24">
+    <div class="meta"><span class="chip vue">Angular</span><span class="chip p2">Câu 24</span></div>
+    <p class="q"><span class="en">What is the difference between Observables and Promises?</span><span class="vi">Observable khác Promise thế nào?</span></p>
+    <details><summary>Xem đáp án</summary><div class="ans"><h5>Gợi ý ý chính</h5><ul><li>Promise trả một giá trị và chạy ngay. Observable là luồng nhiều giá trị, lazy, huỷ được, có operator.</li></ul></div></details>
+    <div class="mark"><label><input type="checkbox" data-k="qa-24" data-unknown><span>Chưa chắc</span></label></div>
+  </div>
+  <div class="quiz" data-group="angular" id="q25">
+    <div class="meta"><span class="chip vue">Angular</span><span class="chip p2">Câu 25</span></div>
+    <p class="q"><span class="en">What are Angular Signals and how do they compare to Vue?</span><span class="vi">Angular Signals là gì, so với Vue thế nào?</span></p>
+    <details><summary>Xem đáp án</summary><div class="ans"><h5>Gợi ý ý chính</h5><ul><li><code>signal()</code> giữ giá trị reactive, <code>computed()</code> tạo giá trị dẫn xuất, <code>effect()</code> chạy side effect khi dependency đổi.</li><li>Rất giống <code>ref</code>, <code>computed</code>, <code>watchEffect</code> của Vue, nên người làm Vue học nhanh.</li></ul></div></details>
+    <div class="mark"><label><input type="checkbox" data-k="qa-25" data-unknown><span>Chưa chắc</span></label></div>
+  </div>
+  <div class="quiz" data-group="node" id="q26">
+    <div class="meta"><span class="chip vue">Node.js</span><span class="chip p2">Câu 26</span></div>
+    <p class="q"><span class="en">How does the Node.js event loop work?</span><span class="vi">Event loop của Node.js hoạt động thế nào?</span></p>
+    <details><summary>Xem đáp án</summary><div class="ans"><h5>Gợi ý ý chính</h5><ul><li>Một luồng chính chạy JavaScript, I/O bất đồng bộ. Microtask chạy trước các pha timer.</li><li>Tác vụ CPU nặng chặn event loop, nên dùng worker hoặc hàng đợi.</li></ul></div></details>
+    <div class="mark"><label><input type="checkbox" data-k="qa-26" data-unknown><span>Chưa chắc</span></label></div>
+  </div>
+  <div class="quiz" data-group="node" id="q27">
+    <div class="meta"><span class="chip vue">Node.js</span><span class="chip p2">Câu 27</span></div>
+    <p class="q"><span class="en">Why use an idempotency key?</span><span class="vi">Vì sao dùng idempotency key?</span></p>
+    <details><summary>Xem đáp án</summary><div class="ans"><h5>Gợi ý ý chính</h5><ul><li>Để request gửi lại do lỗi mạng hoặc bấm lại không tạo giao dịch trùng. Server lưu kết quả theo key và trả lại kết quả cũ.</li></ul></div></details>
+    <div class="mark"><label><input type="checkbox" data-k="qa-27" data-unknown><span>Chưa chắc</span></label></div>
+  </div>
+  <div class="quiz" data-group="system" id="q28">
+    <div class="meta"><span class="chip vue">System design</span><span class="chip p2">Câu 28</span></div>
+    <p class="q"><span class="en">Design a client portfolio dashboard.</span><span class="vi">Thiết kế dashboard danh mục cho khách hàng.</span></p>
+    <details><summary>Xem đáp án</summary><div class="ans"><h5>Gợi ý ý chính</h5><ul><li>Theo khung 6 bước: yêu cầu, component, dữ liệu và state, performance, bảo mật và accessibility, vận hành.</li><li>Mỗi widget độc lập với Error Boundary. Bộ lọc trên URL. Quyền ở server. Hiện thời điểm cập nhật dữ liệu.</li></ul></div></details>
+    <div class="mark"><label><input type="checkbox" data-k="qa-28" data-unknown><span>Chưa chắc</span></label></div>
+  </div>
+  <div class="quiz" data-group="system" id="q29">
+    <div class="meta"><span class="chip vue">System design</span><span class="chip p2">Câu 29</span></div>
+    <p class="q"><span class="en">How do you design role and permission handling in the UI?</span><span class="vi">Thiết kế phân quyền trên UI thế nào?</span></p>
+    <details><summary>Xem đáp án</summary><div class="ans"><h5>Gợi ý ý chính</h5><ul><li>FE dùng thông tin quyền để ẩn hoặc hiện chức năng, xử lý 403 rõ ràng.</li><li>Server kiểm tra quyền trên từng API và từng bản ghi. Không tin role gửi từ client.</li></ul></div></details>
+    <div class="mark"><label><input type="checkbox" data-k="qa-29" data-unknown><span>Chưa chắc</span></label></div>
+  </div>
+  <div class="quiz" data-group="behavior" id="q30">
+    <div class="meta"><span class="chip vue">Hành vi</span><span class="chip p2">Câu 30</span></div>
+    <p class="q"><span class="en">Introduce yourself.</span><span class="vi">Giới thiệu bản thân.</span></p>
+    <details><summary>Xem đáp án</summary><div class="ans"><h5>Gợi ý ý chính</h5><ul><li>60 đến 90 giây: vai trò hiện tại, số năm, stack mạnh nhất. Một phần anh phụ trách gần đây và tác động.</li><li>Tín hiệu senior: quyết định kiến trúc, debug production, hỗ trợ đồng đội. Vì sao hợp vai trò này. Kết bằng một điểm để interviewer hỏi tiếp.</li><li>Chỉ kể dự án và công nghệ anh thật sự đã làm.</li></ul></div></details>
+    <div class="mark"><label><input type="checkbox" data-k="qa-30" data-unknown><span>Chưa chắc</span></label></div>
+  </div>
+  <div class="quiz" data-group="behavior" id="q31">
+    <div class="meta"><span class="chip vue">Hành vi</span><span class="chip p2">Câu 31</span></div>
+    <p class="q"><span class="en">How would you explain your React learning journey coming from Vue?</span><span class="vi">Anh giải thích hành trình học React khi xuất phát từ Vue thế nào?</span></p>
+    <details><summary>Xem đáp án</summary><div class="ans"><h5>Gợi ý ý chính</h5><ul><li>Nói rõ Vue 3, Nuxt, TypeScript là thế mạnh production, còn React là phần anh đang chuyển sang một cách chủ động, ở đúng mức thực tế.</li><li>Cho thấy anh chuyển nguyên lý: reactivity khác re-render, composable khác hook, Pinia khác server cache, Nuxt khác Next.</li><li>Nêu một chỗ map sai hay gặp, ví dụ watch không mặc định là useEffect. Không nói React và Vue cơ bản giống nhau.</li></ul></div></details>
+    <div class="mark"><label><input type="checkbox" data-k="qa-31" data-unknown><span>Chưa chắc</span></label></div>
+  </div>
+  <div class="quiz" data-group="behavior" id="q32">
+    <div class="meta"><span class="chip vue">Hành vi</span><span class="chip p2">Câu 32</span></div>
+    <p class="q"><span class="en">Why do you want to join this project?</span><span class="vi">Vì sao anh muốn tham gia dự án này?</span></p>
+    <details><summary>Xem đáp án</summary><div class="ans"><h5>Gợi ý ý chính</h5><ul><li>Nói về dạng sản phẩm tài chính: dữ liệu chính xác, bảo mật, bảng dữ liệu lớn, accessibility. Nối với thế mạnh FE của anh.</li><li>Nếu nhắc tới khách hàng cuối, nói rõ đó là thông tin anh được nghe, không khẳng định. Không bịa là đã dùng sản phẩm của họ.</li></ul></div></details>
+    <div class="mark"><label><input type="checkbox" data-k="qa-32" data-unknown><span>Chưa chắc</span></label></div>
+  </div>
+</section>
+
+<section class="sec" id="hoi-nguoc">
+  <div class="sec-head"><span class="num">12</span><h2>Câu hỏi ngược lại cho interviewer</h2></div>
+  <div class="card">
+    <p>Chọn 2 hoặc 3 câu phù hợp với diễn biến buổi phỏng vấn. Các câu dưới có bản tiếng Anh để anh dùng luôn.</p>
+    <div class="tw stack"><table>
+      <thead><tr><th>Tiếng Việt</th><th>English</th></tr></thead>
+      <tbody>
+        <tr><td data-label="Tiếng Việt">Dự án dùng React hay Angular, phiên bản nào, và có dùng framework như Next.js không?</td><td data-label="English">Does the project use React or Angular, which version, and is there a framework like Next.js?</td></tr>
+        <tr><td data-label="Tiếng Việt">Team FE làm phần nào của sản phẩm: cổng cho khách hàng, công cụ cho adviser hay hệ thống quản trị?</td><td data-label="English">Which part of the product does the frontend team work on: the client portal, adviser tools, or administration systems?</td></tr>
+        <tr><td data-label="Tiếng Việt">Phần Node.js trong vai trò này chiếm bao nhiêu, và FE có phải viết hoặc bảo trì API không?</td><td data-label="English">How much Node.js work is involved in this role, and would frontend engineers write or maintain APIs?</td></tr>
+        <tr><td data-label="Tiếng Việt">Team quản lý state và dữ liệu server bằng thư viện nào?</td><td data-label="English">Which libraries does the team use for state management and server data?</td></tr>
+        <tr><td data-label="Tiếng Việt">Quy trình review code, test và release của team thế nào?</td><td data-label="English">What do code review, testing, and release processes look like on the team?</td></tr>
+        <tr><td data-label="Tiếng Việt">Dự án có yêu cầu riêng về bảo mật, accessibility hay hiệu năng không?</td><td data-label="English">Are there specific security, accessibility, or performance requirements for this project?</td></tr>
+        <tr><td data-label="Tiếng Việt">Team làm việc với khách hàng hoặc nhóm ở nước ngoài thế nào, múi giờ ra sao?</td><td data-label="English">How does the team collaborate with overseas clients or teams, and across which time zones?</td></tr>
+        <tr><td data-label="Tiếng Việt">Thành công trong 3 tháng đầu ở vai trò này được đánh giá thế nào?</td><td data-label="English">How would success in this role be measured in the first three months?</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="sec" id="lo-trinh">
+  <div class="sec-head"><span class="num">13</span><h2>Lộ trình 6 ngày có checklist</h2></div>
+  <div class="card">
+    <p>Đây là lộ trình đề xuất. Nếu đã biết ngày phỏng vấn, anh co lại hoặc giãn ra cho vừa. Nếu đã biết dự án dùng React hay Angular, dành thêm thời gian cho framework đó. Tick sẽ được lưu trên máy anh.</p>
+    <div class="progress-box"><span>Tiến độ:</span><div class="bar"><i data-progress-fill></i></div><span class="pct" data-progress-text>0/0</span></div>
+  </div>
+  <div class="day" data-day="1">
+    <div class="day-h"><span class="d">1</span><h3>Ngày 1: Render, key, state, hooks cơ bản</h3><span class="cnt" data-day-count></span></div>
+    <div class="body"><ul class="checks"><li><label class="chk"><input type="checkbox" data-k="d1-0"><span>Giải thích được UI = f(state), ba pha trigger, render, commit</span></label></li><li><label class="chk"><input type="checkbox" data-k="d1-1"><span>Giải thích reconciliation và vì sao đổi loại element làm mất state</span></label></li><li><label class="chk"><input type="checkbox" data-k="d1-2"><span>Nêu được bẫy index key và cách sửa bằng id</span></label></li><li><label class="chk"><input type="checkbox" data-k="d1-3"><span>Giải thích batching và functional updater</span></label></li><li><label class="chk"><input type="checkbox" data-k="d1-4"><span>Cập nhật object và array bất biến, nhớ spread chỉ copy nông</span></label></li><li><label class="chk"><input type="checkbox" data-k="d1-5"><span>Thuộc Rules of Hooks và lý do thứ tự gọi quan trọng</span></label></li></ul><div class="practice"><b>Thực hành:</b> 45 phút: viết bảng giao dịch có ô ghi chú trong từng dòng. Dùng index làm key, xoá một dòng để thấy lỗi, rồi sửa bằng id. Gọi setCount(count + 1) ba lần trong một handler và giải thích vì sao chỉ tăng 1.</div></div>
+  </div>
+  <div class="day" data-day="2">
+    <div class="day-h"><span class="d">2</span><h3>Ngày 2: useEffect, ref, memo, custom hooks</h3><span class="cnt" data-day-count></span></div>
+    <div class="body"><ul class="checks"><li><label class="chk"><input type="checkbox" data-k="d2-0"><span>Nêu ý nghĩa của từng loại mảng deps và cleanup</span></label></li><li><label class="chk"><input type="checkbox" data-k="d2-1"><span>Kể được các trường hợp không nên dùng useEffect</span></label></li><li><label class="chk"><input type="checkbox" data-k="d2-2"><span>Giải thích stale closure và ba cách sửa</span></label></li><li><label class="chk"><input type="checkbox" data-k="d2-3"><span>Viết được fetch có AbortController để tránh race condition</span></label></li><li><label class="chk"><input type="checkbox" data-k="d2-4"><span>Phân biệt useRef với useState, nêu hai công dụng của useRef</span></label></li><li><label class="chk"><input type="checkbox" data-k="d2-5"><span>Nói được khi nào cần useMemo, useCallback, React.memo</span></label></li><li><label class="chk"><input type="checkbox" data-k="d2-6"><span>Giải thích custom hook khác composable ở điểm nào</span></label></li></ul><div class="practice"><b>Thực hành:</b> 60 phút: viết hook usePortfolio(id) có abort, loading và error. Tạo một stale closure trong interval rồi sửa bằng ba cách: deps, functional updater, ref.</div></div>
+  </div>
+  <div class="day" data-day="3">
+    <div class="day-h"><span class="d">3</span><h3>Ngày 3: State, TanStack Query, TypeScript</h3><span class="cnt" data-day-count></span></div>
+    <div class="body"><ul class="checks"><li><label class="chk"><input type="checkbox" data-k="d3-0"><span>Phân loại được dữ liệu vào đúng tầng: cục bộ, URL, server state, context, store</span></label></li><li><label class="chk"><input type="checkbox" data-k="d3-1"><span>Giải thích queryKey, staleTime, gcTime, invalidation</span></label></li><li><label class="chk"><input type="checkbox" data-k="d3-2"><span>Viết được optimistic update có rollback, và biết khi nào không nên dùng</span></label></li><li><label class="chk"><input type="checkbox" data-k="d3-3"><span>So sánh Zustand, Redux Toolkit với Pinia</span></label></li><li><label class="chk"><input type="checkbox" data-k="d3-4"><span>Viết discriminated union cho trạng thái tải và loại giao dịch</span></label></li><li><label class="chk"><input type="checkbox" data-k="d3-5"><span>Dùng generics, utility types, type guard, unknown, satisfies</span></label></li></ul><div class="practice"><b>Thực hành:</b> 60 phút: bảng giao dịch có phân trang và filter lưu trên URL, dùng TanStack Query. Định nghĩa AsyncState&lt;T&gt; và Transaction dạng discriminated union.</div></div>
+  </div>
+  <div class="day" data-day="4">
+    <div class="day-h"><span class="d">4</span><h3>Ngày 4: Form và JavaScript nâng cao</h3><span class="cnt" data-day-count></span></div>
+    <div class="body"><ul class="checks"><li><label class="chk"><input type="checkbox" data-k="d4-0"><span>So sánh controlled và uncontrolled, biết lỗi chuyển qua lại giữa hai loại</span></label></li><li><label class="chk"><input type="checkbox" data-k="d4-1"><span>Dùng React Hook Form với Zod, biết khi nào cần Controller</span></label></li><li><label class="chk"><input type="checkbox" data-k="d4-2"><span>Thiết kế wizard nhiều bước, field điều kiện, validate chéo</span></label></li><li><label class="chk"><input type="checkbox" data-k="d4-3"><span>Giải thích event loop và đoán đúng thứ tự output</span></label></li><li><label class="chk"><input type="checkbox" data-k="d4-4"><span>Giải thích closure, this, copy nông và sâu</span></label></li><li><label class="chk"><input type="checkbox" data-k="d4-5"><span>Viết được debounce và phân biệt với throttle</span></label></li><li><label class="chk"><input type="checkbox" data-k="d4-6"><span>Biết Promise.all, allSettled, race, any</span></label></li></ul><div class="practice"><b>Thực hành:</b> 60 phút: form mở tài khoản 3 bước gồm thông tin cá nhân, thông tin tài khoản, phân bổ có tổng 100%. Quay lại bước trước không mất dữ liệu. Làm 5 bài đoán output event loop.</div></div>
+  </div>
+  <div class="day" data-day="5">
+    <div class="day-h"><span class="d">5</span><h3>Ngày 5: FE tài chính, bảo mật, accessibility, testing</h3><span class="cnt" data-day-count></span></div>
+    <div class="body"><ul class="checks"><li><label class="chk"><input type="checkbox" data-k="d5-0"><span>Giải thích bẫy số thực, chọn cent hoặc thư viện decimal</span></label></li><li><label class="chk"><input type="checkbox" data-k="d5-1"><span>Định dạng AUD và phần trăm bằng Intl.NumberFormat</span></label></li><li><label class="chk"><input type="checkbox" data-k="d5-2"><span>Xử lý múi giờ Australia/Sydney và giờ mùa hè</span></label></li><li><label class="chk"><input type="checkbox" data-k="d5-3"><span>Giải thích XSS, CSRF, nơi lưu token và đánh đổi</span></label></li><li><label class="chk"><input type="checkbox" data-k="d5-4"><span>Giải thích RBAC trên UI và 401 single-flight</span></label></li><li><label class="chk"><input type="checkbox" data-k="d5-5"><span>Thiết kế bảng lớn và Error Boundary theo widget</span></label></li><li><label class="chk"><input type="checkbox" data-k="d5-6"><span>Nêu các điểm WCAG: bàn phím, label, tương phản, không chỉ dùng màu</span></label></li><li><label class="chk"><input type="checkbox" data-k="d5-7"><span>Viết test bằng Testing Library và MSW</span></label></li></ul><div class="practice"><b>Thực hành:</b> 60 phút: viết hàm parse và format tiền an toàn kèm unit test. Làm dashboard 3 widget, cho 1 widget lỗi mà 2 widget còn lại vẫn chạy. Viết 2 test với getByRole, userEvent và MSW giả lập lỗi API.</div></div>
+  </div>
+  <div class="day" data-day="6">
+    <div class="day-h"><span class="d">6</span><h3>Ngày 6: Angular khung, Node.js, system design, mock interview</h3><span class="cnt" data-day-count></span></div>
+    <div class="body"><ul class="checks"><li><label class="chk"><input type="checkbox" data-k="d6-0"><span>Nói được standalone component, @if, @for với track</span></label></li><li><label class="chk"><input type="checkbox" data-k="d6-1"><span>Giải thích DI của Angular qua NestJS</span></label></li><li><label class="chk"><input type="checkbox" data-k="d6-2"><span>So sánh Signals với ref và computed của Vue</span></label></li><li><label class="chk"><input type="checkbox" data-k="d6-3"><span>Giải thích Observable khác Promise, switchMap, mergeMap, exhaustMap</span></label></li><li><label class="chk"><input type="checkbox" data-k="d6-4"><span>Biết OnPush, Reactive Forms, guard, interceptor</span></label></li><li><label class="chk"><input type="checkbox" data-k="d6-5"><span>Giải thích event loop Node, idempotency key, refresh token rotation</span></label></li><li><label class="chk"><input type="checkbox" data-k="d6-6"><span>Trình bày dashboard danh mục theo khung 6 bước</span></label></li><li><label class="chk"><input type="checkbox" data-k="d6-7"><span>Trả lời to bằng tiếng Anh các câu ở mục 11</span></label></li><li><label class="chk"><input type="checkbox" data-k="d6-8"><span>Chuẩn bị phần giới thiệu bản thân 60 đến 90 giây</span></label></li></ul><div class="practice"><b>Thực hành:</b> 60 phút: tự viết một trang ghi chú nối khái niệm Angular với Vue và NestJS. Trình bày miệng thiết kế dashboard danh mục, sau đó làm mock interview với các câu ở mục 11, ưu tiên những câu đã tick Chưa chắc.</div></div>
+  </div>
+</section>
+
+<section class="sec" id="nguon">
+  <div class="sec-head"><span class="num">14</span><h2>Nguồn</h2></div>
+  <footer class="card">
+    <p><b>Bối cảnh Fiducian</b> (đã đối chiếu với báo cáo thường niên 2026):</p>
+    <ul>
+      <li>Fiducian Group Annual Report 2026: fiducian.com.au/documents/FGL_Annual_Report_2026.pdf</li>
+      <li>Fiducian, About Our Business: fiducian.com.au/about/our-business</li>
+    </ul>
+    <p><b>Tài liệu ôn tập:</b> knowledge base phỏng vấn FE của anh, gồm các bài React, quản lý state trong React, TypeScript, JavaScript, Next.js, bảo mật, hiệu năng, kiểm thử, accessibility, system design, backend cho FE, và bộ câu hỏi Q&amp;A. Nội dung được chọn lọc và viết lại cho dự án tài chính này.</p>
+    <p><b>Tài liệu chính thức nên đọc thêm:</b> react.dev (Learn, Escape hatches, Rules of Hooks), tanstack.com/query, angular.dev (Signals, RxJS, DI), typescriptlang.org/docs, developer.mozilla.org (Intl, event loop), W3C WCAG 2.2.</p>
+    <p>Các đoạn code và số liệu trong ví dụ chỉ để minh hoạ. Việc khách hàng cuối là Fiducian chưa được xác nhận.</p>
+  </footer>
+</section>
+
+  </main>
+</div>
+<script>
+document.getElementById('tocMobileList').innerHTML = '<li class=""><a href="#cach-dung">0. Cách dùng trang này</a></li>\n<li class=""><a href="#boi-canh">1. Bối cảnh: Fiducian và dự án</a></li>\n<li class=""><a href="#react">2. React cốt lõi so với Vue</a></li>\n<li class="sub"><a href="#react-render">2.1 Render, reconciliation, key</a></li>\n<li class="sub"><a href="#react-state">2.2 useState, props, bất biến</a></li>\n<li class="sub"><a href="#react-hooks">2.3 Hooks chuyên sâu</a></li>\n<li class="sub"><a href="#react-advanced">2.4 Context, Error Boundary, Next.js</a></li>\n<li class=""><a href="#state">3. State, TanStack Query và form</a></li>\n<li class="sub"><a href="#state-layers">3.1 Các tầng state</a></li>\n<li class="sub"><a href="#state-query">3.2 TanStack Query</a></li>\n<li class="sub"><a href="#forms">3.3 Form</a></li>\n<li class=""><a href="#perf-test">4. Performance và testing</a></li>\n<li class=""><a href="#jsts">5. JavaScript và TypeScript</a></li>\n<li class=""><a href="#finance">6. FE đặc thù tài chính</a></li>\n<li class="sub"><a href="#money">6.1 Tiền, AUD, múi giờ</a></li>\n<li class="sub"><a href="#security">6.2 Bảo mật FE</a></li>\n<li class="sub"><a href="#tables">6.3 Bảng lớn, dashboard</a></li>\n<li class="sub"><a href="#a11y">6.4 Accessibility</a></li>\n<li class=""><a href="#angular">7. Angular qua Vue và NestJS</a></li>\n<li class=""><a href="#node">8. Node.js phần phụ</a></li>\n<li class=""><a href="#system">9. System design FE senior</a></li>\n<li class=""><a href="#so-sanh">10. Bảng so sánh</a></li>\n<li class=""><a href="#cau-hoi">11. Câu hỏi phỏng vấn</a></li>\n<li class=""><a href="#hoi-nguoc">12. Câu hỏi ngược lại</a></li>\n<li class=""><a href="#lo-trinh">13. Lộ trình 6 ngày</a></li>\n<li class=""><a href="#nguon">14. Nguồn</a></li>';
+</script>
+<script>
+(function(){
+  var root=document.documentElement;
+  var store={get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+  // theme
+  var saved=store.get('fid-theme');
+  if(saved==='dark'||saved==='light') root.setAttribute('data-theme',saved);
+  function isDark(){var t=root.getAttribute('data-theme');if(t)return t==='dark';return window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches}
+  var tb=document.getElementById('themeBtn');
+  function syncThemeBtn(){if(tb){tb.textContent=isDark()?'☀ Sáng':'☾ Tối';tb.setAttribute('aria-label',isDark()?'Chuyển sang giao diện sáng':'Chuyển sang giao diện tối')}}
+  if(tb){tb.addEventListener('click',function(){var next=isDark()?'light':'dark';root.setAttribute('data-theme',next);store.set('fid-theme',next);syncThemeBtn()});}
+  syncThemeBtn();
+
+  // checklists persisted locally
+  var boxes=[].slice.call(document.querySelectorAll('input[data-k]'));
+  boxes.forEach(function(b){b.checked=store.get('fid-chk-'+b.getAttribute('data-k'))==='1'});
+  function progress(){
+    var total=boxes.length,done=boxes.filter(function(b){return b.checked}).length;
+    var pct=total?Math.round(done*100/total):0;
+    document.querySelectorAll('[data-progress-fill]').forEach(function(el){el.style.width=pct+'%'});
+    document.querySelectorAll('[data-progress-text]').forEach(function(el){el.textContent=done+'/'+total+' ('+pct+'%)'});
+    document.querySelectorAll('[data-day]').forEach(function(day){
+      var bs=[].slice.call(day.querySelectorAll('input[data-k]'));
+      var c=day.querySelector('[data-day-count]');
+      if(c)c.textContent=bs.filter(function(b){return b.checked}).length+'/'+bs.length;
+    });
+  }
+  boxes.forEach(function(b){b.addEventListener('change',function(){store.set('fid-chk-'+b.getAttribute('data-k'),b.checked?'1':'0');progress()})});
+  progress();
+  var reset=document.getElementById('resetProgress');
+  if(reset)reset.addEventListener('click',function(){boxes.forEach(function(b){b.checked=false;store.set('fid-chk-'+b.getAttribute('data-k'),'0')});progress()});
+
+  // copy code
+  document.querySelectorAll('.code').forEach(function(c){
+    var pre=c.querySelector('pre');if(!pre)return;
+    var btn=document.createElement('button');btn.type='button';btn.className='copy';btn.textContent='Copy';btn.setAttribute('aria-label','Copy code');
+    btn.addEventListener('click',function(){
+      var text=pre.textContent;
+      function ok(){btn.textContent='Đã copy';setTimeout(function(){btn.textContent='Copy'},1400)}
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(ok,fallback)}else fallback();
+      function fallback(){var ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok()}catch(e){}document.body.removeChild(ta)}
+    });
+    c.appendChild(btn);
+  });
+
+  // syntax tint (simple, safe: escapes first)
+  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+  var KW=/\b(const|let|var|function|return|if|else|for|while|import|from|export|default|type|interface|async|await|new|class|extends|implements|typeof|instanceof|in|of|switch|case|break|try|catch|finally|throw|readonly|as|satisfies|keyof|infer|enum|private|public|protected|static|yield|void|null|undefined|true|false|this|signal|computed|effect|inject|Injectable|Component|Input|Output)\b/g;
+  document.querySelectorAll('pre code').forEach(function(code){
+    var src=code.textContent;
+    var re=/(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|(`(?:\\.|[^\\`])*`|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\b(\d+(?:\.\d+)?)\b/g;
+    var out='',last=0,m;
+    function plain(t){return esc(t).replace(KW,'<span class="tok-k">$1</span>')}
+    while((m=re.exec(src))){
+      out+=plain(src.slice(last,m.index));
+      if(m[1])out+='<span class="tok-c">'+esc(m[1])+'</span>';
+      else if(m[2])out+='<span class="tok-s">'+esc(m[2])+'</span>';
+      else out+='<span class="tok-n">'+esc(m[3])+'</span>';
+      last=re.lastIndex;
+    }
+    out+=plain(src.slice(last));
+    code.innerHTML=out;
+  });
+
+  // open parent details when jumping to an anchor
+  function openTarget(){
+    var id=decodeURIComponent(location.hash.slice(1));if(!id)return;
+    var el=document.getElementById(id);if(!el)return;
+    var p=el;while(p){if(p.tagName==='DETAILS')p.open=true;p=p.parentElement}
+    if(el.tagName==='DETAILS')el.open=true;
+    setTimeout(function(){el.scrollIntoView({block:'start'})},0);
+  }
+  window.addEventListener('hashchange',openTarget);
+  openTarget();
+  document.querySelectorAll('.toc-mobile a').forEach(function(a){a.addEventListener('click',function(){var d=a.closest('details');if(d)d.open=false})});
+
+  // expand / collapse all topics
+  var ex=document.getElementById('expandAll'),co=document.getElementById('collapseAll');
+  if(ex)ex.addEventListener('click',function(){document.querySelectorAll('details.topic').forEach(function(d){d.open=true})});
+  if(co)co.addEventListener('click',function(){document.querySelectorAll('details.topic').forEach(function(d){d.open=false})});
+
+  // TOC highlight
+  var links=[].slice.call(document.querySelectorAll('.toc a[href^="#"]'));
+  var targets=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1))}).filter(Boolean);
+  function spy(){
+    var y=window.scrollY+ (parseInt(getComputedStyle(root).getPropertyValue('--topbar-h'))||56) + 24;
+    var cur=null;
+    targets.forEach(function(t){var top=t.getBoundingClientRect().top+window.scrollY;if(top<=y)cur=t.id});
+    links.forEach(function(a){a.classList.toggle('here',!!cur&&a.getAttribute('href')==='#'+cur)});
+  }
+  var ticking=false;
+  window.addEventListener('scroll',function(){if(!ticking){ticking=true;requestAnimationFrame(function(){spy();ticking=false})}},{passive:true});
+  spy();
+
+  // Q&A filter
+  var q=document.getElementById('qSearch');
+  var groupBtns=[].slice.call(document.querySelectorAll('[data-qgroup]'));
+  var onlyUnknown=document.getElementById('onlyUnknown');
+  var group='all';
+  function norm(s){return (s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d')}
+  function applyFilter(){
+    var term=norm(q?q.value.trim():'');var shown=0;
+    document.querySelectorAll('.quiz').forEach(function(item){
+      var okG=group==='all'||item.getAttribute('data-group')===group;
+      var okT=!term||norm(item.textContent).indexOf(term)>-1;
+      var unk=item.querySelector('input[data-unknown]');
+      var okU=!onlyUnknown||!onlyUnknown.checked||(unk&&unk.checked);
+      var show=okG&&okT&&okU;item.classList.toggle('hidden-f',!show);if(show)shown++;
+    });
+    var e=document.getElementById('qEmpty');if(e)e.hidden=shown>0;
+    var c=document.getElementById('qCount');if(c)c.textContent=shown+' câu';
+  }
+  if(q)q.addEventListener('input',applyFilter);
+  if(onlyUnknown)onlyUnknown.addEventListener('change',applyFilter);
+  groupBtns.forEach(function(b){b.addEventListener('click',function(){group=b.getAttribute('data-qgroup');groupBtns.forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});applyFilter()})});
+  applyFilter();
+})();
+</script>
+</body>
+</html>
