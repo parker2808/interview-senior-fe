@@ -28,6 +28,7 @@ Agent skills: see [.agents/skills/](.agents/skills/) (`SKILL.md` per skill).
 - **Interview Q&A** — model answers behind a 6-digit PIN
 - **FDE prep:** optional `/fde` client-side bilingual search, JD filters, detailed explanations and `/fde/cheat-sheet`; shown when `fde/fde-prep.json` exists in the content pull. These pages use `noindex` and reuse the light/dark theme. Loaded pages remain searchable if the connection drops, but a fresh offline reload is not supported.
 - **JD modules:** `/jd` lists active study modules beside FDE, with role and tag filters. `/jd/<slug>` offers short answers followed by expandable explanations, and `/search` searches active modules in both languages. For example, the fictional fixture demonstrates keyboard focus without using a real job description. The index is optional: when `modules/` is missing, FDE still appears. In edit mode, active non-FDE cards and pages show Delete; the Archived filter lists restore deadlines and Restore controls. The web never changes module data: copy the shown bot command and send it in the private chat; with a configured bot username, the link opens the plain chat. A one-tap action link needs a future private action-token issuer and bot contract, which do not exist yet; the existing `jd_` token is only for job review. Visitors cannot list archived modules, and archived module pages behave as missing. Comparison remains future work.
+- **Fiducian FE interview study** — static bilingual prep page at `/page/fiducian-fe-interview.html` (served from `public/page/`; no Vue route)
 - **i18n** — `vi` / `en`, no URL prefix; locale cookie
 - **Light / dark** theme
 
@@ -89,6 +90,7 @@ The backend learning guide adds the 23rd data-only catalog topic in Infrastructu
 | `GET` | `/api/practice/design/available` | public `{ available }` |
 | `GET` | `/api/practice/design/screen/:name` | public WebP fallback |
 | static | `/assets/practice-design/screens/:file` | copied at pull/build |
+| static | `/page/fiducian-fe-interview.html` | `public/page/` at site root |
 | `PUT` / `POST` | `/api/practice/progress` | edit session |
 | `GET` | `/api/interview/questions` | interview session |
 | `GET` | `/api/fde` | public (404 until optional FDE data exists) |

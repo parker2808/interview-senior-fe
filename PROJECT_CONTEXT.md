@@ -59,9 +59,11 @@
 - Agent rules: `AGENTS.md` is canonical; `AGENT_RULES.md` points to it. `docs/LESSONS.md` records new lessons. Branch and secret-scan guardrails are in place.
 - Docs rollout (branch `docs/agent-presentation-skills`): README start-here table, `docs/README.md` index, `CLAUDE.md` entry, `.agents/skills/` (with `.claude/skills` as a symlink) for content validation, bilingual content, plan changes, and local gate — docs only; no runtime change until merged.
 - PR #34 review fixes: context-file existence check, accurate CI wording, private source placeholder, and corrected auth/local-dev descriptions.
+- Branch `feat/fiducian-fe-interview-page`: static Fiducian FE interview study HTML at `/page/fiducian-fe-interview.html` via `public/page/`; README EN/VI updated. Production URL not verified until an approved deploy.
 - (uncertain) anything not confirmed by Parker is listed here before acting on it.
 
 ## 9. Changelog
+- 2026-12-20: Added static Fiducian FE interview study page at `/page/fiducian-fe-interview.html` (`public/page/`); README EN/VI and this context updated. No merge or deploy in this pass.
 - 2026-12-04: Agent-neutral skills — repo-local skills moved to `.agents/skills/`, `.claude/skills` is a relative symlink, AGENTS.md `## Skills` updated; documentation only.
 - 2026-11-18: Document Parker’s task-scoped full decision authority in AGENTS.md and link it from the README; all existing gates remain mandatory. No runtime change.
 

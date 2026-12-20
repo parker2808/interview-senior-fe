@@ -30,6 +30,7 @@ Skill cho agent: xem [.agents/skills/](.agents/skills/) (mỗi skill một `SKIL
 - **Interview Q&A** — câu trả lời mẫu sau mã 6 số
 - **Ôn FDE:** trang `/fde` tìm nhanh nội dung song ngữ ngay trên trình duyệt, lọc theo JD, mở giải thích chi tiết và xem `/fde/cheat-sheet`; chỉ hiện khi dữ liệu kéo về có `fde/fde-prep.json`. Hai trang có `noindex`, dùng giao diện sáng/tối sẵn có. Trang đã tải vẫn tìm được khi mất mạng, nhưng chưa hỗ trợ tải lại hoàn toàn offline.
 - **Module theo JD:** `/jd` liệt kê các bộ ôn tập đang dùng cùng với FDE; `/jd/<slug>` hiển thị câu trả lời ngắn trước phần giải thích, còn `/search` tìm nội dung song ngữ. Ví dụ giả định về điểm focus không chứa JD thật. Khi chưa có `modules/`, FDE vẫn hiện. Trong chế độ sửa, nút Xóa xuất hiện trên thẻ và trang module (trừ FDE); bộ lọc Đã lưu trữ cho biết hạn khôi phục và có nút Khôi phục. Website không tự xóa dữ liệu: hãy sao chép lệnh hiển thị rồi gửi trong chat riêng với bot. Bot yêu cầu xác nhận trước khi lưu trữ; lệnh khôi phục hiện được bot xử lý trực tiếp. Nếu đã cấu hình tên bot, liên kết chỉ mở chat, không đính kèm lệnh hoặc thông tin riêng tư. Bot chưa nhận deep link cho thao tác lưu trữ/khôi phục; token `jd_` hiện chỉ mở lượt duyệt công việc. Khách không xem được danh sách đã lưu trữ, và đường dẫn của module đã lưu trữ hoạt động như module không tồn tại. Tính năng so sánh sẽ làm sau.
+- **Ôn phỏng vấn Fiducian FE** — trang ôn tĩnh song ngữ tại `/page/fiducian-fe-interview.html` (phục vụ từ `public/page/`, không qua route Vue)
 - **i18n** — `vi` / `en`, không prefix URL; cookie locale
 - **Theme** sáng / tối
 
@@ -95,6 +96,7 @@ Giáo trình backend là chủ đề Infrastructure thứ 23 tại `/docs/vi/bac
 | `DELETE` | `/api/auth/session?scope=interview\|edit\|all` | xoá cookie |
 | `GET` | `/api/progress` | đọc public (Blob) |
 | `PUT` / `POST` | `/api/progress` | phiên edit |
+| static | `/page/fiducian-fe-interview.html` | `public/page/` tại gốc site |
 
 ### Auth
 
