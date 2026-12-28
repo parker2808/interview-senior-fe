@@ -32,6 +32,14 @@ function homeNuxtLinkBlock(source: string): string {
 }
 
 describe('shared chrome 44px class targets', () => {
+  it('AppTopBar inner row stays h-12', () => {
+    const source = readVue(APP_TOP_BAR)
+    expect(
+      source,
+      'AppTopBar inner row must use flex h-12',
+    ).toMatch(/flex\s+h-12\b/)
+  })
+
   it('AppTopBar home NuxtLink uses h-11 and backTo icon width w-11', () => {
     const source = readVue(APP_TOP_BAR)
     expect(source, 'AppTopBar.vue').toMatch(/\bh-11\b/)
@@ -56,7 +64,7 @@ describe('shared chrome 44px class targets', () => {
     expect(source, 'ThemeToggle must include w-11').toMatch(/\bw-11\b/)
   })
 
-  it('LocaleToggle buttons use h-11 and min-w-11', () => {
+  it('LocaleToggle buttons use h-11 and min-w-11 without outer p-0.5', () => {
     const source = readVue(LOCALE_TOGGLE)
     expect(source, 'LocaleToggle.vue').toMatch(/\bh-11\b/)
     expect(source, 'LocaleToggle must not use h-9').not.toMatch(/\bh-9\b/)
@@ -64,5 +72,16 @@ describe('shared chrome 44px class targets', () => {
       /\bmin-w-9\b/,
     )
     expect(source, 'LocaleToggle must include min-w-11').toMatch(/\bmin-w-11\b/)
+
+    const outerMatch = source.match(
+      /<div\s+class="([^"]*)"[\s\S]*?role="group"/,
+    )
+    expect(outerMatch, 'LocaleToggle outer wrapper class').toBeTruthy()
+    const outerClass = outerMatch![1]!
+    expect(outerClass, 'outer wrapper must keep border').toMatch(/\bborder\b/)
+    expect(
+      outerClass,
+      'outer wrapper must not use p-0.5 (overflows h-12 row)',
+    ).not.toMatch(/\bp-0\.5\b/)
   })
 })

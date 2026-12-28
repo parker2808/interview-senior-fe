@@ -8,7 +8,7 @@ function toggle(code: 'vi' | 'en') {
 
 <template>
   <div
-    class="inline-flex shrink-0 rounded-lg border border-line bg-surface-elevated p-0.5 text-xs font-semibold"
+    class="inline-flex shrink-0 rounded-lg border border-line bg-surface-elevated text-xs font-semibold"
     role="group"
     :aria-label="$t('hub.locale')"
   >

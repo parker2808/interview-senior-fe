@@ -65,6 +65,7 @@
 - (uncertain) anything not confirmed by Parker is listed here before acting on it.
 
 ## 9. Changelog
+- 2026-12-28: Slice 1d HOLD fix — removed LocaleToggle outer p-0.5 so the 44 px buttons fit the AppTopBar h-12 row; size test updated. No merge in this pass.
 - 2026-12-28: Slice 1d — raised AppTopBar home, ThemeToggle, and LocaleToggle to at least 44 px targets; added tests/shared-chrome-size.test.ts; README and this context updated. No merge in this pass.
 - 2026-12-28: PR #56 — Fiducian static menu descriptions in `STUDY_PAGE_MENU_ENTRIES` are user-facing prep copy (React/Angular, state, performance, TypeScript, finance-project frontend) for slice 1b; titles unchanged. No merge in this pass.
 - 2026-12-28: Added typed static study-pages menu source (`src/modules/study-pages/`, `STUDY_PAGE_MENU_ENTRIES`) and `tests/study-pages-menu.test.ts` for `public/page/*.html` parity; README and this context updated. No route or merge in this slice.
