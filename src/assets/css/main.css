@@ -8,7 +8,7 @@
   --bg-elevated: #ffffff;
   --ink: #14201c;
   --ink-muted: #5a6b64;
-  --ink-faint: #8a9a93;
+  --ink-faint: #5f726a;
   --line: #d5e0db;
   --accent: #0f766e;
   --accent-soft: #ccfbf1;
@@ -32,7 +32,7 @@ html[data-theme='dark'] {
   --bg-elevated: #1a2421;
   --ink: #e7f0ec;
   --ink-muted: #9db0a8;
-  --ink-faint: #6f827a;
+  --ink-faint: #8aa399;
   --line: #2a3833;
   --accent: #2dd4bf;
   --accent-soft: #134e4a;
