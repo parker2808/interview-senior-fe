@@ -12,7 +12,7 @@ const label = computed(() =>
 <template>
   <button
     type="button"
-    class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-line bg-surface-elevated text-ink transition hover:border-accent hover:text-accent-ink"
+    class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-line bg-surface-elevated text-ink transition hover:border-accent hover:text-accent-ink"
     :aria-label="label"
     :title="label"
     @click="toggle"
