@@ -178,6 +178,12 @@
     "pendingReadOnly": "Chưa xong",
     "stepNotFound": "Không tìm thấy bước."
   },
+  "studyPages": {
+    "title": "Trang ôn tập",
+    "open": "Mở",
+    "empty": "Chưa có trang ôn tập nào",
+    "vietnameseOnly": "Chỉ có tiếng Việt"
+  },
   "interview": {
     "title": "Interview Q&A",
     "eyebrow": "Ngân hàng câu hỏi senior",
