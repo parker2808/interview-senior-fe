@@ -33,6 +33,7 @@ Agent skills: see [.agents/skills/](.agents/skills/) (`SKILL.md` per skill).
 - **i18n** — `vi` / `en`, no URL prefix; locale cookie
 - **Light / dark** theme
 - **Shared chrome touch targets** — AppTopBar home, ThemeToggle, LocaleToggle, and BackLink use at least 44 px targets (`h-11` / `w-11` / `min-w-11`)
+- **Shared chrome contrast** — LocaleToggle active locale uses `bg-accent-soft` / `text-accent-ink` (not white on accent), and `--ink-faint` is updated for at least 4.5:1 on hub surfaces (`#5f726a` light / `#8aa399` dark)
 
 ![Hub](./docs/readme/hub.png)
 ![Knowledge base](./docs/readme/knowledge-base.png)

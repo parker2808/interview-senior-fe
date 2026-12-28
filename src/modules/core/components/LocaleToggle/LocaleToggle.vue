@@ -17,7 +17,7 @@ function toggle(code: 'vi' | 'en') {
       class="inline-flex h-11 min-w-11 items-center justify-center rounded-md px-2 transition"
       :class="
         locale === 'vi'
-          ? 'bg-accent text-white'
+          ? 'bg-accent-soft text-accent-ink'
           : 'text-ink-muted hover:text-ink'
       "
       @click="toggle('vi')"
@@ -29,7 +29,7 @@ function toggle(code: 'vi' | 'en') {
       class="inline-flex h-11 min-w-11 items-center justify-center rounded-md px-2 transition"
       :class="
         locale === 'en'
-          ? 'bg-accent text-white'
+          ? 'bg-accent-soft text-accent-ink'
           : 'text-ink-muted hover:text-ink'
       "
       @click="toggle('en')"
