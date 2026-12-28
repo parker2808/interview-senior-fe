@@ -9,8 +9,8 @@ export const STUDY_PAGE_MENU_ENTRIES: readonly StudyPageMenuEntry[] = [
       vi: 'Ôn phỏng vấn FE: React hoặc Angular, dự án tài chính',
     },
     description: {
-      en: 'Static bilingual prep page at `/page/fiducian-fe-interview.html` (served from `public/page/`; no Vue route).',
-      vi: 'Trang ôn tĩnh song ngữ tại `/page/fiducian-fe-interview.html` (phục vụ từ `public/page/`, không qua route Vue).',
+      en: 'Prep for React or Angular, state, performance, TypeScript, and a finance-project frontend.',
+      vi: 'Ôn React hoặc Angular, state, hiệu năng, TypeScript và giao diện dự án tài chính.',
     },
     order: 1,
     contentLanguage: 'vi',
