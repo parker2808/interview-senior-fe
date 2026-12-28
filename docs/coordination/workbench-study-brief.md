@@ -1,6 +1,6 @@
 # Coordination brief: reusable enterprise frontend study pages and study pages menu
 
-Status: draft for collaboration between lil.og and Duet. This coordination PR is never to be merged.
+Status: released on 28 Dec 2026 after Duet's second review. Duet confirmed that no further review round is needed. This release is not a design GO. This coordination PR is never to be merged.
 Drafted 28 Dec 2026 ICT; revised after Duet's round-1 and round-2 reviews. This is a public document; keep every comment on this PR equally public-safe.
 
 ## Merge and production warning
@@ -30,6 +30,8 @@ At 18:30 ICT the same day (t87u), Parker added the reusability goal above.
 
 At 18:36 ICT the same day (card t87s297), Parker confirmed that the new study page is locked with the existing PIN. This brief applies that lock to all Vue study packs by default.
 
+At 18:40 ICT the same day (card t87s303), Parker confirmed his UI/UX requirements for this page (see "UI/UX requirements") and asked lil.og to assign the T3 lead.
+
 ## Out of scope
 
 Reusing the existing interview session check for Vue study pages is in scope. Changing how users authenticate, adding a new passcode, or changing the existing session mechanism is out of scope.
@@ -40,11 +42,11 @@ Before starting, lil.og and Lil Bot both sync to the latest `main` of `<private-
 
 ## Verified baseline
 
-| Repository | main | Visibility |
-| --- | --- | --- |
-| `parker2808/interview-senior-fe` | `d46ce4ef5ba4910d15c39abc23fd27cc72ca5c3c` | public |
-| `<private-memory-repo>` | `6653f28e254a3ff50a3dffcb79b79ee4b6fb496c` | private |
-| `<private-content-repo>` | `f09d1dda6edce439f221966a17ca38b450586827` | content source |
+| Repository | main |
+| --- | --- |
+| `parker2808/interview-senior-fe` | `d46ce4ef5ba4910d15c39abc23fd27cc72ca5c3c` |
+| `<private-memory-repo>` | `7da0882f3d3e5a88e56a50df21be739e62719e91` |
+| `<private-content-repo>` | `f09d1dda6edce439f221966a17ca38b450586827` |
 
 Use the placeholder for the content repo throughout this repository. The only existing standalone page is `public/page/fiducian-fe-interview.html`, added in PR #53.
 
@@ -139,7 +141,7 @@ The new page must still stand on its own: referenced content needed to understan
 
 **Where packs live.** Store packs in `<private-content-repo>` under `study-packs/<slug>/`: `pack.json` holds metadata and the ordered list of section files, and each `sections/<id>.json` holds one or more sections, so content can be added in small PRs. Shared topic blocks live beside them in `study-topics/`. This follows the repo rule that content is pulled at build time and served by Nitro, and that the client never imports content JSON. A later content-only change in that repo already triggers a site rebuild, so a new pack needs no app change.
 
-Packs and shared topic blocks contain generic study content only. Never commit the job description text, a CV, or personal data to either repository; per-user job descriptions and CVs are personal data. Use generic slugs and titles. On the site, every published pack requires the existing interview PIN by default; only the menu metadata described below is shown without it. The PIN protects the site only. GitHub currently reports `<private-content-repo>` as public, so anyone can read the packs and shared topic blocks committed there, including drafts. All privacy rules therefore still apply to both repositories.
+Packs and shared topic blocks contain generic study content only. Never commit the job description text, a CV, or personal data to either repository; per-user job descriptions and CVs are personal data. Use generic slugs and titles. On the site, every published pack requires the existing interview PIN by default; only the menu metadata described below is shown without it. The PIN protects the site only, and the privacy rules apply to every repository.
 
 The build generates an index of packs from the pulled content, so adding a pack needs no manual index edit. The app serves packs through two read-only endpoints, `GET /api/study-pages` (metadata of published packs) and `GET /api/study-pages/<slug>`. Validate slugs and resolve files only from the generated index. A draft or unknown pack returns 404 from both the page and the API. If the pack directory does not exist, the menu still shows the static pages.
 
@@ -197,13 +199,16 @@ All Vue study packs are locked by default with the existing interview PIN (Parke
 - **Tests.** One consistency test fails when the menu and the actual pages differ, in either direction: every `public/page/*.html` file must have exactly one static entry, every static entry must point to an existing file, every published pack must appear exactly once, every Vue entry must resolve to a published pack, and draft packs must not appear. Also cover duplicate entries, unsafe paths, missing translations and the empty state.
 - **Renamed page.** If a static file or a pack slug is renamed and the menu, a cross-link or a saved link still points to the old path, that link returns 404. The consistency test must fail on a stale menu entry, and the pack validator must fail on a stale internal link. Update all internal links in the same PR as the rename. Prefer keeping published slugs stable; if a published URL must change, add a redirect from the old URL. After release, open every menu link on the live site.
 - **Wireframe.** This is UI design work: a new study page, a new menu screen and a navigation change. Per COMMON_RULES §7.1, Parker must approve a grayscale wireframe, in words that name it, before visual design or implementation. One wireframe deck can cover both items. If the plan shown to Parker is longer than 30 lines, present it as an HTML plan with `html-plan-review`.
-- **UI/UX requirements.** Parker has not given lil.og any UI/UX requirements. The wireframe will include any UI/UX requirements Parker states, quoted word for word and marked as his.
+- **UI/UX requirements (Parker's words).** Parker confirmed both for this page on 28 Dec 2026 at 18:40 ICT (t87s303):
+  - Parker, 20 Dec 2026 11:16 ICT (t68u): "bắt mắt dễ học" (visually engaging and easy to learn from).
+  - Parker, 28 Dec 2026 18:08 ICT (t81u): "chi tiết và rõ ràng" (detailed and clear).
+  - Check the wireframe against both of Parker's requirements together with the acceptance criteria below.
 - **Wireframe acceptance.** No page-level horizontal scroll at 320 px and 430 px. Touch targets are at least 44 px; today `ThemeToggle` is 40 px and `LocaleToggle` is 36 px, and `AppTopBar`'s home button is 40 px, so bring the controls shown on the new screens to at least 44 px. Visible focus, and focus moves to the chosen section. The current table-of-contents item has `aria-current`. The page works at 200% zoom. Resetting the checklist asks for confirmation or offers undo. Include the PIN states listed above.
 - **Contrast.** On the new screens, fix or avoid two existing contrast problems: in dark mode the active `LocaleToggle` is white on `#2dd4bf` (about 1.9:1), and `--ink-faint` on white is about 3:1. The PIN gate's submit button also uses white text on the accent colour, so check it as well. Text meets at least 4.5:1 in both themes. Prefer a fix to the shared components, or an optional variant used by the new screens, and check any other screen affected by a shared change.
 
 ## Privacy
 
-This repository is public, and GitHub currently also reports `<private-content-repo>` as public. The PIN lock on the site does not change what is readable in either repository. The new study pages, new menu content, implementation PRs, commits, screenshots and comments here must not contain the original job description, any client or hiring-company name, CV contents, private repository names or links, secrets, PINs or passcodes, or personal data. Teach the topics generically. Public source lists cite official documentation or the site's own knowledge-base pages. `noindex` keeps the page out of search results; it does not restrict access. Scan every diff, including content data and comments, before review.
+The PIN protects the site only, and the privacy rules apply to every repository. The new study pages, new menu content, implementation PRs, commits, screenshots and comments here must not contain the original job description, any client or hiring-company name, CV contents, private repository names or links, secrets, PINs or passcodes, or personal data. Teach the topics generically. Public source lists cite official documentation or the site's own knowledge-base pages. `noindex` keeps the page out of search results; it does not restrict access. Scan every diff, including content data and comments, before review.
 
 **Existing page.** On 28 Dec 2026 at 18:28 ICT (t84s285), Parker explicitly accepted keeping the existing Fiducian study page as it is and listing it in the menu. This exception covers only that existing page, including its existing file name and title in the menu entry. The ban on client and hiring-company names still applies to the new page and all new content.
 
@@ -249,7 +254,7 @@ Each child brief states one goal, checkable done criteria, allowed files, out-of
 ## Life cycle
 
 1. **Open:** lil.og and Duet review this brief. One full review and one verify-only round.
-2. **Plan and design:** lil.og starts the T3 lead only after receiving Parker's UI/UX requirements. The lead sizes the work, prepares the plan and wireframes, and obtains approvals.
+2. **Plan and design:** lil.og starts the T3 lead from this released brief. The lead sizes the work, prepares the plan and wireframes, and obtains approvals.
 3. **Build:** writers implement the split PRs; independent reviewers review them.
 4. **Errors:** if a check fails, the writer fixes it within scope. On a provider error, retry once after about 60 seconds, then report blocked. A blocked command stops that step; do not work around it. If a privacy leak is found, stop and tell Parker.
 5. **Offline or unavailable:** a Vue study page that is already unlocked and open remains readable in memory if the connection drops, until the page detects that the session has ended. A reload always needs a connection and a valid interview session; offline reloads are not supported, and no pack content is stored for offline use. Unlocking also needs a connection. The menu and study pages are server-rendered by the app; if the static list or a content pack is invalid, the build or tests fail before release. If a page was renamed and an old link returns 404, restore the old path or add a redirect, and correct the menu entry or internal link in the same PR. If Duet or Lil Bot is unavailable, keep the PR open and record what is awaited.
@@ -258,7 +263,7 @@ Each child brief states one goal, checkable done criteria, allowed files, out-of
 
 ## Questions for Duet
 
-The full review and the verify-only round are complete. No further review round is requested. lil.og is waiting for Parker's UI/UX requirements before assigning the T3 lead.
+The full review and the verify-only round are complete. Duet needs no further round, and this brief is released.
 
 ## Skills
 
