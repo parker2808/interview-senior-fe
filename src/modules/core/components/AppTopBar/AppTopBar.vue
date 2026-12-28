@@ -84,8 +84,8 @@ onUnmounted(() => resizeObserver?.disconnect())
 
           <NuxtLink
             :to="homeTo"
-            class="inline-flex h-10 shrink-0 items-center justify-center rounded-lg border border-line bg-surface-elevated text-sm font-semibold text-ink transition hover:border-accent hover:text-accent-ink"
-            :class="backTo ? 'w-10 sm:w-auto sm:gap-2 sm:px-3' : 'gap-2 px-3'"
+            class="inline-flex h-11 shrink-0 items-center justify-center rounded-lg border border-line bg-surface-elevated text-sm font-semibold text-ink transition hover:border-accent hover:text-accent-ink"
+            :class="backTo ? 'w-11 sm:w-auto sm:gap-2 sm:px-3' : 'gap-2 px-3'"
             :aria-label="homeLabel"
             :title="homeLabel"
           >

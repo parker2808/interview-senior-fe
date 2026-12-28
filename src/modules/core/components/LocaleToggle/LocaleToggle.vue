@@ -14,7 +14,7 @@ function toggle(code: 'vi' | 'en') {
   >
     <button
       type="button"
-      class="inline-flex h-9 min-w-9 items-center justify-center rounded-md px-2 transition"
+      class="inline-flex h-11 min-w-11 items-center justify-center rounded-md px-2 transition"
       :class="
         locale === 'vi'
           ? 'bg-accent text-white'
@@ -26,7 +26,7 @@ function toggle(code: 'vi' | 'en') {
     </button>
     <button
       type="button"
-      class="inline-flex h-9 min-w-9 items-center justify-center rounded-md px-2 transition"
+      class="inline-flex h-11 min-w-11 items-center justify-center rounded-md px-2 transition"
       :class="
         locale === 'en'
           ? 'bg-accent text-white'
