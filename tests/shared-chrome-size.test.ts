@@ -14,6 +14,10 @@ const LOCALE_TOGGLE = join(
   process.cwd(),
   'src/modules/core/components/LocaleToggle/LocaleToggle.vue',
 )
+const BACK_LINK = join(
+  process.cwd(),
+  'src/modules/core/components/BackLink/BackLink.vue',
+)
 
 function readVue(path: string): string {
   return readFileSync(path, 'utf8')
@@ -29,6 +33,13 @@ function homeNuxtLinkBlock(source: string): string {
   expect(start, 'NuxtLink start').toBeGreaterThan(-1)
   expect(end, 'NuxtLink end').toBeGreaterThan(-1)
   return source.slice(start, end + '</NuxtLink>'.length)
+}
+
+/** Class string from the `iconOnly` ternary on BackLink's NuxtLink. */
+function backLinkIconOnlyClass(source: string): string {
+  const match = source.match(/iconOnly\s*\?\s*'([^']*)'/)
+  expect(match, 'BackLink iconOnly class branch').toBeTruthy()
+  return match![1]!
 }
 
 describe('shared chrome 44px class targets', () => {
@@ -83,5 +94,20 @@ describe('shared chrome 44px class targets', () => {
       outerClass,
       'outer wrapper must not use p-0.5 (overflows h-12 row)',
     ).not.toMatch(/\bp-0\.5\b/)
+  })
+
+  it('BackLink uses h-11 and iconOnly width w-11', () => {
+    const source = readVue(BACK_LINK)
+    expect(source, 'BackLink.vue').toMatch(/\bh-11\b/)
+    expect(source, 'BackLink must not use h-10').not.toMatch(/\bh-10\b/)
+
+    const iconOnlyClass = backLinkIconOnlyClass(source)
+    expect(iconOnlyClass, 'iconOnly branch must not use w-10').not.toMatch(
+      /\bw-10\b/,
+    )
+    expect(
+      source,
+      'iconOnly branch must include w-11',
+    ).toMatch(/iconOnly\s*\?\s*'[^']*\bw-11\b/)
   })
 })
