@@ -32,7 +32,7 @@ Agent skills: see [.agents/skills/](.agents/skills/) (`SKILL.md` per skill).
 - **Fiducian FE interview study** — static bilingual prep page at `/page/fiducian-fe-interview.html` (served from `public/page/`; no Vue route)
 - **i18n** — `vi` / `en`, no URL prefix; locale cookie
 - **Light / dark** theme
-- **Shared chrome touch targets** — AppTopBar home, ThemeToggle, and LocaleToggle use at least 44 px targets (`h-11` / `w-11` / `min-w-11`)
+- **Shared chrome touch targets** — AppTopBar home, ThemeToggle, LocaleToggle, and BackLink use at least 44 px targets (`h-11` / `w-11` / `min-w-11`)
 
 ![Hub](./docs/readme/hub.png)
 ![Knowledge base](./docs/readme/knowledge-base.png)

@@ -17,8 +17,8 @@ withDefaults(
     :to="to || '/'"
     :aria-label="label || $t('docs.backHub')"
     :title="label || $t('docs.backHub')"
-    class="inline-flex h-10 shrink-0 items-center justify-center rounded-lg border border-line bg-surface-elevated text-sm font-semibold text-ink transition hover:border-accent hover:text-accent-ink"
-    :class="iconOnly ? 'w-10' : 'gap-1 px-3'"
+    class="inline-flex h-11 shrink-0 items-center justify-center rounded-lg border border-line bg-surface-elevated text-sm font-semibold text-ink transition hover:border-accent hover:text-accent-ink"
+    :class="iconOnly ? 'w-11' : 'gap-1 px-3'"
   >
     <svg
       class="h-5 w-5 shrink-0"
