@@ -69,4 +69,30 @@ export function validateStudyPack(pack) {
   return out
 }
 
+export function findStaleKnowledgeBaseRefs(pack, docs) {
+  const lookup = new Map()
+  if (Array.isArray(docs)) for (const doc of docs) {
+    if (typeof doc?.slug !== 'string') continue
+    if (!lookup.has(doc.slug)) lookup.set(doc.slug, new Set())
+    const ids = lookup.get(doc.slug)
+    if (Array.isArray(doc.sections)) for (const section of doc.sections) {
+      if (!Array.isArray(section?.blocks)) continue
+      for (const block of section.blocks) {
+        if (block?.type === 'heading' && typeof block.id?.en === 'string') ids.add(block.id.en)
+      }
+    }
+  }
+  const refs = pack?.knowledgeBaseRefs
+  if (!Array.isArray(refs)) return []
+  const out = []
+  for (let i = 0; i < refs.length; i++) {
+    const item = refs[i]
+    if (typeof item?.slug !== 'string') continue
+    if (!lookup.has(item.slug)) { out.push(`$.knowledgeBaseRefs[${i}].slug: unknown knowledge-base doc`); continue }
+    if (typeof item.sectionId !== 'string') continue
+    if (!lookup.get(item.slug).has(item.sectionId)) out.push(`$.knowledgeBaseRefs[${i}].sectionId: unknown knowledge-base heading`)
+  }
+  return out
+}
+
 assertSupportedSchema(schema)
