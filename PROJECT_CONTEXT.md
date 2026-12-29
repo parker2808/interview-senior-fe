@@ -70,9 +70,11 @@
 - Branch feat/shared-chrome-44px / slice 1d: AppTopBar home, ThemeToggle, and LocaleToggle use at least 44 px targets (h-11 / w-11 / min-w-11), proved by tests/shared-chrome-size.test.ts. BackLink stays on slice 1d-back. No merge in this pass.
 - Branch `t3/study-pages-static-list` / PR #56: typed static study-pages menu list (`STUDY_PAGE_MENU_ENTRIES`) and `tests/study-pages-menu.test.ts` keep `public/page/*.html` and menu entries in sync; Fiducian static entry uses user-facing EN/VI descriptions for the slice 1b menu; no `/study-pages` route in slice 1a.
 - Branch `feat/fiducian-fe-interview-page`: static Fiducian FE interview study HTML at `/page/fiducian-fe-interview.html` via `public/page/`; README EN/VI updated. Production URL not verified until an approved deploy.
+- Branch `feat/static-page-role-summary` / slice S0: vi/en informal-brief role summary block under the static page title in `public/page/`; `tests/static-page-jd-summary.test.ts`; README EN/VI updated. No merge in this pass.
 - (uncertain) anything not confirmed by Parker is listed here before acting on it.
 
 ## 9. Changelog
+- 2026-12-30: Slice S0 — vi/en informal-brief role summary under the static Fiducian FE page title; added `tests/static-page-jd-summary.test.ts`; README EN/VI and this context updated. No merge in this pass.
 - 2026-12-30: Sync `AGENTS.md` with approved-plan merge and deploy wording from `<private-memory-repo>` exceptions register; remove obsolete quiet-hours merge window text. Documentation only.
 - 2026-12-30: Slice 2a-types — added study-pack.type.ts and extended tests/study-pack-schema.test.ts; README and this context updated. No merge in this pass.
 - 2026-12-30: Slice 2a-schema — added schema/study-pack.schema.json and tests/study-pack-schema.test.ts; README and this context updated. No merge in this pass.
