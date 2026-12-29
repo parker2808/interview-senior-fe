@@ -49,4 +49,39 @@ describe('study-pack.schema.json', () => {
     expect(schema.properties?.status).toMatchObject({ enum: ['draft', 'published'] })
     expect(defs.section?.properties?.priority).toMatchObject({ enum: ['P0', 'P1', 'P2'] })
   })
+
+  it('study-pack.type.ts field names match schema nodes', () => {
+    const defs = schema.$defs ?? {}
+    const source = readFileSync(join(process.cwd(), 'src/modules/study-pages/types/entities/study-pack.type.ts'), 'utf8')
+    const propRe = /^ {2}(\w+)(\??): [^;,{}]+$/
+    const typeNodes: Record<string, N> = {
+      StudyPack: schema,
+      StudySection: defs.section!,
+      CodeExample: defs.codeExample!,
+      Table: defs.table!,
+      SelfCheckItem: defs.selfCheckItem!,
+      KnowledgeBaseRef: defs.knowledgeBaseRef!,
+      InterviewQuestion: defs.interviewQuestion!,
+      ChecklistItem: defs.checklistItem!,
+      Source: defs.source!,
+    }
+    for (const [typeName, node] of Object.entries(typeNodes)) {
+      const re = new RegExp(`^(?:export )?type ${typeName} = \\{\\n([\\s\\S]*?)\\n\\}$`, 'm')
+      const block = source.match(re)?.[1]
+      expect(block, typeName).toBeTruthy()
+      const typeKeys: string[] = []
+      for (const line of block!.split('\n')) {
+        expect(line, `${typeName}:${line}`).toMatch(propRe)
+        const m = line.match(propRe)!
+        typeKeys.push(m[1]! + (m[2] ?? ''))
+      }
+      const req = new Set(node.required ?? [])
+      const schemaKeys = s(Object.keys(node.properties ?? {}).map((k) => k + (req.has(k) ? '' : '?')))
+      expect(s(typeKeys), typeName).toEqual(schemaKeys)
+    }
+    const indexLine = "export type StudyPackIndex = Array<Pick<StudyPack, 'slug' | 'title' | 'description' | 'topicTags' | 'order' | 'status'>>"
+    expect(source.split('\n')).toContain(indexLine)
+    expect(source).toContain('export type StudyPack = {')
+    expect(source).toContain('export type StudySection = {')
+  })
 })

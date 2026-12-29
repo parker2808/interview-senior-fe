@@ -33,6 +33,7 @@ Agent skills: see [.agents/skills/](.agents/skills/) (`SKILL.md` per skill).
 - **Study pages menu** — `/study-pages` renders `StudyPagesMenu.vue` and lists static entries with Open links.
 - **Study pages hub card** — the hub card `study-pages` is the only entry to `/study-pages`.
 - **Study pack schema** — `schema/study-pack.schema.json` lists the closed study-pack fields and sets `additionalProperties: false`; no runtime validator yet.
+- **Study pack types** — `src/modules/study-pages/types/entities/study-pack.type.ts` exports `StudyPack`, `StudySection`, and `StudyPackIndex`; `tests/study-pack-schema.test.ts` checks type field names against the schema.
 - **Fiducian FE interview study** — static bilingual prep page at `/page/fiducian-fe-interview.html` (served from `public/page/`; no Vue route)
 - **i18n** — `vi` / `en`, no URL prefix; locale cookie
 - **Light / dark** theme
