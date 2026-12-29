@@ -52,6 +52,7 @@
 
 ## 8. Open items / status
 
+- Branch feat/study-core-labels / slice C3: added the studyPages.roleNeeds and studyPages.pagePurpose labels (en, vi) and tests/study-core-locales.test.ts. No view uses them yet. No merge in this pass.
 - Branch feat/study-view-types / slice C2: added the shared study view types and tests/study-core-boundary.test.ts, which guards the study-pages core folders. No view changed. No merge in this pass.
 - Branch feat/study-pack-shape / slice 2b-shape: tests/fixtures/study-packs/valid-shape/pack.json passes the validator, and tests/study-pack-validate.test.ts fails copies with a missing en/vi or an unsafe link scheme. Validator unchanged; no build hook yet. No merge in this pass.
 - Branch feat/study-markdown-core / slice C1: renderFdeDetail moved to src/modules/study-pages/utils/study-markdown.util.ts with plainStudyText; the FDE util re-exports it, proved by tests/fde-markdown.test.ts. No view changed. No merge in this pass.
@@ -80,6 +81,7 @@
 - (uncertain) anything not confirmed by Parker is listed here before acting on it.
 
 ## 9. Changelog
+- 2026-12-30: Slice C3 — added the two study pages summary labels and tests/study-core-locales.test.ts; README and this context updated. No merge in this pass.
 - 2026-12-30: Slice C2 — added study-view.type.ts and tests/study-core-boundary.test.ts; README and this context updated. No merge in this pass.
 - 2026-12-30: Slice 2b-shape — added the valid-shape study-pack fixture and its tests; README and this context updated. No merge in this pass.
 - 2026-12-30: Slice C1 — moved the safe markdown renderer to study-pages and added plainStudyText; extended tests/fde-markdown.test.ts; README and this context updated. No merge in this pass.
