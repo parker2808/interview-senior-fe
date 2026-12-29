@@ -31,6 +31,7 @@ Agent skills: see [.agents/skills/](.agents/skills/) (`SKILL.md` per skill).
 - **Study pages (static menu source)** — typed static entries in `STUDY_PAGE_MENU_ENTRIES` (`src/modules/study-pages/constants/study-pages.constant.ts`), kept in sync with `public/page/*.html` by `tests/study-pages-menu.test.ts` (listed at `/study-pages`)
 - **Study pages menu copy** — bilingual `studyPages` keys `title`, `open`, `empty`, and `vietnameseOnly` in `en.json` and `vi.json`.
 - **Study pages menu** — `/study-pages` renders `StudyPagesMenu.vue` and lists static entries with Open links.
+- **Study pages hub card** — the hub card `study-pages` is the only entry to `/study-pages`.
 - **Fiducian FE interview study** — static bilingual prep page at `/page/fiducian-fe-interview.html` (served from `public/page/`; no Vue route)
 - **i18n** — `vi` / `en`, no URL prefix; locale cookie
 - **Light / dark** theme

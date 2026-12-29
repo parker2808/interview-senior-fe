@@ -39,6 +39,13 @@ export const HUB_MODULES: HubModuleCard[] = [
     ctaKey: 'hub.interviewCta',
   },
   {
+    id: 'study-pages',
+    to: '/study-pages',
+    titleKey: 'hub.studyPagesTitle',
+    descKey: 'hub.studyPagesDesc',
+    ctaKey: 'hub.studyPagesCta',
+  },
+  {
     id: 'fde',
     to: '/fde',
     titleKey: 'fde.title',
