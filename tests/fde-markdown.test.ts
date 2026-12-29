@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { renderFdeDetail } from '../src/modules/fde/utils/fde-markdown.util'
+import {
+  plainStudyText,
+  renderFdeDetail as renderCoreDetail,
+} from '../src/modules/study-pages/utils/study-markdown.util'
 
 describe('FDE detail markdown', () => {
   it('renders paragraphs, bullets, bold and inline code', () => {
@@ -36,5 +40,17 @@ describe('FDE detail markdown', () => {
   it('does not change the existing shared markdown renderer', async () => {
     const { renderMarkdown } = await import('../src/modules/content/utils/inline-md.util')
     expect(renderMarkdown('[Guide](https://example.test)')).toContain('<a href=')
+  })
+
+  it('exposes the same renderFdeDetail from core and FDE paths', () => {
+    expect(renderCoreDetail).toBe(renderFdeDetail)
+  })
+
+  it('plainStudyText strips bold, code marks and link targets', () => {
+    expect(
+      plainStudyText(
+        'Use **bold** and `code`, see [the guide](https://example.test/a) and [notes](/docs/b). Keep a * b.',
+      ),
+    ).toBe('Use bold and code, see the guide and notes. Keep a * b.')
   })
 })

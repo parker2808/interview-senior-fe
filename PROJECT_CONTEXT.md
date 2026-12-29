@@ -52,6 +52,7 @@
 
 ## 8. Open items / status
 
+- Branch feat/study-markdown-core / slice C1: renderFdeDetail moved to src/modules/study-pages/utils/study-markdown.util.ts with plainStudyText; the FDE util re-exports it, proved by tests/fde-markdown.test.ts. No view changed. No merge in this pass.
 - Branch fix/markdown-escaping: the study detail renderer now escapes source text consistently; covered by tests/markdown-escaping.test.ts.
 - Branch `fix/static-page-summary-flat`: the static page role summary is flat (no nested boxes), with passage headings; `tests/static-page-jd-summary.test.ts` updated. No merge in this pass.
 - Branch feat/study-pack-validate / slice 2b-validate: scripts/lib/study-pack-validate.mjs validates a study pack against the schema and checks source links, proved by tests/study-pack-validate.test.ts. No fixture or build hook yet. No merge in this pass.
@@ -77,6 +78,7 @@
 - (uncertain) anything not confirmed by Parker is listed here before acting on it.
 
 ## 9. Changelog
+- 2026-12-30: Slice C1 — moved the safe markdown renderer to study-pages and added plainStudyText; extended tests/fde-markdown.test.ts; README and this context updated. No merge in this pass.
 - 2026-12-30: Hardened markdown escaping in the study detail renderer and added tests. No content or view changed.
 - 2026-12-30: Flattened the role summary on the static study page; updated `tests/static-page-jd-summary.test.ts`. No merge in this pass.
 - 2026-12-30: Slice 2b-validate — added scripts/lib/study-pack-validate.mjs and tests/study-pack-validate.test.ts; README and this context updated. No merge in this pass.
