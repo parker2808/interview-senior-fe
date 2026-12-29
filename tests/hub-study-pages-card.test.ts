@@ -77,6 +77,19 @@ describe('hub study-pages card', () => {
     expect(HUB_MODULES[studyIndex + 1]?.id).toBe('fde')
   })
 
+  it('H1 the fde card opens /study-pages/fde and keeps its copy keys and requirement', () => {
+    expect(HUB_MODULES.filter((m) => m.id === 'fde')).toEqual([
+      {
+        id: 'fde',
+        to: '/study-pages/fde',
+        titleKey: 'fde.title',
+        descKey: 'fde.subtitle',
+        ctaKey: 'fde.open',
+        requires: 'fde',
+      },
+    ])
+  })
+
   for (const locale of ['en', 'vi'] as const) {
     it(`${locale}.json hub.studyPages* keys match closed copy`, () => {
       const root = loadLocale(locale)

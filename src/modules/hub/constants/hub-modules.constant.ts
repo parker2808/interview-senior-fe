@@ -47,7 +47,7 @@ export const HUB_MODULES: HubModuleCard[] = [
   },
   {
     id: 'fde',
-    to: '/fde',
+    to: '/study-pages/fde',
     titleKey: 'fde.title',
     descKey: 'fde.subtitle',
     ctaKey: 'fde.open',
