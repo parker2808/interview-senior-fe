@@ -23,6 +23,7 @@ Design and implementation notes under [specs/](specs/):
 | [specs/2026-11-15-jd-dashboard.md](specs/2026-11-15-jd-dashboard.md) | JD dashboard |
 | [specs/2026-11-15-jd-delete-restore-web.md](specs/2026-11-15-jd-delete-restore-web.md) | JD delete / restore (web handoff) |
 | [specs/2026-11-10-backend-guide-revision.md](specs/2026-11-10-backend-guide-revision.md) | Backend learning guide revision |
+| [specs/2026-12-30-study-pages-core.md](specs/2026-12-30-study-pages-core.md) | Study-pages core module |
 
 ## README screenshots
 
