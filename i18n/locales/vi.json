@@ -185,7 +185,9 @@
     "title": "Trang ôn tập",
     "open": "Mở",
     "empty": "Chưa có trang ôn tập nào",
-    "vietnameseOnly": "Chỉ có tiếng Việt"
+    "vietnameseOnly": "Chỉ có tiếng Việt",
+    "roleNeeds": "Vị trí cần gì",
+    "pagePurpose": "Mục đích ôn tập"
   },
   "interview": {
     "title": "Interview Q&A",

@@ -185,7 +185,9 @@
     "title": "Study pages",
     "open": "Open",
     "empty": "No study pages yet",
-    "vietnameseOnly": "Vietnamese only"
+    "vietnameseOnly": "Vietnamese only",
+    "roleNeeds": "What the role needs",
+    "pagePurpose": "Purpose of this page"
   },
   "interview": {
     "title": "Interview Q&A",
