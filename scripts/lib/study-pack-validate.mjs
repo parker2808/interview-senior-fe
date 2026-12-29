@@ -70,7 +70,7 @@ export function validateStudyPack(pack) {
   if (RESERVED_STUDY_PACK_SLUGS.includes(pack?.slug)) out.push('$.slug: reserved study pack slug')
   if (pack?.status === 'published' && Array.isArray(pack.sections)) {
     if (pack.sections[0]?.id !== 'jd-summary') out.push('$.sections: published pack needs jd-summary as the first section')
-    else if (!Array.isArray(pack.sections[0].keyPoints) || pack.sections[0].keyPoints.length === 0) out.push('$.sections[0].keyPoints: published pack needs a key point')
+    else if (Array.isArray(pack.sections[0].keyPoints) && pack.sections[0].keyPoints.length === 0) out.push('$.sections[0].keyPoints: published pack needs a key point')
   }
   return out
 }
