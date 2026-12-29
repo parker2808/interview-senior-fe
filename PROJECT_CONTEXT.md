@@ -52,6 +52,7 @@
 
 ## 8. Open items / status
 
+- Branch feat/study-pack-schema / slice 2a-schema: schema/study-pack.schema.json holds the closed study-pack field list and rejects unknown fields, proved by tests/study-pack-schema.test.ts. No types or validator yet. No merge in this pass.
 - Branch feat/hub-study-pages-card / slice 1c: hub card study-pages links to /study-pages and hub.studyPagesTitle, hub.studyPagesDesc, and hub.studyPagesCta exist in en.json and vi.json, proved by tests/hub-study-pages-card.test.ts. No merge in this pass.
 - Branch feat/study-pages-menu / slice 1b: /study-pages renders StudyPagesMenu.vue with static entries only, Open links at least 44 px, proved by tests/study-pages-menu-view.test.ts. No merge in this pass.
 - Branch feat/study-pages-menu-locales / slice 1b-locales: studyPages title, open, empty, and vietnameseOnly keys exist in en.json and vi.json, proved by tests/study-pages-menu-locales.test.ts. No merge in this pass.
@@ -70,6 +71,7 @@
 - (uncertain) anything not confirmed by Parker is listed here before acting on it.
 
 ## 9. Changelog
+- 2026-12-30: Slice 2a-schema — added schema/study-pack.schema.json and tests/study-pack-schema.test.ts; README and this context updated. No merge in this pass.
 - 2026-12-30: Slice 1c — added hub study-pages card and hub locale keys; README and this context updated. No merge in this pass.
 - 2026-12-30: Slice 1b — added /study-pages and StudyPagesMenu.vue for static entries; both READMEs mention /study-pages; added tests/study-pages-menu-view.test.ts; this context updated. No merge in this pass.
 - 2026-12-28: Slice 1b-locales — added studyPages menu locale keys in en.json and vi.json; added tests/study-pages-menu-locales.test.ts; README and this context updated. No merge in this pass.
