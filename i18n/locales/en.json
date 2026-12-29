@@ -178,6 +178,12 @@
     "pendingReadOnly": "Not done yet",
     "stepNotFound": "Step not found."
   },
+  "studyPages": {
+    "title": "Study pages",
+    "open": "Open",
+    "empty": "No study pages yet",
+    "vietnameseOnly": "Vietnamese only"
+  },
   "interview": {
     "title": "Interview Q&A",
     "eyebrow": "Senior interview bank",
