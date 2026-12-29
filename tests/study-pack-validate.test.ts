@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { assertSupportedSchema, validateStudyPack } from '../scripts/lib/study-pack-validate.mjs'
 import { findStaleKnowledgeBaseRefs } from '../scripts/lib/study-pack-validate.mjs'
+import { findStudyPackSetErrors, validateStudyTopic } from '../scripts/lib/study-pack-validate.mjs'
 
 const L = (en = 'e', vi = 'v') => ({ en, vi })
 const LL = () => [L()]
@@ -259,5 +260,119 @@ describe('duplicate study pack ids', () => {
     ['D8', (p: Record<string, unknown>) => { const s = sec(); p.sections = [{ ...structuredClone(s), id: 'constructor' }]; return p }, []],
   ] as const)('%s', (_id, mutate, expected) => {
     expect(validateStudyPack(mutate(validPack()))).toEqual(expected)
+  })
+})
+
+function loadDraftFixture(): Record<string, unknown> {
+  return JSON.parse(readFileSync(new URL('./fixtures/study-packs/draft/pack.json', import.meta.url), 'utf8'))
+}
+
+function loadTopicFixture(): Record<string, unknown> {
+  return JSON.parse(readFileSync(new URL('./fixtures/study-packs/study-topics/topic.json', import.meta.url), 'utf8'))
+}
+
+function setDocs(): Record<string, unknown>[] {
+  const H = (en: string, vi: string) => ({ type: 'heading', level: 2, text: { en: 't', vi: 't' }, id: { en, vi } })
+  const P = (en: string, vi: string) => ({ type: 'paragraph', text: { en: 't', vi: 't' }, id: { en, vi } })
+  return [
+    { slug: 'kb-alpha', sections: [{ blocks: [H('part-one', 'phan-mot'), P('not-a-heading', 'khong-phai-tieu-de')] }] },
+    { slug: 'kb-alpha', sections: [{ blocks: [H('part-three', 'phan-ba')] }] },
+  ]
+}
+
+describe('study pack set fixtures', () => {
+  it('F-D', () => {
+    const draft = loadDraftFixture()
+    const topic = loadTopicFixture()
+    const validShape = loadValidShapeFixture()
+    expect(validateStudyPack(draft)).toEqual([])
+    expect(validateStudyTopic(topic)).toEqual([])
+    expect(findStaleKnowledgeBaseRefs(draft, setDocs())).toEqual([])
+    expect(findStudyPackSetErrors(draft, { packs: [draft, validShape], topics: [topic], docs: setDocs() })).toEqual([])
+  })
+})
+
+describe('validateStudyTopic', () => {
+  const topic = () => structuredClone(loadTopicFixture())
+
+  it.each([
+    ['T1', (t: Record<string, unknown>) => t, []],
+    ['T2', (t: Record<string, unknown>) => ({ ...t, public: 1 }), ['$.public: unknown field']],
+    ['T3', (t: Record<string, unknown>) => { delete t.keyPoints; return t }, ['$.keyPoints: missing required field']],
+    ['T4', (t: Record<string, unknown>) => { delete (t.title as Record<string, string>).vi; return t }, ['$.title.vi: missing required field']],
+    ['T5', (_t: Record<string, unknown>) => null, ['$: expected object']],
+  ] as const)('%s', (_id, input, expected) => {
+    expect(validateStudyTopic(typeof input === 'function' ? input(topic()) : input)).toEqual(expected)
+  })
+})
+
+describe('findStudyPackSetErrors', () => {
+  const UT = '$.sharedTopicRefs[0]: unknown shared topic'
+  const UP = '$.relatedPages[0]: unknown study page'
+  const SL = '$.sources[0].url: stale internal link'
+  const NP = '$.relatedPages[0]: unpublished study page'
+
+  function basePack(): Record<string, unknown> {
+    return { slug: 'pack-a', status: 'draft', sharedTopicRefs: ['topic-alpha'], relatedPages: ['pack-b'], sources: [{ url: '/docs/en/kb-alpha#part-one' }] }
+  }
+
+  function baseContext(pack: Record<string, unknown>) {
+    return { packs: [pack, { slug: 'pack-b', status: 'draft' }], topics: [{ id: 'topic-alpha' }], docs: setDocs() }
+  }
+
+  type SetCase = [string, (pack: Record<string, unknown>, ctx: ReturnType<typeof baseContext>) => { pack: Record<string, unknown>, ctx: ReturnType<typeof baseContext> }, string[]]
+  const setCases: SetCase[] = [
+    ['X1', (p, c) => ({ pack: p, ctx: c }), []],
+    ['X2', (p, c) => { p.sharedTopicRefs = ['topic-gone']; return { pack: p, ctx: c } }, [UT]],
+    ['X3', (p, c) => { c.topics = [{ id: 'topic-alpha' }, { id: 'topic-alpha' }]; return { pack: p, ctx: c } }, ['$.sharedTopicRefs[0]: duplicate shared topic']],
+    ['X4', (p, c) => { p.relatedPages = ['pack-gone']; return { pack: p, ctx: c } }, [UP]],
+    ['X5', (p, c) => { p.status = 'published'; return { pack: p, ctx: c } }, [NP]],
+    ['X6', (p, c) => { p.status = 'published'; c.packs = [p, { slug: 'pack-b', status: 'published' }]; return { pack: p, ctx: c } }, []],
+    ['X7', (p, c) => { c.packs = [p, { slug: 'pack-b', status: 'draft' }, { slug: 'pack-a' }]; return { pack: p, ctx: c } }, ['$.slug: duplicate study pack slug']],
+    ['X8', (p, c) => { (p.sources as Record<string, string>[])[0]!.url = '/docs/en/kb-gone'; return { pack: p, ctx: c } }, [SL]],
+    ['X9a', (p, c) => { (p.sources as Record<string, string>[])[0]!.url = '/docs/fr/kb-alpha'; return { pack: p, ctx: c } }, [SL]],
+    ['X9b', (p, c) => { (p.sources as Record<string, string>[])[0]!.url = '/docs/en/kb-alpha/'; return { pack: p, ctx: c } }, [SL]],
+    ['X9c', (p, c) => { (p.sources as Record<string, string>[])[0]!.url = '/docs/kb-alpha'; return { pack: p, ctx: c } }, [SL]],
+    ['X10', (p, c) => { (p.sources as Record<string, string>[])[0]!.url = '/docs/en/kb-alpha#phan-mot'; return { pack: p, ctx: c } }, [SL]],
+    ['X11', (p, c) => { (p.sources as Record<string, string>[])[0]!.url = '/docs/vi/kb-alpha#phan-mot'; return { pack: p, ctx: c } }, []],
+    ['X12a', (p, c) => { (p.sources as Record<string, string>[])[0]!.url = '/docs/en/kb-alpha'; return { pack: p, ctx: c } }, []],
+    ['X12b', (p, c) => { (p.sources as Record<string, string>[])[0]!.url = '/docs/en/kb-alpha#part-three'; return { pack: p, ctx: c } }, []],
+    ['X12c', (p, c) => { (p.sources as Record<string, string>[])[0]!.url = '/docs/en/kb-alpha?x=1#part-one'; return { pack: p, ctx: c } }, []],
+    ['X13', (p, c) => { (p.sources as Record<string, string>[])[0]!.url = '/docs/en/kb-alpha#not-a-heading'; return { pack: p, ctx: c } }, [SL]],
+    ['X14a', (p, c) => { (p.sources as Record<string, string>[])[0]!.url = 'https://example.com/docs/en/kb-gone'; return { pack: p, ctx: c } }, []],
+    ['X14b', (p, c) => { (p.sources as Record<string, string>[])[0]!.url = '/page/x.html'; return { pack: p, ctx: c } }, []],
+    ['X18', (p, c) => { p.relatedPages = ['pack-gone', 'pack-b', 'pack-lost']; return { pack: p, ctx: c } }, ['$.relatedPages[0]: unknown study page', '$.relatedPages[2]: unknown study page']],
+    ['X19', (_p, _c) => ({ pack: {}, ctx: { packs: [{}, {}], topics: [{ id: 'topic-alpha' }], docs: setDocs() } }), []],
+    ['X20', (p, c) => { p.status = 'live'; return { pack: p, ctx: c } }, []],
+    ['X21', (p, c) => { p.status = 'published'; c.packs = [p, { slug: 'pack-b', status: 'live' }]; return { pack: p, ctx: c } }, [NP]],
+  ]
+
+  it.each(setCases)('%s', (_id, mutate, expected) => {
+    const pack = basePack()
+    const ctx = baseContext(pack)
+    const { pack: finalPack, ctx: finalCtx } = mutate(pack, ctx)
+    expect(findStudyPackSetErrors(finalPack, finalCtx)).toEqual(expected)
+  })
+
+  it('X15', () => {
+    expect(findStudyPackSetErrors(basePack())).toEqual([UT, UP, SL])
+  })
+
+  it.each([
+    ['X16 null pack', null],
+    ['X16 empty object', {}],
+    ['X16 string lists', { sharedTopicRefs: 'x', relatedPages: 'x', sources: 'x' }],
+    ['X16 bad list items', { sharedTopicRefs: [null, 5], relatedPages: [null, 5], sources: [null, { url: 5 }] }],
+  ] as const)('%s', (_id, pack) => {
+    expect(findStudyPackSetErrors(pack, baseContext(basePack()))).toEqual([])
+  })
+
+  it('X17', () => {
+    const ctx = {
+      packs: [null],
+      topics: [null],
+      docs: [null, { slug: 'kb-alpha', sections: [null, { blocks: [null, { type: 'heading' }] }] }, { slug: 'kb-alpha', sections: 5 }],
+    }
+    expect(findStudyPackSetErrors(basePack(), ctx)).toEqual([UT, UP, SL])
   })
 })

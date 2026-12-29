@@ -1,0 +1,11 @@
+{
+  "id": "topic",
+  "title": { "en": "Shared topic block", "vi": "Khoi chu de dung chung" },
+  "priority": "P1",
+  "summary": { "en": "Short topic summary", "vi": "Tom tat chu de ngan" },
+  "explanation": { "en": "Topic explanation text", "vi": "Van ban giai thich chu de" },
+  "keyPoints": [],
+  "codeExamples": [],
+  "commonMistakes": [],
+  "selfCheck": []
+}
