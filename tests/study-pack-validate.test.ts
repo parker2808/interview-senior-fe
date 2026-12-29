@@ -211,3 +211,53 @@ describe('published pack rules', () => {
     expect(validateStudyPack(input())).toEqual(expected)
   })
 })
+
+describe('published pack learning content', () => {
+  const E = ['$.sections: published pack needs learning content beyond jd-summary']
+
+  function bare(): Record<string, unknown> {
+    const p = validPack()
+    p.status = 'published'
+    ;(p.sections as Record<string, unknown>[])[0]!.id = 'jd-summary'
+    p.knowledgeBaseRefs = []
+    p.sharedTopicRefs = []
+    return p
+  }
+
+  const s = () => structuredClone((bare().sections as Record<string, unknown>[])[0]!)
+
+  it.each([
+    ['B1', (p: Record<string, unknown>) => p, E],
+    ['B2', (p: Record<string, unknown>) => { const sec = s(); p.sections = [sec, { ...structuredClone(sec), id: 'sec-two' }]; return p }, []],
+    ['B3', (p: Record<string, unknown>) => { p.sharedTopicRefs = ['topic-one']; return p }, []],
+    ['B4', (p: Record<string, unknown>) => { p.knowledgeBaseRefs = [{ slug: 'kb-one', sectionId: 'sec-a' }]; return p }, []],
+    ['B5', (p: Record<string, unknown>) => { p.status = 'draft'; return p }, []],
+    ['B6', (p: Record<string, unknown>) => { p.status = 'live'; return p }, ['$.status: invalid value']],
+    ['B7', (p: Record<string, unknown>) => { p.knowledgeBaseRefs = [null, []]; p.sharedTopicRefs = [5]; return p }, ['$.knowledgeBaseRefs[0]: expected object', '$.knowledgeBaseRefs[1]: expected object', '$.sharedTopicRefs[0]: expected string', '$.sections: published pack needs learning content beyond jd-summary']],
+    ['B8', (p: Record<string, unknown>) => { const sec = s(); p.sections = [sec, { ...structuredClone(sec), id: 5 }]; return p }, ['$.sections[1].id: expected string', '$.sections: published pack needs learning content beyond jd-summary']],
+    ['B9', (p: Record<string, unknown>) => { p.sections = []; return p }, ['$.sections: published pack needs jd-summary as the first section', '$.sections: published pack needs learning content beyond jd-summary']],
+    ['B10', (p: Record<string, unknown>) => { p.sections = {}; return p }, ['$.sections: expected array']],
+    ['B11', (p: Record<string, unknown>) => { const sec = s(); p.sections = [sec, structuredClone(sec)]; return p }, ['$.sections: published pack needs learning content beyond jd-summary', '$.sections[1].id: duplicate id']],
+    ['B12', (p: Record<string, unknown>) => { p.sharedTopicRefs = 'topic-one'; p.knowledgeBaseRefs = {}; return p }, ['$.knowledgeBaseRefs: expected array', '$.sharedTopicRefs: expected array', '$.sections: published pack needs learning content beyond jd-summary']],
+    ['B13', (p: Record<string, unknown>) => { const sec = s(); p.sections = [sec, null]; return p }, ['$.sections[1]: expected object', '$.sections: published pack needs learning content beyond jd-summary']],
+  ] as const)('%s', (_id, mutate, expected) => {
+    expect(validateStudyPack(mutate(bare()))).toEqual(expected)
+  })
+})
+
+describe('duplicate study pack ids', () => {
+  const sec = () => structuredClone((validPack().sections as Record<string, unknown>[])[0]!)
+
+  it.each([
+    ['D1', (p: Record<string, unknown>) => { const s = sec(); p.sections = [s, structuredClone(s)]; return p }, ['$.sections[1].id: duplicate id']],
+    ['D2', (p: Record<string, unknown>) => { const a = sec(); p.sections = [{ ...structuredClone(a), id: 'aa' }, { ...structuredClone(a), id: 'bb' }, { ...structuredClone(a), id: 'aa' }]; return p }, ['$.sections[2].id: duplicate id']],
+    ['D3', (p: Record<string, unknown>) => { p.checklist = [{ id: 'chk-one', text: L() }, { id: 'chk-one', text: L() }]; return p }, ['$.checklist[1].id: duplicate id']],
+    ['D4', (p: Record<string, unknown>) => { p.sharedTopicRefs = ['topic-one', 'topic-one']; return p }, ['$.sharedTopicRefs[1]: duplicate id']],
+    ['D5', (p: Record<string, unknown>) => { p.sharedTopicRefs = ['sec-one']; return p }, ['$.sharedTopicRefs[0]: duplicate id']],
+    ['D6', (p: Record<string, unknown>) => { p.checklist = [{ id: 'sec-one', text: L() }]; return p }, []],
+    ['D7', (p: Record<string, unknown>) => { p.sections = [null, null]; p.checklist = 'x'; return p }, ['$.sections[0]: expected object', '$.sections[1]: expected object', '$.checklist: expected array']],
+    ['D8', (p: Record<string, unknown>) => { const s = sec(); p.sections = [{ ...structuredClone(s), id: 'constructor' }]; return p }, []],
+  ] as const)('%s', (_id, mutate, expected) => {
+    expect(validateStudyPack(mutate(validPack()))).toEqual(expected)
+  })
+})
