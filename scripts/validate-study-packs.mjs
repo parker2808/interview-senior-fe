@@ -38,7 +38,8 @@ if (!dir(root)) {
     if (!dir(st)) errors.push('study-topics: expected a directory')
     else for (const name of names(st)) {
       if (name.startsWith('.')) continue
-      const file = path.join(st, name), tag = rel(file)
+      const file = path.join(st, name)
+      const tag = rel(file)
       if (!statSync(file).isFile() || !name.endsWith('.json')) {
         errors.push(`${tag}: unexpected entry`)
         continue
@@ -54,22 +55,18 @@ if (!dir(root)) {
     if (!dir(sp)) errors.push('study-packs: expected a directory')
     else for (const name of names(sp)) {
       if (name.startsWith('.')) continue
-      const pd = path.join(sp, name), pre = `study-packs/${name}`
+      const pd = path.join(sp, name)
+      const pre = `study-packs/${name}`
       if (!statSync(pd).isDirectory()) {
         errors.push(`${pre}: expected a directory`)
         continue
       }
       let ok = false
-      const stray = (d, relPath) => {
-        for (const ent of names(d)) {
-          if (ent.startsWith('.')) continue
-          const fp = path.join(d, ent), rp = relPath ? `${relPath}/${ent}` : ent
-          if (!relPath && ent === 'pack.json') { ok = true; continue }
-          if (statSync(fp).isDirectory()) stray(fp, rp)
-          else errors.push(`${pre}/${rp}: unexpected entry`)
-        }
+      for (const ent of names(pd)) {
+        if (ent.startsWith('.')) continue
+        if (ent === 'pack.json') ok = true
+        else errors.push(`${pre}/${ent}: unexpected entry`)
       }
-      stray(pd, '')
       if (!ok) errors.push(`${pre}: missing pack.json`)
       else {
         const pack = parseJson(path.join(pd, 'pack.json'), `${pre}/pack.json`)
@@ -79,19 +76,20 @@ if (!dir(root)) {
   }
   if (packRows.length) {
     const kb = path.join(root, 'knowledge-base')
-    if (dir(kb)) for (const name of names(kb)) {
-      if (name.startsWith('.') || name === 'index.json' || !name.endsWith('.json')) continue
-      const file = path.join(kb, name)
-      if (!statSync(file).isFile()) continue
-      const tag = rel(file)
-      const doc = parseJson(file, tag)
-      if (doc === undefined) continue
-      if (doc?.slug !== name.slice(0, -5)) errors.push(`${tag}: $.slug: does not match the file name`)
-      docs.push(doc)
+    if (dir(kb)) {
+      for (const name of names(kb)) {
+        if (name.startsWith('.') || name === 'index.json' || !name.endsWith('.json')) continue
+        const file = path.join(kb, name)
+        if (!statSync(file).isFile()) continue
+        const tag = rel(file)
+        const doc = parseJson(file, tag)
+        if (doc === undefined) continue
+        if (doc?.slug !== name.slice(0, -5)) errors.push(`${tag}: $.slug: does not match the file name`)
+        docs.push(doc)
+      }
     }
   }
-  const packs = packRows.map((r) => r.pack)
-  const ctx = { packs, topics, docs }
+  const packs = packRows.map((r) => r.pack), ctx = { packs, topics, docs }
   for (const { name, pack } of packRows) {
     const p = `study-packs/${name}/pack.json: `
     for (const e of validateStudyPack(pack)) errors.push(p + e)

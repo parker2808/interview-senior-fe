@@ -116,7 +116,7 @@ describe('study-pack-index', () => {
     ['F7', { 'study-packs/aa/pack.json': pack('bb') }, [AA + '$.slug: does not match the directory name', 'study pack validation failed: 1 error(s)']],
     ['F9', { 'study-topics/topic-beta.json': topic('topic-alpha') }, ['study-topics/topic-beta.json: $.id: does not match the file name', 'study pack validation failed: 1 error(s)']],
     ['F10', { 'study-packs/aa/pack.json': pack('aa'), 'knowledge-base/kb-beta.json': kbDoc('kb-alpha') }, ['knowledge-base/kb-beta.json: $.slug: does not match the file name', 'study pack validation failed: 1 error(s)']],
-    ['F11', { 'study-packs/aa/pack.json': pack('aa'), 'study-packs/aa/sections/s.json': {} }, ['study-packs/aa/sections/s.json: unexpected entry', 'study pack validation failed: 1 error(s)']],
+    ['F11', { 'study-packs/aa/pack.json': pack('aa'), 'study-packs/aa/sections/s.json': {} }, ['study-packs/aa/sections: unexpected entry', 'study pack validation failed: 1 error(s)']],
     ['F12', { 'study-packs/aa/.keep': '' }, ['study-packs/aa: missing pack.json', 'study pack validation failed: 1 error(s)']],
     ['F13', { 'study-packs/aa.json': pack('aa') }, ['study-packs/aa.json: expected a directory', 'study pack validation failed: 1 error(s)']],
     ['F14', { 'study-topics/notes.md': 'x' }, ['study-topics/notes.md: unexpected entry', 'study pack validation failed: 1 error(s)']],
