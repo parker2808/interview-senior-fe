@@ -3,6 +3,14 @@ import { escapeHtml } from '@/modules/knowledge-base/utils/search-text.util'
 
 const markdown = new Marked({
   gfm: false,
+  tokenizer: {
+    // Treat inline tags as plain text.
+    tag(src) {
+      const cap = this.rules.inline.tag.exec(src)
+      if (!cap) return undefined
+      return { type: 'html', raw: cap[0], text: cap[0], block: false, inLink: false, inRawBlock: false }
+    },
+  },
   renderer: {
     html({ text }) {
       return escapeHtml(text)
