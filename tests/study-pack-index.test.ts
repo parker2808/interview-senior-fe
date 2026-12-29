@@ -26,18 +26,26 @@ function writeTree(root: string, tree: Record<string, unknown>) {
   }
 }
 
-function run(root: string, bin = script, cwd?: string) {
+function run(root: string, bin = script) {
   const args = bin === script ? [bin, root] : [bin]
-  return spawnSync(process.execPath, args, { encoding: 'utf8', cwd })
+  return spawnSync(process.execPath, args, { encoding: 'utf8' })
 }
 
-function walk(dir: string, base = dir): string[] {
-  return readdirSync(dir).flatMap((n) => {
-    const p = path.join(dir, n)
-    return statSync(p).isDirectory() ? walk(p, base) : [path.relative(base, p)]
-  })
-}
+const listFiles = (d: string, b = d): string[] => readdirSync(d).flatMap((n) => {
+  const p = path.join(d, n)
+  return statSync(p).isDirectory() ? listFiles(p, b) : [path.relative(b, p)]
+})
 
+const P4_TREE: Record<string, unknown> = {
+  'knowledge-base/kb-alpha.json': kbDoc('kb-alpha'),
+  'knowledge-base/index.json': { docs: [] },
+  'study-topics/topic-alpha.json': topic('topic-alpha'),
+  'study-packs/aa/pack.json': pack('aa', { order: 2 }),
+  'study-packs/bb/pack.json': pack('bb', { order: 2, status: 'published', sections: [section('jd-summary'), section('sec-two')] }),
+  'study-packs/cc/pack.json': pack('cc', { order: 1, knowledgeBaseRefs: [{ slug: 'kb-alpha', sectionId: 'part-one' }], sharedTopicRefs: ['topic-alpha'], relatedPages: ['aa'], sources: [{ title: L, url: '/docs/en/kb-alpha#part-one' }] }),
+}
+const ix = (p: ReturnType<typeof pack>) => ({ slug: p.slug, title: p.title, description: p.description, topicTags: p.topicTags, order: p.order, status: p.status })
+const P4_INDEX = [ix(P4_TREE['study-packs/cc/pack.json'] as ReturnType<typeof pack>), ix(P4_TREE['study-packs/aa/pack.json'] as ReturnType<typeof pack>), ix(P4_TREE['study-packs/bb/pack.json'] as ReturnType<typeof pack>)]
 describe('study-pack-index', () => {
   it('D1 default content root without argv', () => {
     const tmp = mkdtempSync(path.join(tmpdir(), 'spix-'))
@@ -72,39 +80,26 @@ describe('study-pack-index', () => {
       expect(r.stderr).toBe('')
       expect(r.stdout.trim()).toBe(msg)
       expect(JSON.parse(readFileSync(path.join(root, 'study-packs/index.json'), 'utf8'))).toStrictEqual(idx)
-    } finally { rmSync(root, { recursive: true, force: true }) }
+    } finally {
+      rmSync(root, { recursive: true, force: true })
+    }
   })
 
-  it('P4 full index shape and sort', () => {
+  it('P4 index and P6 byte-identical files on p4 tree', () => {
     const root = mkdtempSync(path.join(tmpdir(), 'spix-'))
-    const p4 = {
-      'knowledge-base/kb-alpha.json': kbDoc('kb-alpha'), 'knowledge-base/index.json': { docs: [] },
-      'study-topics/topic-alpha.json': topic('topic-alpha'),
-      'study-packs/aa/pack.json': pack('aa', { order: 2 }),
-      'study-packs/bb/pack.json': pack('bb', { order: 2, status: 'published', sections: [section('jd-summary'), section('sec-two')] }),
-      'study-packs/cc/pack.json': pack('cc', { order: 1, knowledgeBaseRefs: [{ slug: 'kb-alpha', sectionId: 'part-one' }], sharedTopicRefs: ['topic-alpha'], relatedPages: ['aa'], sources: [{ title: L, url: '/docs/en/kb-alpha#part-one' }] }),
-    }
-    writeTree(root, p4)
+    writeTree(root, P4_TREE)
+    const before = new Map(listFiles(root).map((rel) => [rel, readFileSync(path.join(root, rel))]))
     const r = run(root)
     try {
       expect(r.status).toBe(0)
-      const index = JSON.parse(readFileSync(path.join(root, 'study-packs/index.json'), 'utf8'))
-      expect(index.map((e: { slug: string }) => e.slug)).toEqual(['cc', 'aa', 'bb'])
-      expect(index).toHaveLength(3)
-      for (const e of index) expect(Object.keys(e).sort()).toEqual(['description', 'order', 'slug', 'status', 'title', 'topicTags'])
+      expect(r.stderr).toBe('')
       expect(r.stdout.trim()).toBe('study packs: 3 pack(s), 1 topic(s); index written')
-    } finally { rmSync(root, { recursive: true, force: true }) }
-  })
-
-  it('P6 writes only the index file', () => {
-    const root = mkdtempSync(path.join(tmpdir(), 'spix-'))
-    writeTree(root, { 'knowledge-base/kb-alpha.json': kbDoc('kb-alpha'), 'study-packs/aa/pack.json': pack('aa') })
-    const before = new Set(walk(root))
-    run(root)
-    const after = new Set(walk(root))
-    const added = [...after].filter((f) => !before.has(f))
-    expect(added).toEqual(['study-packs/index.json'])
-    rmSync(root, { recursive: true, force: true })
+      expect(JSON.parse(readFileSync(path.join(root, 'study-packs/index.json'), 'utf8'))).toStrictEqual(P4_INDEX)
+      expect(listFiles(root).filter((rel) => !before.has(rel))).toEqual(['study-packs/index.json'])
+      for (const [rel, bytes] of before) expect(readFileSync(path.join(root, rel))).toEqual(bytes)
+    } finally {
+      rmSync(root, { recursive: true, force: true })
+    }
   })
 
   it.each([
@@ -125,6 +120,7 @@ describe('study-pack-index', () => {
     ['F15c', { 'study-packs/aa/pack.json': pack('aa'), 'knowledge-base/kb-alpha.json': broken }, ['knowledge-base/kb-alpha.json: invalid JSON', 'study pack validation failed: 1 error(s)']],
     ['F17', { 'study-packs': 'x' }, ['study-packs: expected a directory', 'study pack validation failed: 1 error(s)']],
     ['F18', { 'study-topics': 'x' }, ['study-topics: expected a directory', 'study pack validation failed: 1 error(s)']],
+    ['F19', { 'study-packs/aa/pack.json': null, 'study-topics/t.json': null, 'knowledge-base/kb-alpha.json': null }, ['study-topics/t.json: $: expected object', 'study-topics/t.json: $.id: does not match the file name', 'knowledge-base/kb-alpha.json: $.slug: does not match the file name', AA + '$: expected object', AA + '$.slug: does not match the directory name', 'study pack validation failed: 5 error(s)']],
   ] as const)('%s', (_id, tree, lines) => {
     const root = mkdtempSync(path.join(tmpdir(), 'spix-'))
     writeTree(root, tree as Record<string, unknown>)
@@ -134,22 +130,19 @@ describe('study-pack-index', () => {
       expect(r.stdout).toBe('')
       expect(r.stderr.trimEnd().split('\n')).toEqual(lines)
       expect(() => readFileSync(path.join(root, 'study-packs/index.json'))).toThrow()
-      if (_id.startsWith('F15')) { expect(r.stdout + r.stderr).not.toContain(broken) }
-    } finally { rmSync(root, { recursive: true, force: true }) }
+      if (_id.startsWith('F15')) {
+        expect(r.stdout + r.stderr).not.toContain(broken)
+      }
+    } finally {
+      rmSync(root, { recursive: true, force: true })
+    }
   })
 
   it('F6 valid-shape set errors', () => {
+    const pre = 'study-packs/valid-shape/pack.json: '
     const root = mkdtempSync(path.join(tmpdir(), 'spix-'))
     writeTree(root, { 'knowledge-base/kb-alpha.json': kbDoc('kb-alpha'), 'study-packs/valid-shape/pack.json': validShape as unknown })
-    const pre = 'study-packs/valid-shape/pack.json: '
-    const r = run(root)
-    expect(r.stderr.trimEnd().split('\n')).toEqual([
-      pre + '$.knowledgeBaseRefs[0].sectionId: unknown knowledge-base heading',
-      pre + '$.sharedTopicRefs[0]: unknown shared topic',
-      pre + '$.relatedPages[0]: unknown study page',
-      pre + '$.sources[1].url: stale internal link',
-      'study pack validation failed: 4 error(s)',
-    ])
+    expect(run(root).stderr.trimEnd().split('\n')).toEqual([pre + '$.knowledgeBaseRefs[0].sectionId: unknown knowledge-base heading', pre + '$.sharedTopicRefs[0]: unknown shared topic', pre + '$.relatedPages[0]: unknown study page', pre + '$.sources[1].url: stale internal link', 'study pack validation failed: 4 error(s)'])
     rmSync(root, { recursive: true, force: true })
   })
 

@@ -13,14 +13,10 @@ function names(d) { return existsSync(d) ? readdirSync(d).sort() : [] }
 function rel(p) { return path.relative(root, p).split(path.sep).join('/') }
 
 function parseJson(file, tag) {
-  try {
-    return JSON.parse(readFileSync(file, 'utf8'))
-  } catch (e) {
-    if (e instanceof SyntaxError) {
-      errors.push(`${tag}: invalid JSON`)
-      return undefined
-    }
-    throw e
+  try { return JSON.parse(readFileSync(file, 'utf8')) } catch (e) {
+    if (!(e instanceof SyntaxError)) throw e
+    errors.push(`${tag}: invalid JSON`)
+    return undefined
   }
 }
 
@@ -28,15 +24,15 @@ if (!dir(root)) {
   console.error('study pack validation failed: content directory not found')
   process.exitCode = 1
 } else {
-  const topics = [], packRows = [], docs = []
-  const sp = path.join(root, 'study-packs'), st = path.join(root, 'study-topics')
-  if (dir(sp)) {
-    const ix = path.join(sp, 'index.json')
-    if (existsSync(ix)) rmSync(ix, { force: true })
-  }
-  if (existsSync(st)) {
-    if (!dir(st)) errors.push('study-topics: expected a directory')
-    else for (const name of names(st)) {
+  const topics = []
+  const packRows = []
+  const docs = []
+  let packDirs = 0
+  const sp = path.join(root, 'study-packs')
+  const st = path.join(root, 'study-topics')
+  if (existsSync(st) && !dir(st)) errors.push('study-topics: expected a directory')
+  else if (dir(st)) {
+    for (const name of names(st)) {
       if (name.startsWith('.')) continue
       const file = path.join(st, name)
       const tag = rel(file)
@@ -51,9 +47,11 @@ if (!dir(root)) {
       topics.push(topic)
     }
   }
-  if (existsSync(sp)) {
-    if (!dir(sp)) errors.push('study-packs: expected a directory')
-    else for (const name of names(sp)) {
+  if (existsSync(sp) && !dir(sp)) errors.push('study-packs: expected a directory')
+  else if (dir(sp)) {
+    const ix = path.join(sp, 'index.json')
+    if (existsSync(ix)) rmSync(ix, { force: true })
+    for (const name of names(sp)) {
       if (name.startsWith('.')) continue
       const pd = path.join(sp, name)
       const pre = `study-packs/${name}`
@@ -61,6 +59,7 @@ if (!dir(root)) {
         errors.push(`${pre}: expected a directory`)
         continue
       }
+      packDirs += 1
       let ok = false
       for (const ent of names(pd)) {
         if (ent.startsWith('.')) continue
@@ -74,7 +73,7 @@ if (!dir(root)) {
       }
     }
   }
-  if (packRows.length) {
+  if (packDirs) {
     const kb = path.join(root, 'knowledge-base')
     if (dir(kb)) {
       for (const name of names(kb)) {
@@ -89,7 +88,8 @@ if (!dir(root)) {
       }
     }
   }
-  const packs = packRows.map((r) => r.pack), ctx = { packs, topics, docs }
+  const packs = packRows.map((r) => r.pack)
+  const ctx = { packs, topics, docs }
   for (const { name, pack } of packRows) {
     const p = `study-packs/${name}/pack.json: `
     for (const e of validateStudyPack(pack)) errors.push(p + e)
