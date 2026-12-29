@@ -124,32 +124,32 @@ describe('valid-shape fixture', () => {
   })
 })
 
-const alpha = (sectionId: string) => ({ slug: 'kb-alpha', sectionId })
-
-function kbDocsTree(): Record<string, unknown>[] {
-  const P = (en: string, vi: string) => ({ type: 'paragraph', text: { en: 't', vi: 't' }, id: { en, vi } })
-  const H = (level: number, en: string, vi: string) => ({ type: 'heading', level, text: { en: 't', vi: 't' }, id: { en, vi } })
-  return [
-    { slug: 'kb-alpha', sections: [{ id: 'intro', blocks: [P('x', 'y')] }, { id: 'part-one', blocks: [H(2, 'part-one', 'phan-mot'), H(3, 'detail-one', 'chi-tiet-mot'), P('not-a-heading', 'khong-phai-tieu-de')] }] },
-    { slug: 'kb-beta', sections: [{ blocks: [H(2, 'part-two', 'phan-hai')] }] },
-    { slug: 'kb-alpha', sections: [{ blocks: [H(2, 'part-three', 'phan-ba')] }] },
-  ]
-}
-
-type KbCase = [string, Record<string, unknown> | null, unknown[] | undefined, string[]]
-const kbCases: KbCase[] = [
-  ['K1', { knowledgeBaseRefs: [alpha('part-one'), alpha('detail-one'), { slug: 'kb-beta', sectionId: 'part-two' }, alpha('part-three')] }, kbDocsTree(), []],
-  ['K2', { knowledgeBaseRefs: [{ slug: 'kb-gone', sectionId: 'part-one' }] }, kbDocsTree(), ['$.knowledgeBaseRefs[0].slug: unknown knowledge-base doc']],
-  ['K3', { knowledgeBaseRefs: [alpha('gone')] }, kbDocsTree(), ['$.knowledgeBaseRefs[0].sectionId: unknown knowledge-base heading']],
-  ['K4', { knowledgeBaseRefs: [alpha('phan-mot')] }, kbDocsTree(), ['$.knowledgeBaseRefs[0].sectionId: unknown knowledge-base heading']],
-  ['K5', { knowledgeBaseRefs: [alpha('intro')] }, kbDocsTree(), ['$.knowledgeBaseRefs[0].sectionId: unknown knowledge-base heading']],
-  ['K6', { knowledgeBaseRefs: [alpha('not-a-heading')] }, kbDocsTree(), ['$.knowledgeBaseRefs[0].sectionId: unknown knowledge-base heading']],
-  ['K7', { knowledgeBaseRefs: [alpha('part-two')] }, kbDocsTree(), ['$.knowledgeBaseRefs[0].sectionId: unknown knowledge-base heading']],
-  ['K8', { knowledgeBaseRefs: [{ slug: 'constructor', sectionId: 'part-one' }] }, kbDocsTree(), ['$.knowledgeBaseRefs[0].slug: unknown knowledge-base doc']],
-  ['K9', { knowledgeBaseRefs: [alpha('part-one'), alpha('gone'), { slug: 'kb-gone', sectionId: 'part-one' }] }, kbDocsTree(), ['$.knowledgeBaseRefs[1].sectionId: unknown knowledge-base heading', '$.knowledgeBaseRefs[2].slug: unknown knowledge-base doc']],
-]
-
 describe('knowledge-base refs', () => {
+  const alpha = (sectionId: string) => ({ slug: 'kb-alpha', sectionId })
+
+  function kbDocsTree(): Record<string, unknown>[] {
+    const P = (en: string, vi: string) => ({ type: 'paragraph', text: { en: 't', vi: 't' }, id: { en, vi } })
+    const H = (level: number, en: string, vi: string) => ({ type: 'heading', level, text: { en: 't', vi: 't' }, id: { en, vi } })
+    return [
+      { slug: 'kb-alpha', sections: [{ id: { en: 'intro', vi: 'mo-dau' }, blocks: [P('x', 'y')] }, { id: { en: 'part-one', vi: 'phan-mot' }, blocks: [H(2, 'part-one', 'phan-mot'), H(3, 'detail-one', 'chi-tiet-mot'), P('not-a-heading', 'khong-phai-tieu-de')] }] },
+      { slug: 'kb-beta', sections: [{ blocks: [H(2, 'part-two', 'phan-hai')] }] },
+      { slug: 'kb-alpha', sections: [{ blocks: [H(2, 'part-three', 'phan-ba')] }] },
+    ]
+  }
+
+  type KbCase = [string, Record<string, unknown> | null, unknown[] | undefined, string[]]
+  const kbCases: KbCase[] = [
+    ['K1', { knowledgeBaseRefs: [alpha('part-one'), alpha('detail-one'), { slug: 'kb-beta', sectionId: 'part-two' }, alpha('part-three')] }, kbDocsTree(), []],
+    ['K2', { knowledgeBaseRefs: [{ slug: 'kb-gone', sectionId: 'part-one' }] }, kbDocsTree(), ['$.knowledgeBaseRefs[0].slug: unknown knowledge-base doc']],
+    ['K3', { knowledgeBaseRefs: [alpha('gone')] }, kbDocsTree(), ['$.knowledgeBaseRefs[0].sectionId: unknown knowledge-base heading']],
+    ['K4', { knowledgeBaseRefs: [alpha('phan-mot')] }, kbDocsTree(), ['$.knowledgeBaseRefs[0].sectionId: unknown knowledge-base heading']],
+    ['K5', { knowledgeBaseRefs: [alpha('intro')] }, kbDocsTree(), ['$.knowledgeBaseRefs[0].sectionId: unknown knowledge-base heading']],
+    ['K6', { knowledgeBaseRefs: [alpha('not-a-heading')] }, kbDocsTree(), ['$.knowledgeBaseRefs[0].sectionId: unknown knowledge-base heading']],
+    ['K7', { knowledgeBaseRefs: [alpha('part-two')] }, kbDocsTree(), ['$.knowledgeBaseRefs[0].sectionId: unknown knowledge-base heading']],
+    ['K8', { knowledgeBaseRefs: [{ slug: 'constructor', sectionId: 'part-one' }] }, kbDocsTree(), ['$.knowledgeBaseRefs[0].slug: unknown knowledge-base doc']],
+    ['K9', { knowledgeBaseRefs: [alpha('part-one'), alpha('gone'), { slug: 'kb-gone', sectionId: 'part-one' }] }, kbDocsTree(), ['$.knowledgeBaseRefs[1].sectionId: unknown knowledge-base heading', '$.knowledgeBaseRefs[2].slug: unknown knowledge-base doc']],
+  ]
+
   it.each(kbCases)('%s', (_id, pack, docs, expected) => {
     expect(findStaleKnowledgeBaseRefs(pack, docs)).toEqual(expected)
   })
