@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "slug": "draft",
+  "title": { "en": "Draft pack sample", "vi": "Goi nhap mau" },
+  "description": { "en": "Fixture for set checks", "vi": "Du lieu gia cho kiem tra tap" },
+  "topicTags": [{ "en": "sample", "vi": "mau" }],
+  "addedDate": "2024-02-01",
+  "order": 2,
+  "status": "draft",
+  "sections": [{
+    "id": "sec-one",
+    "title": { "en": "Main section", "vi": "Phan chinh" },
+    "priority": "P0",
+    "summary": { "en": "Section summary", "vi": "Tom tat phan" },
+    "explanation": { "en": "Section notes", "vi": "Ghi chu phan" },
+    "keyPoints": [{ "en": "Point one", "vi": "Diem mot" }],
+    "codeExamples": [{ "lang": "ts", "code": { "en": "const y = 2", "vi": "const y = 2" } }],
+    "commonMistakes": [{ "en": "Mistake a", "vi": "Loi a" }],
+    "selfCheck": [{ "question": { "en": "Q a", "vi": "Cau a" }, "answer": { "en": "A a", "vi": "Dap a" } }]
+  }],
+  "knowledgeBaseRefs": [{ "slug": "kb-alpha", "sectionId": "part-one" }],
+  "sharedTopicRefs": ["topic"],
+  "relatedPages": ["valid-shape"],
+  "interviewQuestions": [],
+  "questionsToAsk": [],
+  "checklist": [{ "id": "chk-one", "text": { "en": "Task one", "vi": "Viec mot" } }],
+  "sources": [{ "title": { "en": "Internal doc", "vi": "Tai lieu noi bo" }, "url": "/docs/en/kb-alpha#part-one" }]
+}

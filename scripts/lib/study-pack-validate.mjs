@@ -125,4 +125,69 @@ export function findStaleKnowledgeBaseRefs(pack, docs) {
   return out
 }
 
+export function validateStudyTopic(topic) {
+  const out = []
+  validateNode(schema.$defs.section, topic, '$', out); return out
+}
+
+function isCurrentDocsInternalUrl(url, docs) {
+  let u
+  try { u = new URL(url, 'https://x.invalid') } catch { return false }
+  const m = u.pathname.match(/^\/docs\/(en|vi)\/([^/]+)$/)
+  if (!m) return false
+  const lang = m[1], slug = m[2], frag = u.hash.length > 0 ? u.hash.slice(1) : ''
+  if (!Array.isArray(docs)) return false
+  for (const doc of docs) {
+    if (doc?.slug !== slug) continue
+    if (frag === '') return true
+    if (!Array.isArray(doc.sections)) continue
+    for (const section of doc.sections) {
+      if (!Array.isArray(section?.blocks)) continue
+      for (const block of section.blocks) {
+        if (block?.type === 'heading' && block.id?.[lang] === frag) return true
+      }
+    }
+  }
+  return false
+}
+
+export function findStudyPackSetErrors(pack, context) {
+  const out = []
+  const packs = Array.isArray(context?.packs) ? context.packs : []
+  const topics = Array.isArray(context?.topics) ? context.topics : []
+  const docs = Array.isArray(context?.docs) ? context.docs : []
+  if (typeof pack?.slug === 'string') {
+    let n = 0
+    for (const p of packs) if (p?.slug === pack.slug) n++
+    if (n > 1) out.push('$.slug: duplicate study pack slug')
+  }
+  const refs = Array.isArray(pack?.sharedTopicRefs) ? pack.sharedTopicRefs : []
+  for (let i = 0; i < refs.length; i++) {
+    if (typeof refs[i] !== 'string') continue
+    let n = 0
+    for (const t of topics) if (t?.id === refs[i]) n++
+    if (n === 0) out.push(`$.sharedTopicRefs[${i}]: unknown shared topic`)
+    else if (n > 1) out.push(`$.sharedTopicRefs[${i}]: duplicate shared topic`)
+  }
+  const pages = Array.isArray(pack?.relatedPages) ? pack.relatedPages : []
+  const pub = pack?.status === 'published'
+  for (let i = 0; i < pages.length; i++) {
+    if (typeof pages[i] !== 'string') continue
+    let n = 0, ok = false
+    for (const p of packs) {
+      if (p?.slug !== pages[i]) continue
+      n++
+      if (p?.status === 'published') ok = true
+    }
+    if (n === 0) out.push(`$.relatedPages[${i}]: unknown study page`)
+    else if (pub && !ok) out.push(`$.relatedPages[${i}]: unpublished study page`)
+  }
+  const srcs = Array.isArray(pack?.sources) ? pack.sources : []
+  for (let i = 0; i < srcs.length; i++) {
+    const url = srcs[i]?.url
+    if (typeof url === 'string' && url.startsWith('/docs/') && !isCurrentDocsInternalUrl(url, docs)) out.push(`$.sources[${i}].url: stale internal link`)
+  }
+  return out
+}
+
 assertSupportedSchema(schema)
