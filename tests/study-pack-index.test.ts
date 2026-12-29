@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync, statSync } from 'node:fs'
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -17,6 +17,7 @@ const pack = (slug: string, over: Record<string, unknown> = {}) => ({
 const kbDoc = (slug: string) => ({ slug, sections: [{ blocks: [{ type: 'heading', id: { en: 'part-one', vi: 'phan-mot' } }] }] })
 const broken = 'zz-sentinel'
 const AA = 'study-packs/aa/pack.json: '
+const VS = 'study-packs/valid-shape/pack.json: '
 
 function writeTree(root: string, tree: Record<string, unknown>) {
   for (const [rel, val] of Object.entries(tree)) {
@@ -49,21 +50,24 @@ const P4_INDEX = [ix(P4_TREE['study-packs/cc/pack.json'] as ReturnType<typeof pa
 describe('study-pack-index', () => {
   it('D1 default content root without argv', () => {
     const tmp = mkdtempSync(path.join(tmpdir(), 'spix-'))
-    const copy = ['scripts/validate-study-packs.mjs', 'scripts/lib/fs-utils.mjs', 'scripts/lib/study-pack-validate.mjs', 'schema/study-pack.schema.json']
-    for (const rel of copy) {
-      const dest = path.join(tmp, rel)
-      mkdirSync(path.dirname(dest), { recursive: true })
-      writeFileSync(dest, readFileSync(path.join(repo, rel)))
+    try {
+      const copy = ['scripts/validate-study-packs.mjs', 'scripts/lib/fs-utils.mjs', 'scripts/lib/study-pack-validate.mjs', 'schema/study-pack.schema.json']
+      for (const rel of copy) {
+        const dest = path.join(tmp, rel)
+        mkdirSync(path.dirname(dest), { recursive: true })
+        writeFileSync(dest, readFileSync(path.join(repo, rel)))
+      }
+      writeTree(tmp, { '.data/content/study-packs/aa/pack.json': pack('aa') })
+      const r = spawnSync(process.execPath, [path.join(tmp, copy[0]!)], { encoding: 'utf8', cwd: tmpdir() })
+      expect(r.status).toBe(0)
+      expect(r.stderr).toBe('')
+      expect(r.stdout.trim()).toBe('study packs: 1 pack(s), 0 topic(s); index written')
+      expect(JSON.parse(readFileSync(path.join(tmp, '.data/content/study-packs/index.json'), 'utf8'))).toStrictEqual([
+        { slug: 'aa', title: L, description: L, topicTags: [L], order: 1, status: 'draft' },
+      ])
+    } finally {
+      rmSync(tmp, { recursive: true, force: true })
     }
-    writeTree(tmp, { '.data/content/study-packs/aa/pack.json': pack('aa') })
-    const r = spawnSync(process.execPath, [path.join(tmp, copy[0]!)], { encoding: 'utf8', cwd: tmp })
-    expect(r.status).toBe(0)
-    expect(r.stderr).toBe('')
-    expect(r.stdout.trim()).toBe('study packs: 1 pack(s), 0 topic(s); index written')
-    expect(JSON.parse(readFileSync(path.join(tmp, '.data/content/study-packs/index.json'), 'utf8'))).toStrictEqual([
-      { slug: 'aa', title: L, description: L, topicTags: [L], order: 1, status: 'draft' },
-    ])
-    rmSync(tmp, { recursive: true, force: true })
   })
 
   it.each([
@@ -108,7 +112,9 @@ describe('study-pack-index', () => {
     ['F3', { 'study-packs/aa/pack.json': pack('aa', { sharedTopicRefs: ['topic-gone'] }) }, [AA + '$.sharedTopicRefs[0]: unknown shared topic', 'study pack validation failed: 1 error(s)']],
     ['F4', { 'study-topics/topic-alpha.json': { ...topic('topic-alpha'), public: 1 } }, ['study-topics/topic-alpha.json: $.public: unknown field', 'study pack validation failed: 1 error(s)']],
     ['F5', { 'study-packs/aa/pack.json': pack('aa', { knowledgeBaseRefs: [{ slug: 'kb-alpha', sectionId: 'part-one' }], sources: [{ title: L, url: '/docs/en/kb-alpha#part-one' }] }) }, [AA + '$.knowledgeBaseRefs[0].slug: unknown knowledge-base doc', AA + '$.sources[0].url: stale internal link', 'study pack validation failed: 2 error(s)']],
+    ['F6', { 'knowledge-base/kb-alpha.json': kbDoc('kb-alpha'), 'study-packs/valid-shape/pack.json': validShape }, [VS + '$.knowledgeBaseRefs[0].sectionId: unknown knowledge-base heading', VS + '$.sharedTopicRefs[0]: unknown shared topic', VS + '$.relatedPages[0]: unknown study page', VS + '$.sources[1].url: stale internal link', 'study pack validation failed: 4 error(s)']],
     ['F7', { 'study-packs/aa/pack.json': pack('bb') }, [AA + '$.slug: does not match the directory name', 'study pack validation failed: 1 error(s)']],
+    ['F8', { 'study-packs/aa/pack.json': pack('aa'), 'study-packs/bb/pack.json': pack('aa') }, [AA + '$.slug: duplicate study pack slug', 'study-packs/bb/pack.json: $.slug: duplicate study pack slug', 'study-packs/bb/pack.json: $.slug: does not match the directory name', 'study pack validation failed: 3 error(s)']],
     ['F9', { 'study-topics/topic-beta.json': topic('topic-alpha') }, ['study-topics/topic-beta.json: $.id: does not match the file name', 'study pack validation failed: 1 error(s)']],
     ['F10', { 'study-packs/aa/pack.json': pack('aa'), 'knowledge-base/kb-beta.json': kbDoc('kb-alpha') }, ['knowledge-base/kb-beta.json: $.slug: does not match the file name', 'study pack validation failed: 1 error(s)']],
     ['F11', { 'study-packs/aa/pack.json': pack('aa'), 'study-packs/aa/sections/s.json': {} }, ['study-packs/aa/sections: unexpected entry', 'study pack validation failed: 1 error(s)']],
@@ -138,32 +144,13 @@ describe('study-pack-index', () => {
     }
   })
 
-  it('F6 valid-shape set errors', () => {
-    const pre = 'study-packs/valid-shape/pack.json: '
-    const root = mkdtempSync(path.join(tmpdir(), 'spix-'))
-    writeTree(root, { 'knowledge-base/kb-alpha.json': kbDoc('kb-alpha'), 'study-packs/valid-shape/pack.json': validShape as unknown })
-    expect(run(root).stderr.trimEnd().split('\n')).toEqual([pre + '$.knowledgeBaseRefs[0].sectionId: unknown knowledge-base heading', pre + '$.sharedTopicRefs[0]: unknown shared topic', pre + '$.relatedPages[0]: unknown study page', pre + '$.sources[1].url: stale internal link', 'study pack validation failed: 4 error(s)'])
-    rmSync(root, { recursive: true, force: true })
-  })
-
-  it('F8 duplicate slug across packs', () => {
-    const root = mkdtempSync(path.join(tmpdir(), 'spix-'))
-    writeTree(root, { 'study-packs/aa/pack.json': pack('aa'), 'study-packs/bb/pack.json': pack('aa') })
-    const r = run(root)
-    expect(r.stderr.trimEnd().split('\n')).toEqual([
-      AA + '$.slug: duplicate study pack slug',
-      'study-packs/bb/pack.json: $.slug: duplicate study pack slug',
-      'study-packs/bb/pack.json: $.slug: does not match the directory name',
-      'study pack validation failed: 3 error(s)',
-    ])
-    rmSync(root, { recursive: true, force: true })
-  })
-
   it('F16 missing content root', () => {
     const missing = path.join(tmpdir(), 'spix-missing-never')
+    expect(existsSync(missing)).toBe(false)
     const r = run(missing)
     expect(r.status).toBe(1)
     expect(r.stdout).toBe('')
     expect(r.stderr.trim()).toBe('study pack validation failed: content directory not found')
+    expect(existsSync(missing)).toBe(false)
   })
 })

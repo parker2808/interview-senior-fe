@@ -13,7 +13,9 @@ function names(d) { return existsSync(d) ? readdirSync(d).sort() : [] }
 function rel(p) { return path.relative(root, p).split(path.sep).join('/') }
 
 function parseJson(file, tag) {
-  try { return JSON.parse(readFileSync(file, 'utf8')) } catch (e) {
+  try {
+    return JSON.parse(readFileSync(file, 'utf8'))
+  } catch (e) {
     if (!(e instanceof SyntaxError)) throw e
     errors.push(`${tag}: invalid JSON`)
     return undefined
