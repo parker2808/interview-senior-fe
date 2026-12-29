@@ -72,6 +72,30 @@ export function validateStudyPack(pack) {
     if (pack.sections[0]?.id !== 'jd-summary') out.push('$.sections: published pack needs jd-summary as the first section')
     else if (Array.isArray(pack.sections[0].keyPoints) && pack.sections[0].keyPoints.length === 0) out.push('$.sections[0].keyPoints: published pack needs a key point')
   }
+  if (pack?.status === 'published' && Array.isArray(pack.sections)) {
+    let hasLearning = false
+    for (const section of pack.sections) {
+      const id = section?.id
+      if (typeof id === 'string' && id !== 'jd-summary') { hasLearning = true; break }
+    }
+    if (!hasLearning && Array.isArray(pack.sharedTopicRefs)) for (const ref of pack.sharedTopicRefs) if (typeof ref === 'string') { hasLearning = true; break }
+    if (!hasLearning && Array.isArray(pack.knowledgeBaseRefs)) for (const item of pack.knowledgeBaseRefs) if (item !== null && typeof item === 'object' && !Array.isArray(item)) { hasLearning = true; break }
+    if (!hasLearning) out.push('$.sections: published pack needs learning content beyond jd-summary')
+  }
+  const sectionTopicIds = new Set()
+  if (Array.isArray(pack?.sections)) for (let i = 0; i < pack.sections.length; i++) {
+    const id = pack.sections[i]?.id
+    if (typeof id === 'string' && (sectionTopicIds.has(id) ? out.push(`$.sections[${i}].id: duplicate id`) : sectionTopicIds.add(id)));
+  }
+  if (Array.isArray(pack?.sharedTopicRefs)) for (let i = 0; i < pack.sharedTopicRefs.length; i++) {
+    const ref = pack.sharedTopicRefs[i]
+    if (typeof ref === 'string' && (sectionTopicIds.has(ref) ? out.push(`$.sharedTopicRefs[${i}]: duplicate id`) : sectionTopicIds.add(ref)));
+  }
+  const checklistIds = new Set()
+  if (Array.isArray(pack?.checklist)) for (let i = 0; i < pack.checklist.length; i++) {
+    const id = pack.checklist[i]?.id
+    if (typeof id === 'string' && (checklistIds.has(id) ? out.push(`$.checklist[${i}].id: duplicate id`) : checklistIds.add(id)));
+  }
   return out
 }
 
