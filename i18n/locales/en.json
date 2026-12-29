@@ -15,6 +15,9 @@
     "interviewTitle": "Interview Q&A",
     "interviewDesc": "Real interview questions with model answers — PIN locked.",
     "interviewCta": "Open Q&A",
+    "studyPagesTitle": "Study pages",
+    "studyPagesDesc": "Standalone study pages, including the existing static prep page.",
+    "studyPagesCta": "Open",
     "locale": "Language"
   },
   "docs": {
