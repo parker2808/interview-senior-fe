@@ -17,3 +17,4 @@
 - 2026-11-10: Keep localized README guide placement parallel to English and distinguish a new catalog entry from a preexisting topic.
 - 2026-11-10: Confirm renderer capability before authoring tutorial diagrams; the current content renderer prints code blocks but does not execute Mermaid.
 - 2026-11-10: In paired content/app PRs, distinguish a disposable lab's observed output from production status in both README languages.
+- 2026-12-30: A watcher with `immediate: true` in a page's async setup ran before mount, so `nextTick` rendered no new cards and a deep link did not scroll. Read the DOM from `onMounted`, and test a link past the first rendered batch.
