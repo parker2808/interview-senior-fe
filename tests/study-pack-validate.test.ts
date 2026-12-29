@@ -84,6 +84,8 @@ describe('validateStudyPack', () => {
     { minLength: 1 },
     { type: 'object', additionalProperties: true, properties: {} },
     { type: 'string', additionalProperties: true },
+    { type: 'array', items: false },
+    { type: 'object', additionalProperties: false, properties: { a: true } },
   ]
 
   it.each(g1.map((s, i) => [i + 1, s]))('G1 schema %i', (_n, s) => {

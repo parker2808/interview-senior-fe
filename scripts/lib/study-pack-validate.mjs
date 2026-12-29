@@ -5,7 +5,7 @@ const TYPES = new Set(['object', 'array', 'string', 'integer'])
 const UNSAFE_URL = /[\s\x5C\x00-\x1F\x7F]/
 
 export function assertSupportedSchema(node) {
-  if (node === null || typeof node !== 'object' || Array.isArray(node)) return
+  if (node === null || typeof node !== 'object' || Array.isArray(node)) throw new Error('unsupported schema node')
   for (const k of Object.keys(node)) if (!KW.has(k)) throw new Error(`unsupported schema keyword: ${k}`)
   if (node.type !== undefined && !TYPES.has(node.type)) throw new Error(`unsupported schema type: ${node.type}`)
   if (node.type === 'object') {
@@ -17,7 +17,7 @@ export function assertSupportedSchema(node) {
   if (node.$ref !== undefined && Object.keys(node).length !== 1) throw new Error('unsupported schema $ref with other keys')
   if (node.$defs) for (const v of Object.values(node.$defs)) assertSupportedSchema(v)
   if (node.properties) for (const v of Object.values(node.properties)) assertSupportedSchema(v)
-  if (node.items) assertSupportedSchema(node.items)
+  if (Object.hasOwn(node, 'items')) assertSupportedSchema(node.items)
 }
 
 function isSafeSourceUrl(url) {
