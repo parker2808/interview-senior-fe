@@ -27,15 +27,17 @@ const results = computed(() => searchFde(indexed.value, query.value).filter(({ e
 ))
 const visible = computed(() => results.value.slice(0, shownCount.value))
 watch([query, selectedSection, selectedRequirement], () => { shownCount.value = 30 })
-watch(() => route.hash, async () => {
-  if (!import.meta.client) return
+async function revealHash() {
   if (!route.hash) return
   const id = decodeURIComponent(route.hash.slice(1))
   const index = results.value.findIndex(({ entry }) => entry.id === id)
   if (index >= shownCount.value) shownCount.value = index + 1
   await nextTick()
   document.getElementById(id)?.scrollIntoView({ block: 'start' })
-}, { immediate: true })
+}
+watch(() => route.hash, revealHash)
+// The first reveal waits for mount: before that, cards past the first 30 are not in the DOM.
+onMounted(revealHash)
 
 function onKeydown(event: KeyboardEvent) {
   const target = event.target as HTMLElement | null

@@ -52,6 +52,7 @@
 
 ## 8. Open items / status
 
+- Branch fix/fde-hash-reveal / FDE deep link: the FDE study page now reveals a hash entry after it mounts, so an entry past the first 30 is reached on first load, checked by tests/fde-hash-reveal.test.ts. No merge in this pass.
 - Branch feat/study-pack-index-script / slice 2d-a: scripts/validate-study-packs.mjs checks a content folder's study packs and shared topics and writes study-packs/index.json, proved by tests/study-pack-index.test.ts. No build hook runs it yet. No merge in this pass.
 - Branch feat/fde-study-pages-hub-card / slice FDE-3: the hub FDE card now opens /study-pages/fde, checked by tests/hub-study-pages-card.test.ts. /fde stays; redirects are unchanged. No merge in this pass.
 - Branch feat/fde-study-pages-links / slice FDE-2: the FDE view links and the search shortcut skip now cover /study-pages/fde, checked by tests/fde-route-move.test.ts. /fde stays; the hub card and redirects are unchanged. No merge in this pass.
@@ -89,6 +90,7 @@
 - (uncertain) anything not confirmed by Parker is listed here before acting on it.
 
 ## 9. Changelog
+- 2026-12-30: FDE deep link fix — the first hash reveal waits for mount; test, README, lessons and this context updated. No merge in this pass.
 - 2026-12-30: Slice 2d-a — added the study-pack check script and its tests; README and this context updated. No merge in this pass.
 - 2026-12-30: Slice FDE-3 — pointed the hub FDE card at /study-pages/fde; README, tests and this context updated. No merge in this pass.
 - 2026-12-30: Slice FDE-2 — pointed the FDE view links at /study-pages/fde and added the new addresses to the search shortcut skip; README, tests and this context updated. No merge in this pass.
