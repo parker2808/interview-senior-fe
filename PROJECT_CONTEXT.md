@@ -52,6 +52,7 @@
 
 ## 8. Open items / status
 
+- Branch feat/study-markdown-core / slice C1: renderFdeDetail moved to src/modules/study-pages/utils/study-markdown.util.ts with plainStudyText; the FDE util re-exports it, proved by tests/fde-markdown.test.ts. No view changed. No merge in this pass.
 - Branch feat/study-pack-validate / slice 2b-validate: scripts/lib/study-pack-validate.mjs validates a study pack against the schema and checks source links, proved by tests/study-pack-validate.test.ts. No fixture or build hook yet. No merge in this pass.
 - Branch `feat/static-page-role-summary` / slice S0: vi/en informal-brief role summary block under the static page title in `public/page/`; `tests/static-page-jd-summary.test.ts`; README EN/VI updated. No merge in this pass.
 - Branch feat/study-pack-types / slice 2a-types: study-pack.type.ts exports StudyPack, StudySection, and StudyPackIndex, with field names checked against the schema by tests/study-pack-schema.test.ts. No validator yet. No merge in this pass.
@@ -75,6 +76,7 @@
 - (uncertain) anything not confirmed by Parker is listed here before acting on it.
 
 ## 9. Changelog
+- 2026-12-30: Slice C1 — moved the safe markdown renderer to study-pages and added plainStudyText; extended tests/fde-markdown.test.ts; README and this context updated. No merge in this pass.
 - 2026-12-30: Slice 2b-validate — added scripts/lib/study-pack-validate.mjs and tests/study-pack-validate.test.ts; README and this context updated. No merge in this pass.
 - 2026-12-30: Slice S0 — vi/en informal-brief role summary under the static study page title; added `tests/static-page-jd-summary.test.ts`; README EN/VI and this context updated. No merge in this pass.
 - 2026-12-30: Sync `AGENTS.md` with approved-plan merge and deploy wording from `<private-memory-repo>` exceptions register; remove obsolete quiet-hours merge window text. Documentation only.
