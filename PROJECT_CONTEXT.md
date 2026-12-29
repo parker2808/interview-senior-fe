@@ -52,6 +52,7 @@
 
 ## 8. Open items / status
 
+- Branch feat/study-pack-validate / slice 2b-validate: scripts/lib/study-pack-validate.mjs validates a study pack against the schema and checks source links, proved by tests/study-pack-validate.test.ts. No fixture or build hook yet. No merge in this pass.
 - Branch feat/study-pack-types / slice 2a-types: study-pack.type.ts exports StudyPack, StudySection, and StudyPackIndex, with field names checked against the schema by tests/study-pack-schema.test.ts. No validator yet. No merge in this pass.
 - Branch feat/study-pack-schema / slice 2a-schema: schema/study-pack.schema.json holds the closed study-pack field list and rejects unknown fields, proved by tests/study-pack-schema.test.ts. No types or validator yet. No merge in this pass.
 - Branch feat/hub-study-pages-card / slice 1c: hub card study-pages links to /study-pages and hub.studyPagesTitle, hub.studyPagesDesc, and hub.studyPagesCta exist in en.json and vi.json, proved by tests/hub-study-pages-card.test.ts. No merge in this pass.
@@ -73,6 +74,7 @@
 - (uncertain) anything not confirmed by Parker is listed here before acting on it.
 
 ## 9. Changelog
+- 2026-12-30: Slice 2b-validate — added scripts/lib/study-pack-validate.mjs and tests/study-pack-validate.test.ts; README and this context updated. No merge in this pass.
 - 2026-12-30: Sync `AGENTS.md` with approved-plan merge and deploy wording from `<private-memory-repo>` exceptions register; remove obsolete quiet-hours merge window text. Documentation only.
 - 2026-12-30: Slice 2a-types — added study-pack.type.ts and extended tests/study-pack-schema.test.ts; README and this context updated. No merge in this pass.
 - 2026-12-30: Slice 2a-schema — added schema/study-pack.schema.json and tests/study-pack-schema.test.ts; README and this context updated. No merge in this pass.

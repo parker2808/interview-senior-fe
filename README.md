@@ -32,8 +32,9 @@ Agent skills: see [.agents/skills/](.agents/skills/) (`SKILL.md` per skill).
 - **Study pages menu copy** — bilingual `studyPages` keys `title`, `open`, `empty`, and `vietnameseOnly` in `en.json` and `vi.json`.
 - **Study pages menu** — `/study-pages` renders `StudyPagesMenu.vue` and lists static entries with Open links.
 - **Study pages hub card** — the hub card `study-pages` is the only entry to `/study-pages`.
-- **Study pack schema** — `schema/study-pack.schema.json` lists the closed study-pack fields and sets `additionalProperties: false`; no runtime validator yet.
+- **Study pack schema** — `schema/study-pack.schema.json` lists the closed study-pack fields and sets `additionalProperties: false`.
 - **Study pack types** — `src/modules/study-pages/types/entities/study-pack.type.ts` exports `StudyPack`, `StudySection`, and `StudyPackIndex`; `tests/study-pack-schema.test.ts` checks type field names against the schema.
+- **Study pack validator** — `scripts/lib/study-pack-validate.mjs` rejects unknown fields, missing `en`/`vi`, other schema violations, and source links that are not `https://` or under `/docs/`; checked by `tests/study-pack-validate.test.ts`. No build hook runs it yet.
 - **Fiducian FE interview study** — static bilingual prep page at `/page/fiducian-fe-interview.html` (served from `public/page/`; no Vue route)
 - **i18n** — `vi` / `en`, no URL prefix; locale cookie
 - **Light / dark** theme

@@ -1,0 +1,72 @@
+import schema from '../../schema/study-pack.schema.json' with { type: 'json' }
+
+const KW = new Set(['$schema', '$defs', 'title', 'type', 'additionalProperties', 'required', 'properties', 'items', '$ref', 'const', 'enum', 'pattern', 'minLength'])
+const TYPES = new Set(['object', 'array', 'string', 'integer'])
+const UNSAFE_URL = /[\s\x5C\x00-\x1F\x7F]/
+
+export function assertSupportedSchema(node) {
+  if (node === null || typeof node !== 'object' || Array.isArray(node)) return
+  for (const k of Object.keys(node)) if (!KW.has(k)) throw new Error(`unsupported schema keyword: ${k}`)
+  if (node.type !== undefined && !TYPES.has(node.type)) throw new Error(`unsupported schema type: ${node.type}`)
+  if (node.type === 'object') {
+    if (node.additionalProperties !== false) throw new Error('unsupported schema object without additionalProperties false')
+  } else if (node.additionalProperties !== undefined) {
+    throw new Error('unsupported schema additionalProperties on non-object')
+  }
+  if (!(node.$ref ?? node.const ?? node.enum ?? node.type)) throw new Error('unsupported schema node without type, $ref, const, or enum')
+  if (node.$ref !== undefined && Object.keys(node).length !== 1) throw new Error('unsupported schema $ref with other keys')
+  if (node.$defs) for (const v of Object.values(node.$defs)) assertSupportedSchema(v)
+  if (node.properties) for (const v of Object.values(node.properties)) assertSupportedSchema(v)
+  if (node.items) assertSupportedSchema(node.items)
+}
+
+function isSafeSourceUrl(url) {
+  if (UNSAFE_URL.test(url)) return false
+  if (url.startsWith('https://')) {
+    if (!URL.canParse(url)) return false
+    const u = new URL(url)
+    return u.username === '' && u.password === ''
+  }
+  if (url.startsWith('/docs/')) return new URL(url, 'https://x.invalid').pathname.startsWith('/docs/')
+  return false
+}
+
+function validateNode(node, value, path, out) {
+  if (node.$ref) return validateNode(schema.$defs[node.$ref.slice(8)], value, path, out)
+  if (node.const !== undefined) return void (value !== node.const && out.push(`${path}: invalid value`))
+  if (node.enum) return void (!node.enum.includes(value) && out.push(`${path}: invalid value`))
+  if (node.type === 'object') {
+    if (value === null || typeof value !== 'object' || Array.isArray(value)) return void out.push(`${path}: expected object`)
+    const props = node.properties ?? {}
+    for (const key of Object.keys(value)) if (!Object.hasOwn(props, key)) out.push(`${path}.${key}: unknown field`)
+    for (const name of node.required ?? []) if (!Object.hasOwn(value, name)) out.push(`${path}.${name}: missing required field`)
+    for (const name of Object.keys(value)) if (Object.hasOwn(props, name)) validateNode(props[name], value[name], `${path}.${name}`, out)
+    return
+  }
+  if (node.type === 'array') {
+    if (!Array.isArray(value)) return void out.push(`${path}: expected array`)
+    value.forEach((item, i) => validateNode(node.items, item, `${path}[${i}]`, out))
+    return
+  }
+  if (node.type === 'string') {
+    if (typeof value !== 'string') return void out.push(`${path}: expected string`)
+    if (node.minLength !== undefined && value.trim().length < node.minLength) return void out.push(`${path}: empty string`)
+    if (node.pattern !== undefined && !new RegExp(node.pattern, 'u').test(value)) out.push(`${path}: invalid value`)
+    return
+  }
+  if (node.type === 'integer' && !Number.isInteger(value)) out.push(`${path}: expected integer`)
+}
+
+export function validateStudyPack(pack) {
+  const out = []
+  validateNode(schema, pack, '$', out)
+  if (pack !== null && typeof pack === 'object' && !Array.isArray(pack) && Array.isArray(pack.sources)) {
+    pack.sources.forEach((item, i) => {
+      const url = item?.url
+      if (typeof url === 'string' && url.trim() !== '' && !isSafeSourceUrl(url)) out.push(`$.sources[${i}].url: unsafe link`)
+    })
+  }
+  return out
+}
+
+assertSupportedSchema(schema)
