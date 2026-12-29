@@ -52,6 +52,7 @@
 
 ## 8. Open items / status
 
+- Branch feat/fde-study-pages-links / slice FDE-2: the FDE view links and the search shortcut skip now cover /study-pages/fde, checked by tests/fde-route-move.test.ts. /fde stays; the hub card and redirects are unchanged. No merge in this pass.
 - Branch feat/study-pack-set-checks / slice 2c-pub-a2: scripts/lib/study-pack-validate.mjs checks shared topic blocks and reports duplicate pack slugs, duplicate shared topics and stale shared-topic, related-page and /docs/ links, proved by tests/study-pack-validate.test.ts. No build hook or script calls it yet. No merge in this pass.
 - Branch feat/study-pack-content-rules / slice 2c-pub-a1: scripts/lib/study-pack-validate.mjs requires learning content beyond jd-summary on published packs and rejects duplicate section, shared-topic and checklist ids, proved by tests/study-pack-validate.test.ts. No build hook or script calls it yet. No merge in this pass.
 - Branch feat/fde-study-pages-routes / slice FDE-1: added noindex route pages for /study-pages/fde and /study-pages/fde/cheat-sheet around the FDE views, checked by tests/fde-route-move.test.ts. /fde stays; links, the search shortcut, the hub card and redirects are unchanged. No merge in this pass.
@@ -86,6 +87,7 @@
 - (uncertain) anything not confirmed by Parker is listed here before acting on it.
 
 ## 9. Changelog
+- 2026-12-30: Slice FDE-2 — pointed the FDE view links at /study-pages/fde and added the new addresses to the search shortcut skip; README, tests and this context updated. No merge in this pass.
 - 2026-12-30: Slice 2c-pub-a2 — added the shared-topic, set and internal-link checks with fixtures and tests; README and this context updated. No merge in this pass.
 - 2026-12-30: Slice 2c-pub-a1 — added the learning-content and duplicate-id rules and their tests; README and this context updated. No merge in this pass.
 - 2026-12-30: Slice FDE-1 — added the /study-pages/fde route pages and tests/fde-route-move.test.ts; README EN/VI and this context updated. No merge in this pass.

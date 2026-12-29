@@ -16,7 +16,7 @@ const plain = (value: string) => value.replace(/\*\*|`/g, '')
 
 <template>
   <div class="min-h-screen pb-12">
-    <AppTopBar :title="t('fde.cheat')" lock-visible back-to="/fde" :back-label="t('fde.back')">
+    <AppTopBar :title="t('fde.cheat')" lock-visible back-to="/study-pages/fde" :back-label="t('fde.back')">
       <template #actions><LocaleToggle /><ThemeToggle /></template>
     </AppTopBar>
     <main class="mx-auto max-w-3xl px-4 pt-3 sm:px-6">
@@ -39,7 +39,7 @@ const plain = (value: string) => value.replace(/\*\*|`/g, '')
           </li>
         </ol>
       </section>
-      <NuxtLink to="/fde" class="mt-2 inline-block text-xs font-semibold text-accent-ink">{{ t('fde.back') }}</NuxtLink>
+      <NuxtLink to="/study-pages/fde" class="mt-2 inline-block text-xs font-semibold text-accent-ink">{{ t('fde.back') }}</NuxtLink>
     </main>
   </div>
 </template>
