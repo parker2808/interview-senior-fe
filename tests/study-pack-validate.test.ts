@@ -172,3 +172,42 @@ describe('knowledge-base refs', () => {
     expect(findStaleKnowledgeBaseRefs({ knowledgeBaseRefs: [alpha('part-one')] }, docs)).toEqual(['$.knowledgeBaseRefs[0].sectionId: unknown knowledge-base heading'])
   })
 })
+
+describe('published pack rules', () => {
+  const J = ['$.sections: published pack needs jd-summary as the first section']
+  const R = ['$.slug: reserved study pack slug']
+
+  function published(): Record<string, unknown> {
+    const p = validPack()
+    p.status = 'published'
+    ;(p.sections as Record<string, unknown>[])[0]!.id = 'jd-summary'
+    return p
+  }
+
+  const jdSummarySection = () => structuredClone((published().sections as Record<string, unknown>[])[0]!)
+  const K = ['$.sections[0].keyPoints: published pack needs a key point']
+  const A = ['$.sections: expected array']
+
+  it.each([
+    ['J1', () => published(), []],
+    ['J2', () => { const p = published(); (p.sections as Record<string, unknown>[])[0]!.id = 'sec-one'; return p }, J],
+    ['J3', () => { const p = published(); const jd = jdSummarySection(); (p.sections as Record<string, unknown>[])[0]!.id = 'sec-one'; p.sections = [(p.sections as Record<string, unknown>[])[0]!, jd]; return p }, J],
+    ['J4', () => { const p = published(); p.sections = []; return p }, J],
+    ['J5', () => { const p = published(); (p.sections as Record<string, unknown>[])[0]!.keyPoints = []; return p }, K],
+    ['J6', () => validPack(), []],
+    ['J7', () => { const p = validPack(); (p.sections as Record<string, unknown>[])[0]!.id = 'jd-summary'; (p.sections as Record<string, unknown>[])[0]!.keyPoints = []; return p }, []],
+    ['J8', () => { const p = published(); p.sections = {}; return p }, A],
+  ] as const)('%s', (_id, input, expected) => {
+    expect(validateStudyPack(input())).toEqual(expected)
+  })
+
+  it.each([
+    ['R1', () => { const p = validPack(); p.slug = 'fde'; return p }, R],
+    ['R2', () => { const p = published(); p.slug = 'fde'; return p }, R],
+    ['R3', () => { const p = validPack(); p.slug = 'fde-notes'; return p }, []],
+    ['R4', () => { const p = published(); p.slug = 'fde-notes'; return p }, []],
+    ['R5', () => { const p = validPack(); p.slug = 'my-fde'; return p }, []],
+  ] as const)('%s', (_id, input, expected) => {
+    expect(validateStudyPack(input())).toEqual(expected)
+  })
+})
