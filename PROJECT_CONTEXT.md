@@ -52,6 +52,7 @@
 
 ## 8. Open items / status
 
+- Branch feat/study-pages-menu / slice 1b: /study-pages renders StudyPagesMenu.vue with static entries only, Open links at least 44 px, proved by tests/study-pages-menu-view.test.ts. No merge in this pass.
 - Branch feat/study-pages-menu-locales / slice 1b-locales: studyPages title, open, empty, and vietnameseOnly keys exist in en.json and vi.json, proved by tests/study-pages-menu-locales.test.ts. No merge in this pass.
 - Branch feat/shared-chrome-contrast / slice 1d-contrast: LocaleToggle active pair is bg-accent-soft text-accent-ink, and --ink-faint is #5f726a light / #8aa399 dark, proved by tests/shared-chrome-contrast.test.ts. No merge in this pass.
 - JD modules fall back to FDE when the index is missing. Edit-mode Delete and Restore controls hand off to the bot: without an action-token issuer, they show a copyable owner command and a plain bot-chat link if configured. Only a verified edit session can list archived modules and deadlines; active lists and search hide them. The web never mutates module data. Bot action deep links, owner-scoped action-token issuance and comparison remain unimplemented; the existing `jd_` token is for job review only.
@@ -68,6 +69,7 @@
 - (uncertain) anything not confirmed by Parker is listed here before acting on it.
 
 ## 9. Changelog
+- 2026-12-30: Slice 1b — added /study-pages and StudyPagesMenu.vue for static entries; both READMEs mention /study-pages; added tests/study-pages-menu-view.test.ts; this context updated. No merge in this pass.
 - 2026-12-28: Slice 1b-locales — added studyPages menu locale keys in en.json and vi.json; added tests/study-pages-menu-locales.test.ts; README and this context updated. No merge in this pass.
 - 2026-12-28: Slice 1d-contrast — LocaleToggle active contrast and --ink-faint tokens updated; added tests/shared-chrome-contrast.test.ts; README and this context updated. No merge in this pass.
 - 2026-12-28: Slice 1d-back — raised BackLink to at least a 44 px target; extended tests/shared-chrome-size.test.ts; README and this context updated. No merge in this pass.
