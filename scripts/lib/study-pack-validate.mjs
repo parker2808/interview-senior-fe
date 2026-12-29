@@ -127,7 +127,8 @@ export function findStaleKnowledgeBaseRefs(pack, docs) {
 
 export function validateStudyTopic(topic) {
   const out = []
-  validateNode(schema.$defs.section, topic, '$', out); return out
+  validateNode(schema.$defs.section, topic, '$', out)
+  return out
 }
 
 function isCurrentDocsInternalUrl(url, docs) {
@@ -136,7 +137,6 @@ function isCurrentDocsInternalUrl(url, docs) {
   const m = u.pathname.match(/^\/docs\/(en|vi)\/([^/]+)$/)
   if (!m) return false
   const lang = m[1], slug = m[2], frag = u.hash.length > 0 ? u.hash.slice(1) : ''
-  if (!Array.isArray(docs)) return false
   for (const doc of docs) {
     if (doc?.slug !== slug) continue
     if (frag === '') return true
