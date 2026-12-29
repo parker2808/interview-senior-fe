@@ -94,7 +94,7 @@ function requirement(entry: FdeEntry): string {
           <h1 class="mt-1 text-2xl font-bold tracking-tight text-ink sm:text-3xl">{{ t('fde.title') }}</h1>
           <p class="mt-1 text-sm text-ink-muted">{{ t('fde.subtitle') }}</p>
         </div>
-        <NuxtLink to="/fde/cheat-sheet" class="shrink-0 rounded-xl bg-accent-soft px-3 py-2 text-sm font-semibold text-accent-ink">{{ t('fde.cheat') }}</NuxtLink>
+        <NuxtLink to="/study-pages/fde/cheat-sheet" class="shrink-0 rounded-xl bg-accent-soft px-3 py-2 text-sm font-semibold text-accent-ink">{{ t('fde.cheat') }}</NuxtLink>
       </div>
 
       <div class="sticky z-20 -mx-3 mt-5 border-y border-line bg-surface-elevated/95 px-3 py-3 shadow-sm backdrop-blur sm:mx-0 sm:rounded-xl sm:border sm:px-4" style="top:var(--app-header-h)">
