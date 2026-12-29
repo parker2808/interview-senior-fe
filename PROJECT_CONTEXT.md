@@ -74,7 +74,7 @@
 - (uncertain) anything not confirmed by Parker is listed here before acting on it.
 
 ## 9. Changelog
-- 2026-12-30: Slice S0 — vi/en informal-brief role summary under the static Fiducian FE page title; added `tests/static-page-jd-summary.test.ts`; README EN/VI and this context updated. No merge in this pass.
+- 2026-12-30: Slice S0 — vi/en informal-brief role summary under the static study page title; added `tests/static-page-jd-summary.test.ts`; README EN/VI and this context updated. No merge in this pass.
 - 2026-12-30: Sync `AGENTS.md` with approved-plan merge and deploy wording from `<private-memory-repo>` exceptions register; remove obsolete quiet-hours merge window text. Documentation only.
 - 2026-12-30: Slice 2a-types — added study-pack.type.ts and extended tests/study-pack-schema.test.ts; README and this context updated. No merge in this pass.
 - 2026-12-30: Slice 2a-schema — added schema/study-pack.schema.json and tests/study-pack-schema.test.ts; README and this context updated. No merge in this pass.
