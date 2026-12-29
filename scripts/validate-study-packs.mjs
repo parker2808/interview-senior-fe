@@ -13,8 +13,13 @@ function names(d) { return existsSync(d) ? readdirSync(d).sort() : [] }
 function rel(p) { return path.relative(root, p).split(path.sep).join('/') }
 
 function parseJson(file, tag) {
-  try { return JSON.parse(readFileSync(file, 'utf8')) } catch (e) {
-    if (e instanceof SyntaxError) { errors.push(`${tag}: invalid JSON`); return null }
+  try {
+    return JSON.parse(readFileSync(file, 'utf8'))
+  } catch (e) {
+    if (e instanceof SyntaxError) {
+      errors.push(`${tag}: invalid JSON`)
+      return undefined
+    }
     throw e
   }
 }
@@ -25,14 +30,21 @@ if (!dir(root)) {
 } else {
   const topics = [], packRows = [], docs = []
   const sp = path.join(root, 'study-packs'), st = path.join(root, 'study-topics')
-  if (dir(sp)) { const ix = path.join(sp, 'index.json'); if (existsSync(ix)) rmSync(ix, { force: true }) }
+  if (dir(sp)) {
+    const ix = path.join(sp, 'index.json')
+    if (existsSync(ix)) rmSync(ix, { force: true })
+  }
   if (existsSync(st)) {
     if (!dir(st)) errors.push('study-topics: expected a directory')
     else for (const name of names(st)) {
       if (name.startsWith('.')) continue
       const file = path.join(st, name), tag = rel(file)
-      if (!statSync(file).isFile() || !name.endsWith('.json')) { errors.push(`${tag}: unexpected entry`); continue }
-      const topic = parseJson(file, tag); if (topic === null) continue
+      if (!statSync(file).isFile() || !name.endsWith('.json')) {
+        errors.push(`${tag}: unexpected entry`)
+        continue
+      }
+      const topic = parseJson(file, tag)
+      if (topic === undefined) continue
       for (const e of validateStudyTopic(topic)) errors.push(`${tag}: ${e}`)
       if (topic?.id !== name.slice(0, -5)) errors.push(`${tag}: $.id: does not match the file name`)
       topics.push(topic)
@@ -43,33 +55,43 @@ if (!dir(root)) {
     else for (const name of names(sp)) {
       if (name.startsWith('.')) continue
       const pd = path.join(sp, name), pre = `study-packs/${name}`
-      if (!statSync(pd).isDirectory()) { errors.push(`${pre}: expected a directory`); continue }
-        let ok = false
-      const stray = (d, rel) => {
+      if (!statSync(pd).isDirectory()) {
+        errors.push(`${pre}: expected a directory`)
+        continue
+      }
+      let ok = false
+      const stray = (d, relPath) => {
         for (const ent of names(d)) {
           if (ent.startsWith('.')) continue
-          const fp = path.join(d, ent), rp = rel ? `${rel}/${ent}` : ent
-          if (!rel && ent === 'pack.json') { ok = true; continue }
+          const fp = path.join(d, ent), rp = relPath ? `${relPath}/${ent}` : ent
+          if (!relPath && ent === 'pack.json') { ok = true; continue }
           if (statSync(fp).isDirectory()) stray(fp, rp)
           else errors.push(`${pre}/${rp}: unexpected entry`)
         }
       }
       stray(pd, '')
       if (!ok) errors.push(`${pre}: missing pack.json`)
-      else { const pack = parseJson(path.join(pd, 'pack.json'), `${pre}/pack.json`); if (pack) packRows.push({ name, pack }) }
+      else {
+        const pack = parseJson(path.join(pd, 'pack.json'), `${pre}/pack.json`)
+        if (pack !== undefined) packRows.push({ name, pack })
+      }
     }
   }
   if (packRows.length) {
     const kb = path.join(root, 'knowledge-base')
     if (dir(kb)) for (const name of names(kb)) {
       if (name.startsWith('.') || name === 'index.json' || !name.endsWith('.json')) continue
-      const file = path.join(kb, name); if (!statSync(file).isFile()) continue
-      const tag = rel(file), doc = parseJson(file, tag); if (doc === null) continue
+      const file = path.join(kb, name)
+      if (!statSync(file).isFile()) continue
+      const tag = rel(file)
+      const doc = parseJson(file, tag)
+      if (doc === undefined) continue
       if (doc?.slug !== name.slice(0, -5)) errors.push(`${tag}: $.slug: does not match the file name`)
       docs.push(doc)
     }
   }
-  const packs = packRows.map((r) => r.pack), ctx = { packs, topics, docs }
+  const packs = packRows.map((r) => r.pack)
+  const ctx = { packs, topics, docs }
   for (const { name, pack } of packRows) {
     const p = `study-packs/${name}/pack.json: `
     for (const e of validateStudyPack(pack)) errors.push(p + e)
