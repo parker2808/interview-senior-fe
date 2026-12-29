@@ -63,6 +63,7 @@
 - FDE route and optional content endpoint are paired with a separate data PR. Merge data first, app second only after Parker's approval. Fresh offline reload is not supported; search continues on an already loaded page.
 - Backend guide PR #43 documents the round-five EN/VI guide on the existing route and new 23rd catalog entry (22 on `main`); it depends on content PR #65. The paired content now distinguishes local Prisma lab output from expected/live behavior. Neither PR may be merged or deployed to production independently. No route, scope or feature-flag behavior changes.
 - Agent rules: `AGENTS.md` is canonical; `AGENT_RULES.md` points to it. `docs/LESSONS.md` records new lessons. Branch and secret-scan guardrails are in place.
+- `AGENTS.md` sync PR aligns approved-plan merge wording with `<private-memory-repo>` (dead quiet-hours window removed, approved-plan exception register pointers); documentation only.
 - Docs rollout (branch `docs/agent-presentation-skills`): README start-here table, `docs/README.md` index, `CLAUDE.md` entry, `.agents/skills/` (with `.claude/skills` as a symlink) for content validation, bilingual content, plan changes, and local gate — docs only; no runtime change until merged.
 - PR #34 review fixes: context-file existence check, accurate CI wording, private source placeholder, and corrected auth/local-dev descriptions.
 - Branch feat/backlink-44px / slice 1d-back: BackLink uses at least a 44 px target (h-11 / w-11), proved by tests/shared-chrome-size.test.ts. No merge in this pass.
@@ -72,6 +73,7 @@
 - (uncertain) anything not confirmed by Parker is listed here before acting on it.
 
 ## 9. Changelog
+- 2026-12-30: Sync `AGENTS.md` with approved-plan merge and deploy wording from `<private-memory-repo>` exceptions register; remove obsolete quiet-hours merge window text. Documentation only.
 - 2026-12-30: Slice 2a-types — added study-pack.type.ts and extended tests/study-pack-schema.test.ts; README and this context updated. No merge in this pass.
 - 2026-12-30: Slice 2a-schema — added schema/study-pack.schema.json and tests/study-pack-schema.test.ts; README and this context updated. No merge in this pass.
 - 2026-12-30: Slice 1c — added hub study-pages card and hub locale keys; README and this context updated. No merge in this pass.
