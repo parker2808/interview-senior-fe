@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "slug": "valid-shape",
+  "title": { "en": "Sample study pack", "vi": "Goi hoc mau" },
+  "description": { "en": "Generic fixture for shape checks", "vi": "Du lieu gia cho kiem tra hinh dang" },
+  "topicTags": [{ "en": "basics", "vi": "co ban" }],
+  "addedDate": "2024-01-01",
+  "order": 1,
+  "status": "draft",
+  "sections": [
+    {
+      "id": "sec-alpha",
+      "title": { "en": "First section", "vi": "Phan dau" },
+      "priority": "P0",
+      "summary": { "en": "Short summary text", "vi": "Tom tat ngan" },
+      "explanation": { "en": "Longer explanatory notes", "vi": "Giai thich chi tiet hon" },
+      "keyPoints": [{ "en": "Key item one", "vi": "Diem chinh mot" }],
+      "codeExamples": [{ "lang": "ts", "code": { "en": "const x = 1", "vi": "const x = 1" } }],
+      "tables": [{ "headers": [{ "en": "Col A", "vi": "Cot A" }], "rows": [[{ "en": "Cell", "vi": "O" }]] }],
+      "diagrams": [{ "en": "Simple diagram note", "vi": "Ghi chu so do" }],
+      "commonMistakes": [{ "en": "Mistake one", "vi": "Loi thuong gap" }],
+      "selfCheck": [{ "question": { "en": "Q one", "vi": "Cau mot" }, "answer": { "en": "A one", "vi": "Dap mot" } }]
+    }
+  ],
+  "knowledgeBaseRefs": [{ "slug": "kb-alpha", "sectionId": "kb-sec-one", "summary": { "en": "KB summary", "vi": "Tom tat co so" } }],
+  "sharedTopicRefs": ["topic-alpha"],
+  "relatedPages": ["page-alpha"],
+  "interviewQuestions": [
+    {
+      "question": { "en": "Interview Q", "vi": "Cau phong van" },
+      "shortAnswer": { "en": "Short A", "vi": "Dap ngan" },
+      "detailedAnswer": { "en": "Detail A", "vi": "Dap dai" }
+    }
+  ],
+  "questionsToAsk": [{ "en": "Ask one", "vi": "Hoi mot" }],
+  "checklist": [{ "id": "chk-alpha", "text": { "en": "Check one", "vi": "Kiem mot" } }],
+  "sources": [
+    { "title": { "en": "Guide link", "vi": "Lien ket huong dan" }, "url": "https://example.com/guide" },
+    { "title": { "en": "Docs link", "vi": "Lien ket tai lieu" }, "url": "/docs/en/example#intro" }
+  ]
+}

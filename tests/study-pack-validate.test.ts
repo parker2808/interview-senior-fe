@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { assertSupportedSchema, validateStudyPack } from '../scripts/lib/study-pack-validate.mjs'
 
@@ -96,5 +97,28 @@ describe('validateStudyPack', () => {
     const code = `import { validateStudyPack } from './scripts/lib/study-pack-validate.mjs';process.stdout.write(JSON.stringify(validateStudyPack(null)))`
     const out = execFileSync(process.execPath, ['--input-type=module', '-e', code], { cwd: process.cwd(), encoding: 'utf8' })
     expect(out).toBe('["$: expected object"]')
+  })
+})
+
+function loadValidShapeFixture(): Record<string, unknown> {
+  return JSON.parse(
+    readFileSync(new URL('./fixtures/study-packs/valid-shape/pack.json', import.meta.url), 'utf8'),
+  )
+}
+
+describe('valid-shape fixture', () => {
+  it('F-V', () => {
+    expect(validateStudyPack(loadValidShapeFixture())).toEqual([])
+  })
+
+  it.each([
+    ['F-L1', (p: Record<string, unknown>) => { delete (p.title as Record<string, string>).vi; return p }, ['$.title.vi: missing required field']],
+    ['F-L2', (p: Record<string, unknown>) => { delete ((p.sections as Record<string, unknown>[])[0]!.explanation as Record<string, string>).en; return p }, ['$.sections[0].explanation.en: missing required field']],
+    ['F-S1', (p: Record<string, unknown>) => { (p.sources as Record<string, string>[])[0]!.url = 'javascript:alert(1)'; return p }, ['$.sources[0].url: unsafe link']],
+    ['F-S2', (p: Record<string, unknown>) => { (p.sources as Record<string, string>[])[1]!.url = 'http://example.com'; return p }, ['$.sources[1].url: unsafe link']],
+    ['F-S3', (p: Record<string, unknown>) => { (p.sources as Record<string, string>[])[0]!.url = 'data:text/html,x'; return p }, ['$.sources[0].url: unsafe link']],
+  ])('%s', (_id, mutate, expected) => {
+    const pack = mutate(structuredClone(loadValidShapeFixture()))
+    expect(validateStudyPack(pack)).toEqual(expected)
   })
 })
