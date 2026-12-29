@@ -52,6 +52,7 @@
 
 ## 8. Open items / status
 
+- Branch feat/study-pack-published-rules / slice 2c-pub-b: scripts/lib/study-pack-validate.mjs reserves slug fde and requires a first jd-summary section on published packs, proved by tests/study-pack-validate.test.ts. No build hook or script calls it yet. No merge in this pass.
 - Branch feat/study-kb-refs / slice 2c: findStaleKnowledgeBaseRefs in scripts/lib/study-pack-validate.mjs rejects stale knowledge-base refs, proved by tests/study-pack-validate.test.ts. No build hook or script calls it yet. No merge in this pass.
 - Branch feat/study-core-labels / slice C3: added the studyPages.roleNeeds and studyPages.pagePurpose labels (en, vi) and tests/study-core-locales.test.ts. No view uses them yet. No merge in this pass.
 - Branch feat/study-view-types / slice C2: added the shared study view types and tests/study-core-boundary.test.ts, which guards the study-pages core folders. No view changed. No merge in this pass.
@@ -82,6 +83,7 @@
 - (uncertain) anything not confirmed by Parker is listed here before acting on it.
 
 ## 9. Changelog
+- 2026-12-30: Slice 2c-pub-b — added the reserved slug and published-pack summary checks and their tests; README and this context updated. No merge in this pass.
 - 2026-12-30: Slice 2c — added the stale knowledge-base ref check and its tests; README and this context updated. No merge in this pass.
 - 2026-12-30: Slice C3 — added the two study pages summary labels and tests/study-core-locales.test.ts; README and this context updated. No merge in this pass.
 - 2026-12-30: Slice C2 — added study-view.type.ts and tests/study-core-boundary.test.ts; README and this context updated. No merge in this pass.

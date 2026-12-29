@@ -3,6 +3,7 @@ import schema from '../../schema/study-pack.schema.json' with { type: 'json' }
 const KW = new Set(['$schema', '$defs', 'title', 'type', 'additionalProperties', 'required', 'properties', 'items', '$ref', 'const', 'enum', 'pattern', 'minLength'])
 const TYPES = new Set(['object', 'array', 'string', 'integer'])
 const UNSAFE_URL = /[\s\x5C\x00-\x1F\x7F]/
+const RESERVED_STUDY_PACK_SLUGS = ['fde']
 
 export function assertSupportedSchema(node) {
   if (node === null || typeof node !== 'object' || Array.isArray(node)) throw new Error('unsupported schema node')
@@ -65,6 +66,11 @@ export function validateStudyPack(pack) {
       const url = item?.url
       if (typeof url === 'string' && url.trim() !== '' && !isSafeSourceUrl(url)) out.push(`$.sources[${i}].url: unsafe link`)
     })
+  }
+  if (RESERVED_STUDY_PACK_SLUGS.includes(pack?.slug)) out.push('$.slug: reserved study pack slug')
+  if (pack?.status === 'published' && Array.isArray(pack.sections)) {
+    if (pack.sections[0]?.id !== 'jd-summary') out.push('$.sections: published pack needs jd-summary as the first section')
+    else if (!Array.isArray(pack.sections[0].keyPoints) || pack.sections[0].keyPoints.length === 0) out.push('$.sections[0].keyPoints: published pack needs a key point')
   }
   return out
 }
