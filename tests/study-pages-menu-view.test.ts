@@ -76,6 +76,18 @@ describe('study pages menu route and view', () => {
       ).toBe(false)
     }
 
+    const templateBlock = view.match(/<template>[\s\S]*<\/template>/)?.[0] ?? ''
+    expect(templateBlock, '<template> block').not.toBe('')
+    expect(templateBlock, 'template must not use locale.value').not.toMatch(
+      /locale\.value/,
+    )
+    expect(templateBlock, 'pickLocale entry.title with locale ref').toMatch(
+      /pickLocale\(entry\.title,\s*locale\)/,
+    )
+    expect(templateBlock, 'pickLocale entry.description with locale ref').toMatch(
+      /pickLocale\(entry\.description,\s*locale\)/,
+    )
+
     expect(
       existsSync(SLUG_PAGE),
       'pages/study-pages/[slug].vue must not exist in slice 1b',
@@ -94,7 +106,9 @@ describe('study pages menu route and view', () => {
   it('both READMEs mention /study-pages', () => {
     const readme = readText(README)
     const readmeVi = readText(README_VI)
-    expect(readme, 'README.md /study-pages').toMatch(/\/study-pages/)
+    expect(readme, 'README.md study-pages menu bullet').toMatch(
+      /`\/study-pages` renders `StudyPagesMenu\.vue`/,
+    )
     expect(readmeVi, 'README-vi.md /study-pages').toMatch(/\/study-pages/)
   })
 })

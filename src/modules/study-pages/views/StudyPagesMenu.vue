@@ -36,10 +36,10 @@ function showVietnameseOnly(entry: (typeof STUDY_PAGE_MENU_ENTRIES)[number]) {
           class="rounded-2xl border border-line bg-surface-elevated p-5 shadow-sm sm:p-6"
         >
           <h2 class="text-xl font-bold text-ink">
-            {{ pickLocale(entry.title, locale.value) }}
+            {{ pickLocale(entry.title, locale) }}
           </h2>
           <p class="mt-2 text-sm leading-relaxed text-ink-muted sm:text-base">
-            {{ pickLocale(entry.description, locale.value) }}
+            {{ pickLocale(entry.description, locale) }}
           </p>
           <p
             v-if="showVietnameseOnly(entry)"
