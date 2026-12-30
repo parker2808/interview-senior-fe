@@ -7,9 +7,9 @@
   "scripts": {
     "prepare": "git config core.hooksPath .githooks",
     "dev": "nuxt dev",
-    "predev": "node scripts/pull-data.mjs",
+    "predev": "node scripts/pull-data.mjs && node scripts/validate-study-packs.mjs",
     "build": "nuxt build",
-    "prebuild": "node scripts/pull-data.mjs",
+    "prebuild": "node scripts/pull-data.mjs && node scripts/validate-study-packs.mjs",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
     "data:export": "node scripts/export-data.mjs",
