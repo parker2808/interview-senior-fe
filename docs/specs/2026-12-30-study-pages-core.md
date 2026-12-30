@@ -72,6 +72,8 @@ slots: meta, actions
 - It needs a valid interview session, sent as a Bearer token or as the interview session cookie.
 - Only a pack listed as `published` in `study-packs/index.json` is returned. The pack file must also be `published` and carry the same slug.
 - 200 returns the pack. 401 means no valid session. 404 means a draft, unknown or malformed slug. 503 means no valid passcode is configured. 500 means a pack could not be read.
+- Each id in `sharedTopicRefs` is read from `study-topics/<id>.json` and appended to `sections`, after the pack's own sections and in ref order, once the checks above have passed. An id that is malformed, missing, or stored under another `id` answers 500.
+- `knowledgeBaseRefs` are returned unchanged. No Q&A bank entry is read.
 - Every response carries `Cache-Control: private, no-store`.
 
 ## Pack list API
