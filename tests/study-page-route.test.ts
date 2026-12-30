@@ -6,6 +6,7 @@ import { compileScript, parse } from 'vue/compiler-sfc'
 import { renderToString } from 'vue/server-renderer'
 import * as pickLocale from '@/modules/content/utils/pick-locale.util'
 import * as reveal from '@/modules/study-pages/utils/study-reveal.util'
+import * as tocModel from '@/modules/study-pages/utils/study-toc-model.util'
 import { issueEditToken } from '../server/utils/editAuth'
 import { issueInterviewToken } from '../server/utils/interviewAuth'
 
@@ -14,6 +15,7 @@ const PAGE = 'pages/study-pages/[slug].vue'
 const VIEW = 'src/modules/study-pages/views/StudyPackView.vue'
 const GATE = 'src/modules/interview-qa/components/InterviewPinGate/InterviewPinGate.vue'
 const SECTION = 'src/modules/study-pages/components/StudyCollapsibleSection/StudyCollapsibleSection.vue'
+const TOC = 'src/modules/study-pages/components/StudyToc/StudyToc.vue'
 const vue = (component: unknown) => ({ __esModule: true, default: component })
 
 /** `import.meta` cannot run here, so the two flags become the `__server__` global. */
@@ -42,8 +44,11 @@ function loadView(loader: unknown) {
     '@/modules/study-pages/components/StudyCollapsibleSection/StudyCollapsibleSection.vue':
       vue(load(SECTION, { '@/modules/study-pages/utils/study-reveal.util': reveal })),
     '@/modules/study-pages/components/StudyShell/StudyShell.vue': vue(shell),
+    '@/modules/study-pages/components/StudyToc/StudyToc.vue':
+      vue(load(TOC, { '@/modules/study-pages/utils/study-reveal.util': reveal })),
     '@/modules/study-pages/composables/use-study-pack.composable': loader,
     '@/modules/study-pages/utils/study-reveal.util': reveal,
+    '@/modules/study-pages/utils/study-toc-model.util': tocModel,
   })
 }
 
@@ -94,6 +99,7 @@ let root: Node, body: Node, unmount: (() => void) | undefined
 let locale: Vue.Ref<string>, asked: string[], reload: ReturnType<typeof vi.fn>
 let hash: string, status: number[], payload: { remove: ReturnType<typeof vi.fn> }, held: Record<string, unknown>
 let translate: (key: string) => string, lockScroll: ReturnType<typeof vi.fn>
+let router: { push: ReturnType<typeof vi.fn>; replace: ReturnType<typeof vi.fn> }, query: Record<string, string>
 const WORDS = Object.fromEntries(['en', 'vi'].map((code) => [code, JSON.parse(readFileSync(`i18n/locales/${code}.json`, 'utf8'))]))
 const word = (code: string, key: string): string | undefined => key.split('.').reduce((node: any, part) => node?.[part], WORDS[code])
 
@@ -137,11 +143,12 @@ beforeEach(() => {
   held = { 'study-pack:alpha': PACK(), other: 1 }
   translate = (key) => key
   lockScroll = vi.fn()
+  router = { push: vi.fn(), replace: vi.fn() }; query = {}
   const classList = { toggle: lockScroll, remove() {} }
   const globals = {
     __server__: false,
     ref: Vue.ref, computed: Vue.computed, watch: Vue.watch, onMounted: Vue.onMounted, onBeforeUnmount: Vue.onBeforeUnmount,
-    useI18n: () => ({ t: (key: string) => translate(key), locale }), useRoute: () => ({ hash, params: { slug: 'alpha' } }),
+    useI18n: () => ({ t: (key: string) => translate(key), locale }), useRoute: () => ({ hash, query, params: { slug: 'alpha' } }), useRouter: () => router,
     useRequestEvent: () => ({}), useNuxtApp: () => ({ payload: { data: held } }),
     setResponseStatus: (event: { api?: boolean; status?: number }, code: number) => {
       if (event.api) event.status = code // the pack API's answer
@@ -312,6 +319,66 @@ describe('study page texts', () => {
   })
 })
 
+describe('study page contents', () => {
+  // Lists that the view does not render yet, so they get no entry.
+  const CLOSING = { interviewQuestions: [{}], questionsToAsk: [{}], checklist: [{}], sources: [{}] }
+  const links = () => byTag('A').map((a) => [a.props.href, a.all().map((node) => node.text.trim()).join(''), a.props['aria-current']])
+  const current = () => byTag('A').filter((a) => a.props['aria-current']).map((a) => a.props.href)
+  const choose = async (index: number) => {
+    byTag('A')[index]!.props.onClick({ button: 0, preventDefault: vi.fn() })
+    await settle()
+  }
+  async function openWithClosingLists() {
+    await open('ready')
+    data.value = { state: 'ready', pack: { ...PACK(), ...CLOSING } }
+    await settle()
+  }
+
+  it('lists the sections and no unrendered closing block, the first marked, in the chosen language', async () => {
+    await openWithClosingLists()
+    expect(links()).toEqual([['#one', 'Title one', 'true'], ['#two', 'Title two', undefined]])
+    locale.value = 'vi'
+    await settle()
+    expect(links().map((link) => link[1])).toEqual(['Title one (vi)', 'Title two (vi)'])
+  })
+
+  it('puts the sections after the list, in a grid from md, with nothing focusable around the list', async () => {
+    await open('ready')
+    const nav = byTag('NAV')[0]!
+    const siblings = nav.parentElement!.children.filter((node) => node.tagName !== '#comment' && node.tagName !== '#text')
+    expect(siblings.map((node) => node.tagName)).toEqual(['NAV', 'DIV'])
+    expect(siblings[1]!.all().filter((node) => node.tagName === 'SECTION').map((node) => node.props.id)).toEqual(['one', 'two'])
+    expect(String(nav.parentElement!.props.class)).toContain('md:grid md:grid-cols-[14rem_minmax(0,1fr)] md:items-start')
+    for (let node: Node | null = nav; node; node = node.parentElement) expect(node.props.tabindex).toBeUndefined()
+  })
+
+  it('has no list and no title of a section when the pack is not on screen', async () => {
+    for (const state of ['locked', 'expired', 'missing', 'unconfigured', 'error']) {
+      await open('ready')
+      await become(state)
+      expect([byTag('NAV'), byTag('A'), JSON.stringify(nodes().map((node) => node.text)).includes('Title ')], state).toEqual([[], [], false])
+    }
+  })
+
+  it('marks the chosen entry and names it in the address, replacing the history entry', async () => {
+    query = { from: 'menu' }
+    await open('ready')
+    await choose(1)
+    expect([current(), focused()]).toEqual([['#two'], ['two']])
+    expect(router.replace.mock.calls).toEqual([[{ query: { from: 'menu' }, hash: '#two' }]])
+    expect(router.push).not.toHaveBeenCalled()
+  })
+
+  it('marks the section the address names, and ignores a closing block that is not rendered', async () => {
+    hash = '#two'
+    await open('ready')
+    expect(current()).toEqual(['#two'])
+    hash = '#closing_sources'
+    await openWithClosingLists()
+    expect([current(), focused(), router.replace.mock.calls]).toEqual([['#one'], [], []])
+  })
+})
+
 // The real page, view, loader and pack API, rendered as the server renders them.
 describe('study page route', () => {
   const PIN = '123456'
@@ -379,9 +446,11 @@ describe('study page route', () => {
       const out = await visit(jar)
       expect([out.includes('id="study-gate-title"'), out.includes(MARK), status, sent])
         .toEqual([true, false, [], ['/api/study-pages/alpha']])
+      expect(out).not.toContain('data-study-toc')
       expect(out).not.toMatch(/role="dialog"|aria-modal/)
     }
-    expect((await visit(session())).includes(MARK)).toBe(true)
+    const unlocked = await visit(session())
+    expect([unlocked.includes(MARK), unlocked.includes('data-study-toc'), unlocked.includes('href="#one"')]).toEqual([true, true, true])
   })
 
   it('answers 404 after a session for an unknown, draft or malformed slug, and shows the gate without one', async () => {
