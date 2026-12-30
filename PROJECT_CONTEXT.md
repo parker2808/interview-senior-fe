@@ -52,6 +52,7 @@
 
 ## 8. Open items / status
 
+- Branch feat/study-pack-texts / slice PIN 4a-locales: the study pack PIN screen has its own title, hint and wrong-PIN message in en.json and vi.json, and a missing pack has its own message; /interview texts are unchanged; checked by tests/study-page-route.test.ts. Nothing links to the page and no real pack exists. Nothing checked on a phone. No merge in this pass.
 - Branch feat/study-pack-page / slice PIN 4a-3b: /study-pages/<slug> renders the study pack screen with private, no-store, a 404 for a missing pack and section links from the address, checked by tests/study-page-route.test.ts. Nothing links to it and no real pack exists. Nothing checked on a phone. No merge in this pass.
 - Branch feat/study-pack-view / slice PIN 4a-3a: StudyPackView.vue shows one study pack with its PIN gate, sections and other lock states, checked by tests/study-page-route.test.ts. No page uses it yet. No merge in this pass.
 - Branch feat/study-pack-session-end / slice PIN 4a-2: use-study-pack.composable.ts rechecks the session and clears an open pack when it has ended, and InterviewPinGate takes an optional heading id; checked by tests/study-pack-session.test.ts and tests/interview-unlock-regression.test.ts. No page uses the loader yet. No merge in this pass.
@@ -112,6 +113,7 @@
 - (uncertain) anything not confirmed by Parker is listed here before acting on it.
 
 ## 9. Changelog
+- 2026-12-30: Slice PIN 4a-locales — added the study pack page texts in vi and en; view, test, README EN/VI and this context updated. No merge in this pass.
 - 2026-12-30: Slice PIN 4a-3b — added the study pack page at /study-pages/<slug>; test, README EN/VI and this context updated. No merge in this pass.
 - 2026-12-30: Slice PIN 4a-3a — added the study pack screen and its test; README EN/VI and this context updated. No merge in this pass.
 - 2026-12-30: Slice PIN 4a-2 — the study pack loader rechecks the session and clears the pack when it ends; the PIN gate takes an optional heading id; README EN/VI and this context updated. No merge in this pass.

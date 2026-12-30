@@ -93,6 +93,9 @@ let data: Vue.Ref<ReturnType<typeof becomes>>, study: ReturnType<typeof standIn>
 let root: Node, body: Node, unmount: (() => void) | undefined
 let locale: Vue.Ref<string>, asked: string[], reload: ReturnType<typeof vi.fn>
 let hash: string, status: number[], payload: { remove: ReturnType<typeof vi.fn> }, held: Record<string, unknown>
+let translate: (key: string) => string
+const WORDS = Object.fromEntries(['en', 'vi'].map((code) => [code, JSON.parse(readFileSync(`i18n/locales/${code}.json`, 'utf8'))]))
+const word = (code: string, key: string): string | undefined => key.split('.').reduce((node: any, part) => node?.[part], WORDS[code])
 
 function standIn() {
   return {
@@ -108,14 +111,14 @@ const text = (tag: string) => byTag(tag).map((node) => node.all().map((child) =>
 
 const focused = () => nodes().filter((node) => node.focus.mock.calls.length).map((node) => node.props.id)
 
-async function open(state: string) {
+async function open(state: string, parts: Partial<ReturnType<typeof standIn>> = {}) {
   unmount?.()
   data = Vue.ref(becomes(state))
-  study = standIn()
+  study = { ...standIn(), ...parts }
   root = new Node('ROOT'); body = new Node('BODY')
   const view = loadView({ useStudyPack: async (slug: string) => { asked.push(slug); return study } })
   const app = renderer(body).createApp({ render: () => Vue.h(Vue.Suspense, null, { default: () => Vue.h(view, { slug: 'alpha' }) }) })
-  app.config.globalProperties.$t = (key: string) => key
+  app.config.globalProperties.$t = (key: string) => translate(key)
   app.mount(root)
   unmount = () => app.unmount()
   await settle()
@@ -132,11 +135,12 @@ async function click(label: string) {
 beforeEach(() => {
   locale = Vue.ref('en'); asked = []; reload = vi.fn(); hash = ''; status = []; payload = { remove: vi.fn() }
   held = { 'study-pack:alpha': PACK(), other: 1 }
+  translate = (key) => key
   const classList = { toggle() {}, remove() {} }
   const globals = {
     __server__: false,
     ref: Vue.ref, computed: Vue.computed, watch: Vue.watch, onMounted: Vue.onMounted, onBeforeUnmount: Vue.onBeforeUnmount,
-    useI18n: () => ({ t: (key: string) => key, locale }), useRoute: () => ({ hash, params: { slug: 'alpha' } }),
+    useI18n: () => ({ t: (key: string) => translate(key), locale }), useRoute: () => ({ hash, params: { slug: 'alpha' } }),
     useRequestEvent: () => ({}), useNuxtApp: () => ({ payload: { data: held } }),
     setResponseStatus: (event: { api?: boolean; status?: number }, code: number) => {
       if (event.api) event.status = code // the pack API's answer
@@ -157,14 +161,15 @@ describe('study page screen', () => {
     await open('locked')
     expect(asked).toEqual(['alpha'])
     expect(byTag('SHELL')[0]!.props).toMatchObject({ title: 'studyPages.title', 'back-to': '/study-pages', 'back-label': 'studyPages.title' })
-    expect([byId('study-gate-title')?.text.trim(), byTag('H1'), byTag('DETAILS')]).toEqual(['studyPages.title', [], []])
+    expect([byId('study-gate-title')?.text.trim(), byTag('H1'), byTag('DETAILS')]).toEqual(['studyPages.pinTitle', [], []])
+    expect(text('P')).toContain('studyPages.pinHint')
     byTag('INPUT')[0]!.props.onInput({ target: { value: '123456' } })
     byTag('FORM')[0]!.props.onSubmit({ preventDefault() {} })
     expect(study.submitPasscode).toHaveBeenCalledWith('123456')
     study.unlockError.value = 'auth.wrongCode'
     study.unlocking.value = true
     await settle()
-    expect([text('P').includes('auth.wrongCode'), byTag('INPUT')[0]!.props.disabled]).toEqual([true, true])
+    expect([text('P').includes('studyPages.wrongCode'), byTag('INPUT')[0]!.props.disabled]).toEqual([true, true])
   })
 
   it('shows the pack title and one closed section each, in the chosen language', async () => {
@@ -188,7 +193,7 @@ describe('study page screen', () => {
   it('names a missing, unconfigured or failed load, with a retry only for the last', async () => {
     const screen = () => [text('P'), text('BUTTON'), byTag('FORM').length]
     await open('missing')
-    expect(screen()).toEqual([['docs.notFound'], [], 0])
+    expect(screen()).toEqual([['studyPages.notFound'], [], 0])
     await become('unconfigured')
     expect(screen()).toEqual([['auth.notConfigured'], [], 0])
     await become('error')
@@ -227,6 +232,60 @@ describe('study page screen after the server render', () => {
     await open('ready')
     expect(payload.remove).toHaveBeenCalledTimes(1)
     expect(held).toEqual({ other: 1 })
+  })
+})
+
+describe('study page texts', () => {
+  const STUDY = {
+    en: ['Enter PIN', 'This page uses the same session as Interview Q&A. Enter the 6-digit code to open it.', 'Incorrect PIN.', 'Study page not found'],
+    vi: ['Nhập mã PIN', 'Trang này dùng cùng phiên với Interview Q&A. Nhập mã 6 số để mở.', 'Mã PIN không đúng.', 'Không tìm thấy trang ôn tập'],
+  }
+  const INTERVIEW = {
+    en: ['Enter PIN to view Interview Q&A', 'Incorrect code. You can still view.'],
+    vi: ['Nhập mã để xem Interview Q&A', 'Mã không đúng. Bạn vẫn có thể xem.'],
+  }
+
+  it('has the study PIN and not-found texts in both languages and keeps the Interview ones', () => {
+    for (const code of ['en', 'vi'] as const) {
+      expect(['pinTitle', 'pinHint', 'wrongCode', 'notFound'].map((key) => word(code, `studyPages.${key}`)), code).toEqual(STUDY[code])
+      expect([word(code, 'interview.pinTitle'), word(code, 'auth.wrongCode')], code).toEqual(INTERVIEW[code])
+    }
+  })
+
+  it('has every key that the study screen and its PIN gate ask for, in both languages', () => {
+    const source = readFileSync(VIEW, 'utf8') + readFileSync(GATE, 'utf8')
+    const keys = [...source.matchAll(/'((?:studyPages|interview|auth|common)\.\w+)'/g)].map((match) => match[1]!)
+    expect(keys).toContain('studyPages.wrongCode')
+    for (const code of ['en', 'vi']) expect(keys.filter((key) => !word(code, key)), code).toEqual([])
+  })
+
+  it('words a wrong PIN from the shared PIN session for a study page, in the language shown', async () => {
+    let answer = { status: 401, code: 'INVALID_PASSCODE' }
+    translate = (key) => word(locale.value, key) ?? key
+    vi.stubGlobal('useState', (_: string, init: () => unknown) => Vue.ref(init()))
+    vi.stubGlobal('useRequestFetch', () => async () => ({}))
+    vi.stubGlobal('$fetch', async () => {
+      throw { statusCode: answer.status, data: { data: { code: answer.code } } }
+    })
+    const { useInterviewSession } = await import('@/modules/interview-qa/composables/use-interview-session.composable')
+    const session = useInterviewSession('study-texts')
+    await open('locked', { unlockError: session.unlockError, submitPasscode: vi.fn((pin: string) => session.submitPasscode(pin, async () => {})) })
+    const alerts = () => byTag('P').filter((node) => node.props.role === 'alert').map((node) => node.text.trim())
+    const enter = async () => {
+      byTag('INPUT')[0]!.props.onInput({ target: { value: '000000' } })
+      byTag('FORM')[0]!.props.onSubmit({ preventDefault() {} })
+      await settle()
+    }
+    await enter()
+    expect([alerts(), session.unlockError.value]).toEqual([[STUDY.en[2]], INTERVIEW.en[1]])
+    locale.value = 'vi'
+    await settle()
+    expect(alerts()).toEqual([STUDY.vi[2]])
+    await enter()
+    expect(alerts()).toEqual([STUDY.vi[2]])
+    answer = { status: 503, code: 'PASSCODE_NOT_CONFIGURED' }
+    await enter()
+    expect(alerts()).toEqual([word('vi', 'auth.notConfigured')])
   })
 })
 
@@ -304,7 +363,7 @@ describe('study page route', () => {
   it('answers 404 after a session for an unknown, draft or malformed slug, and shows the gate without one', async () => {
     for (const slug of ['nope', 'draft', 'Not a slug']) {
       expect([(await visit({}, slug)).includes('study-gate-title'), status], slug).toEqual([true, []])
-      expect([(await visit(session(), slug)).includes('docs.notFound'), status], slug).toEqual([true, [404]])
+      expect([(await visit(session(), slug)).includes('studyPages.notFound'), status], slug).toEqual([true, [404]])
     }
   })
 
@@ -322,7 +381,7 @@ describe('study page route', () => {
     }
     await check('study-gate-title', () => visit())
     await check(MARK, () => visit(session()))
-    await check('docs.notFound', () => visit(session(), 'nope'))
+    await check('studyPages.notFound', () => visit(session(), 'nope'))
     expect([head.title(), head.meta]).toEqual(['studyPages.title', [{ name: 'robots', content: 'noindex, nofollow' }]])
     expect(JSON.stringify(head)).not.toContain(MARK)
     broken = true

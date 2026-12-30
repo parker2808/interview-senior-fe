@@ -37,9 +37,15 @@ watch(
   { flush: 'post' },
 )
 
+// The shared PIN session words a wrong PIN for /interview. Mark that message as it is set,
+// while the language is still the one it was worded in.
+const wrongPin = ref(false)
+watch(unlockError, (error) => (wrongPin.value = error === t('auth.wrongCode')), { flush: 'sync' })
+const gateError = computed(() => (wrongPin.value ? t('studyPages.wrongCode') : unlockError.value))
+
 const MESSAGES = {
   expired: 'auth.sessionExpired',
-  missing: 'docs.notFound',
+  missing: 'studyPages.notFound',
   unconfigured: 'auth.notConfigured',
   error: 'auth.networkError',
 } as const
@@ -55,9 +61,10 @@ const BUTTON =
       <InterviewPinGate
         :open="state === 'locked'"
         title-id="study-gate-title"
-        :title="t('studyPages.title')"
+        :title="t('studyPages.pinTitle')"
+        :hint="t('studyPages.pinHint')"
         :unlocking="unlocking"
-        :error="unlockError"
+        :error="gateError"
         @submit="submitPasscode"
       />
       <template v-if="pack">

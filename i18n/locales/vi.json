@@ -187,7 +187,11 @@
     "empty": "Chưa có trang ôn tập nào",
     "vietnameseOnly": "Chỉ có tiếng Việt",
     "roleNeeds": "Vị trí cần gì",
-    "pagePurpose": "Mục đích ôn tập"
+    "pagePurpose": "Mục đích ôn tập",
+    "pinTitle": "Nhập mã PIN",
+    "pinHint": "Trang này dùng cùng phiên với Interview Q&A. Nhập mã 6 số để mở.",
+    "wrongCode": "Mã PIN không đúng.",
+    "notFound": "Không tìm thấy trang ôn tập"
   },
   "interview": {
     "title": "Interview Q&A",
