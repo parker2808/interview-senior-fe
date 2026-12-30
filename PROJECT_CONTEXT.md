@@ -52,6 +52,7 @@
 
 ## 8. Open items / status
 
+- Branch feat/study-pack-loader / slice PIN 4a-1: use-study-pack.composable.ts loads one study pack with its lock state through the pack API and the shared PIN session, checked by tests/study-pack-session.test.ts. No page uses it yet. No merge in this pass.
 - Branch refactor/shared-pin-session / slice PIN 3c: the PIN unlock and lock steps moved to use-interview-session.composable.ts and InterviewPinGate takes an optional title and hint; /interview behaves as before, checked by tests/interview-unlock-regression.test.ts. No study page uses them yet. No merge in this pass.
 - Branch feat/study-pack-list-api / slice PIN 3b: GET /api/study-pages returns menu fields for published study packs without a session, proved by tests/study-pages-list-api.test.ts. No page calls it and no real pack exists. No merge in this pass.
 - Branch feat/study-pack-detail-api / slice PIN 3a: GET /api/study-pages/<slug> serves a published study pack only to a valid interview session, proved by tests/study-pages-api.test.ts. No page calls it and no real pack exists. No merge in this pass.
@@ -108,6 +109,7 @@
 - (uncertain) anything not confirmed by Parker is listed here before acting on it.
 
 ## 9. Changelog
+- 2026-12-30: Slice PIN 4a-1 — added the study pack loader composable with its test; README EN/VI and this context updated. No merge in this pass.
 - 2026-12-30: Slice PIN 3c — moved the PIN unlock and lock steps into a shared composable and added optional gate texts with a regression test; README EN/VI and this context updated. No merge in this pass.
 - 2026-12-30: Slice PIN 3b — added the study pack list API and its tests; README EN/VI, the study-pages core spec and this context updated. No merge in this pass.
 - 2026-12-30: Slice PIN 3a — added the session-gated study pack detail API and its tests; README EN/VI, the study-pages core spec and this context updated. No merge in this pass.
