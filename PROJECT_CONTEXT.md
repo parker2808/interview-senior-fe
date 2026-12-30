@@ -52,6 +52,7 @@
 
 ## 8. Open items / status
 
+- Branch feat/fde-study-shell-summary / slice FDE-6: both FDE pages render the shared study shell and the role summary, which starts closed, checked by tests/fde-jd-summary.test.ts. Nothing checked on an iPhone. No merge in this pass.
 - Branch feat/study-shell-summary / slice C4: added StudyShell and the flat StudyJdSummary, which starts closed, checked by tests/study-core-shell.test.ts. No view uses them yet. No merge in this pass.
 - Branch feat/fde-jd-summary / slice FDE-5: generic FDE role summary strings and builder added, checked by tests/fde-jd-summary.test.ts. No page shows the summary yet. No merge in this pass.
 - Branch feat/fde-study-view / slice F1: added src/modules/fde/utils/fde-study-view.util.ts, proved by tests/fde-study-view.test.ts. No view uses it yet. No merge in this pass.
@@ -104,6 +105,7 @@
 - (uncertain) anything not confirmed by Parker is listed here before acting on it.
 
 ## 9. Changelog
+- 2026-12-30: Slice FDE-6 — moved both FDE views onto the study shell and added the closed role summary; test, READMEs and this context updated. No merge in this pass.
 - 2026-12-30: Slice C4 — added the study shell, the role summary and their test; READMEs and this context updated. No merge in this pass.
 - 2026-12-30: Slice FDE-5 — added the FDE role summary strings, builder and tests/fde-jd-summary.test.ts; README EN/VI and this context updated. No merge in this pass.
 - 2026-12-30: Slice F1 — added the FDE study view adapter and its tests; README and this context updated. No merge in this pass.

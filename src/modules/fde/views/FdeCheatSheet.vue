@@ -1,10 +1,14 @@
 <script setup lang="ts">
-import AppTopBar from '@/modules/core/components/AppTopBar/AppTopBar.vue'
-import LocaleToggle from '@/modules/core/components/LocaleToggle/LocaleToggle.vue'
-import ThemeToggle from '@/modules/core/components/ThemeToggle/ThemeToggle.vue'
+import StudyJdSummary from '@/modules/study-pages/components/StudyJdSummary/StudyJdSummary.vue'
+import StudyShell from '@/modules/study-pages/components/StudyShell/StudyShell.vue'
+import { buildFdeJdSummary } from '@/modules/fde/utils/fde-jd-summary.util'
+import type { LocaleCode } from '@/modules/content/types'
 import type { FdeEntry } from '@/modules/fde/types/entities/fde-content.type'
 
 const { t, locale } = useI18n()
+const jdModel = computed(() => buildFdeJdSummary((key) => t(key)))
+const jdLangs = computed<LocaleCode[]>(() => [locale.value === 'en' ? 'en' : 'vi'])
+const jdLabels = computed(() => ({ role: t('studyPages.roleNeeds'), purpose: t('studyPages.pagePurpose') }))
 const { data, error } = await useAsyncData('fde-cheat', () => $fetch<FdeEntry[]>('/api/fde/cheat'))
 const mode = ref<'en' | 'vi' | 'both'>(locale.value === 'en' ? 'en' : 'vi')
 const groups = computed(() => (['pitch', 'rescue', 'ask'] as const).map((section) => ({
@@ -15,10 +19,7 @@ const plain = (value: string) => value.replace(/\*\*|`/g, '')
 </script>
 
 <template>
-  <div class="min-h-screen pb-12">
-    <AppTopBar :title="t('fde.cheat')" lock-visible back-to="/study-pages/fde" :back-label="t('fde.back')">
-      <template #actions><LocaleToggle /><ThemeToggle /></template>
-    </AppTopBar>
+  <StudyShell class="min-h-screen pb-12" :title="t('fde.cheat')" back-to="/study-pages/fde" :back-label="t('fde.back')">
     <main class="mx-auto max-w-3xl px-4 pt-3 sm:px-6">
       <div class="flex items-center justify-between gap-2">
         <div>
@@ -29,6 +30,7 @@ const plain = (value: string) => value.replace(/\*\*|`/g, '')
           <button v-for="lang in (['en', 'vi', 'both'] as const)" :key="lang" type="button" :aria-pressed="mode === lang" class="rounded border border-line px-2 py-1 text-xs text-ink" :class="mode === lang ? 'bg-accent-soft' : ''" @click="mode = lang">{{ lang === 'both' ? t('fde.both') : lang.toUpperCase() }}</button>
         </div>
       </div>
+      <StudyJdSummary id="jd-summary" :model="jdModel" :langs="jdLangs" format="plain" :labels="jdLabels" />
       <p v-if="error" role="alert" class="mt-4 text-ink">{{ t('fde.unavailable') }}</p>
       <section v-for="group in groups" :key="group.section" class="mt-2 rounded-xl border border-line bg-surface-elevated px-3 py-2 sm:p-4">
         <h2 class="mb-1 text-base font-bold text-accent-ink">{{ t(`fde.sections.${group.section}`) }}</h2>
@@ -41,5 +43,5 @@ const plain = (value: string) => value.replace(/\*\*|`/g, '')
       </section>
       <NuxtLink to="/study-pages/fde" class="mt-2 inline-block text-xs font-semibold text-accent-ink">{{ t('fde.back') }}</NuxtLink>
     </main>
-  </div>
+  </StudyShell>
 </template>
