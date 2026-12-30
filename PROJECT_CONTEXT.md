@@ -52,6 +52,7 @@
 
 ## 8. Open items / status
 
+- Branch feat/study-pack-view / slice PIN 4a-3a: StudyPackView.vue shows one study pack with its PIN gate, sections and other lock states, checked by tests/study-page-route.test.ts. No page uses it yet. No merge in this pass.
 - Branch feat/study-pack-session-end / slice PIN 4a-2: use-study-pack.composable.ts rechecks the session and clears an open pack when it has ended, and InterviewPinGate takes an optional heading id; checked by tests/study-pack-session.test.ts and tests/interview-unlock-regression.test.ts. No page uses the loader yet. No merge in this pass.
 - Branch feat/study-pack-loader / slice PIN 4a-1: use-study-pack.composable.ts loads one study pack with its lock state through the pack API and the shared PIN session, checked by tests/study-pack-session.test.ts. No page uses it yet. No merge in this pass.
 - Branch refactor/shared-pin-session / slice PIN 3c: the PIN unlock and lock steps moved to use-interview-session.composable.ts and InterviewPinGate takes an optional title and hint; /interview behaves as before, checked by tests/interview-unlock-regression.test.ts. No study page uses them yet. No merge in this pass.
@@ -110,6 +111,7 @@
 - (uncertain) anything not confirmed by Parker is listed here before acting on it.
 
 ## 9. Changelog
+- 2026-12-30: Slice PIN 4a-3a — added the study pack screen and its test; README EN/VI and this context updated. No merge in this pass.
 - 2026-12-30: Slice PIN 4a-2 — the study pack loader rechecks the session and clears the pack when it ends; the PIN gate takes an optional heading id; README EN/VI and this context updated. No merge in this pass.
 - 2026-12-30: Slice PIN 4a-1 — added the study pack loader composable with its test; README EN/VI and this context updated. No merge in this pass.
 - 2026-12-30: Slice PIN 3c — moved the PIN unlock and lock steps into a shared composable and added optional gate texts with a regression test; README EN/VI and this context updated. No merge in this pass.
