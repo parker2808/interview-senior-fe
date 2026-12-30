@@ -1609,16 +1609,19 @@ document.getElementById('tocMobileList').innerHTML = '<li class=""><a href="#cac
   });
 
   // open parent details when jumping to an anchor
+  function openUp(p){while(p){if(p.tagName==='DETAILS')p.open=true;p=p.parentElement}}
   function openTarget(){
-    var id=decodeURIComponent(location.hash.slice(1));if(!id)return;
+    var id='';try{id=decodeURIComponent(location.hash.slice(1))}catch(e){}
+    if(!id)return;
     var el=document.getElementById(id);if(!el)return;
-    var p=el;while(p){if(p.tagName==='DETAILS')p.open=true;p=p.parentElement}
-    if(el.tagName==='DETAILS')el.open=true;
+    openUp(el);
+    var own=el.querySelector(':scope > details[data-study-section]');if(own)own.open=true;
     setTimeout(function(){el.scrollIntoView({block:'start'})},0);
   }
   window.addEventListener('hashchange',openTarget);
   openTarget();
   document.querySelectorAll('.toc-mobile a').forEach(function(a){a.addEventListener('click',function(){var d=a.closest('details');if(d)d.open=false})});
+  document.querySelectorAll('a[href^="#"]').forEach(function(a){a.addEventListener('click',function(){if(a.getAttribute('href')===location.hash)openTarget()})});
 
   // expand / collapse all topics
   var ex=document.getElementById('expandAll'),co=document.getElementById('collapseAll');
@@ -1631,11 +1634,12 @@ document.getElementById('tocMobileList').innerHTML = '<li class=""><a href="#cac
   function spy(){
     var y=window.scrollY+ (parseInt(getComputedStyle(root).getPropertyValue('--topbar-h'))||56) + 24;
     var cur=null;
-    targets.forEach(function(t){var top=t.getBoundingClientRect().top+window.scrollY;if(top<=y)cur=t.id});
+    targets.forEach(function(t){if(t.parentElement.closest('details:not([open])'))return;var top=t.getBoundingClientRect().top+window.scrollY;if(top<=y)cur=t.id});
     links.forEach(function(a){a.classList.toggle('here',!!cur&&a.getAttribute('href')==='#'+cur)});
   }
   var ticking=false;
   window.addEventListener('scroll',function(){if(!ticking){ticking=true;requestAnimationFrame(function(){spy();ticking=false})}},{passive:true});
+  document.addEventListener('toggle',spy,true);
   spy();
 
   // Q&A filter
@@ -1644,21 +1648,24 @@ document.getElementById('tocMobileList').innerHTML = '<li class=""><a href="#cac
   var onlyUnknown=document.getElementById('onlyUnknown');
   var group='all';
   function norm(s){return (s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d')}
-  function applyFilter(){
+  function applyFilter(ev){
+    var ctl=ev&&ev.currentTarget,was=ctl?ctl.getBoundingClientRect().top:0;
     var term=norm(q?q.value.trim():'');var shown=0;
+    var reveal=!!ctl&&!!(term||(onlyUnknown&&onlyUnknown.checked));
     document.querySelectorAll('.quiz').forEach(function(item){
       var okG=group==='all'||item.getAttribute('data-group')===group;
       var okT=!term||norm(item.textContent).indexOf(term)>-1;
       var unk=item.querySelector('input[data-unknown]');
       var okU=!onlyUnknown||!onlyUnknown.checked||(unk&&unk.checked);
-      var show=okG&&okT&&okU;item.classList.toggle('hidden-f',!show);if(show)shown++;
+      var show=okG&&okT&&okU;item.classList.toggle('hidden-f',!show);if(show){shown++;if(reveal)openUp(item.parentElement)}
     });
     var e=document.getElementById('qEmpty');if(e)e.hidden=shown>0;
     var c=document.getElementById('qCount');if(c)c.textContent=shown+' câu';
+    if(ctl)window.scrollBy({top:ctl.getBoundingClientRect().top-was,behavior:'instant'});
   }
   if(q)q.addEventListener('input',applyFilter);
   if(onlyUnknown)onlyUnknown.addEventListener('change',applyFilter);
-  groupBtns.forEach(function(b){b.addEventListener('click',function(){group=b.getAttribute('data-qgroup');groupBtns.forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});applyFilter()})});
+  groupBtns.forEach(function(b){b.addEventListener('click',function(ev){group=b.getAttribute('data-qgroup');groupBtns.forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});applyFilter(ev)})});
   applyFilter();
 })();
 </script>
