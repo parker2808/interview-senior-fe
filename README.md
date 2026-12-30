@@ -44,6 +44,7 @@ Agent skills: see [.agents/skills/](.agents/skills/) (`SKILL.md` per skill).
 - **Static page script for closed sections** — the static study page opens a closed topic when a search matches inside it, keeps a working page on a malformed address fragment, ignores hidden targets for the contents highlight and keeps the filter control in place; checked by `tests/static-page-collapse.test.ts`.
 - **Closed sections on the static study page** — the role summary and the 15 numbered sections open and close, and all start closed; a link to a block, a search match and the open-all button open it, and print styles include closed content; checked by `tests/static-page-collapse.test.ts` and `tests/static-page-jd-summary.test.ts`.
 - **Flat sections on the static study page** — content inside the numbered sections is grouped by type, spacing and divider lines in place of nested boxes; code blocks, the sideways-scrolling table and buttons and filters keep their frames; the CSS rules are checked by `tests/static-page-flat-content.test.ts`.
+- **Stacked table cells on the static study page** — on screens 640 px wide and narrower, each cell of a stacked table keeps its text and inline code together beside its column label; the CSS rules are checked by `tests/static-page-flat-content.test.ts`.
 - **i18n** — `vi` / `en`, no URL prefix; locale cookie
 - **Light / dark** theme
 - **Shared chrome touch targets** — AppTopBar home, ThemeToggle, LocaleToggle, and BackLink use at least 44 px targets (`h-11` / `w-11` / `min-w-11`)

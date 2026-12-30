@@ -35,6 +35,7 @@ Skill cho agent: xem [.agents/skills/](.agents/skills/) (mỗi skill một `SKIL
 - **Script trang tĩnh cho các mục đóng** — trang ôn tĩnh mở chủ đề đang đóng khi có kết quả tìm kiếm bên trong, vẫn hoạt động khi địa chỉ có đoạn fragment sai định dạng, bỏ qua các mục đang ẩn khi làm nổi bật mục lục và giữ bộ lọc ở vị trí cũ; được kiểm tra bởi `tests/static-page-collapse.test.ts`.
 - **Mục đóng/mở trên trang ôn tĩnh** — khối tóm tắt vị trí và 15 mục đánh số mở và đóng được, tất cả đóng sẵn; liên kết tới một khối, kết quả tìm kiếm và nút mở hết mục sẽ mở khối đó, và kiểu in bao gồm cả nội dung đang đóng; được kiểm tra bởi `tests/static-page-collapse.test.ts` và `tests/static-page-jd-summary.test.ts`.
 - **Nội dung phẳng trên trang ôn tĩnh** — nội dung trong các mục đánh số được nhóm bằng kiểu chữ, khoảng cách và đường kẻ thay cho các khung lồng nhau; khối code, bảng cuộn ngang và các nút bấm và bộ lọc vẫn giữ khung; các quy tắc CSS được kiểm tra bởi `tests/static-page-flat-content.test.ts`.
+- **Ô bảng xếp dọc trên trang ôn tĩnh** — trên màn hình rộng từ 640 px trở xuống, mỗi ô của bảng xếp dọc giữ chữ và code đi liền nhau bên cạnh nhãn cột; các quy tắc CSS được kiểm tra bởi `tests/static-page-flat-content.test.ts`.
 - **Menu trang ôn tập** — `/study-pages` liệt kê các trang ôn tĩnh; mỗi trang có nút Mở.
 - **i18n** — `vi` / `en`, không prefix URL; cookie locale
 - **Theme** sáng / tối
