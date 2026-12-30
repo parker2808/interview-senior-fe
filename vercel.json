@@ -7,6 +7,7 @@
     { "source": "/fde", "destination": "/study-pages/fde", "statusCode": 301 },
     { "source": "/fde/", "destination": "/study-pages/fde", "statusCode": 301 },
     { "source": "/fde/cheat-sheet", "destination": "/study-pages/fde/cheat-sheet", "statusCode": 301 },
-    { "source": "/fde/cheat-sheet/", "destination": "/study-pages/fde/cheat-sheet", "statusCode": 301 }
+    { "source": "/fde/cheat-sheet/", "destination": "/study-pages/fde/cheat-sheet", "statusCode": 301 },
+    { "source": "/page/:old([a-z]+)-fe-interview.html", "destination": "/page/fe-interview.html", "statusCode": 301 }
   ]
 }

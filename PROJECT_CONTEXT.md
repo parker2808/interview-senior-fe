@@ -90,11 +90,13 @@
 - PR #34 review fixes: context-file existence check, accurate CI wording, private source placeholder, and corrected auth/local-dev descriptions.
 - Branch feat/backlink-44px / slice 1d-back: BackLink uses at least a 44 px target (h-11 / w-11), proved by tests/shared-chrome-size.test.ts. No merge in this pass.
 - Branch feat/shared-chrome-44px / slice 1d: AppTopBar home, ThemeToggle, and LocaleToggle use at least 44 px targets (h-11 / w-11 / min-w-11), proved by tests/shared-chrome-size.test.ts. BackLink stays on slice 1d-back. No merge in this pass.
-- Branch `t3/study-pages-static-list` / PR #56: typed static study-pages menu list (`STUDY_PAGE_MENU_ENTRIES`) and `tests/study-pages-menu.test.ts` keep `public/page/*.html` and menu entries in sync; Fiducian static entry uses user-facing EN/VI descriptions for the slice 1b menu; no `/study-pages` route in slice 1a.
-- Branch `feat/fiducian-fe-interview-page`: static Fiducian FE interview study HTML at `/page/fiducian-fe-interview.html` via `public/page/`; README EN/VI updated. Production URL not verified until an approved deploy.
+- Branch fix/static-page-remove-client-name / slice ANON1: the static study page names no client or company, its file is now public/page/fe-interview.html, and vercel.json redirects the old address with status 301, checked by tests/study-pages-menu.test.ts and tests/fde-route-move.test.ts. Live redirect behaviour is checked on the deploy, not by the tests. No merge in this pass.
+- Branch `t3/study-pages-static-list` / PR #56: typed static study-pages menu list (`STUDY_PAGE_MENU_ENTRIES`) and `tests/study-pages-menu.test.ts` keep `public/page/*.html` and menu entries in sync; static study page menu descriptions are user-facing EN/VI descriptions for the slice 1b menu; no `/study-pages` route in slice 1a.
+- The first static study page branch added the static FE interview study HTML at `/page/fe-interview.html` via `public/page/`; README EN/VI updated. Production URL not verified until an approved deploy.
 - (uncertain) anything not confirmed by Parker is listed here before acting on it.
 
 ## 9. Changelog
+- 2026-12-30: Slice ANON1 — made the static study page generic, renamed it and redirected the old address; README EN/VI, tests and this context updated. No merge in this pass.
 - 2026-12-30: Slice K2b — added collapsible sections, closed on load, to the static study page; README EN/VI, tests and this context updated. No merge in this pass.
 - 2026-12-30: Slice FL0 — added the flat section content spec; docs index, README and this context updated. No merge in this pass.
 - 2026-12-30: Slice FDE-4 — added the /fde redirects in vercel.json and removed the old route pages; README, tests and this context updated. No merge in this pass.
@@ -127,9 +129,9 @@
 - 2026-12-28: Slice 1d-back — raised BackLink to at least a 44 px target; extended tests/shared-chrome-size.test.ts; README and this context updated. No merge in this pass.
 - 2026-12-28: Slice 1d HOLD fix — removed LocaleToggle outer p-0.5 so the 44 px buttons fit the AppTopBar h-12 row; size test updated. No merge in this pass.
 - 2026-12-28: Slice 1d — raised AppTopBar home, ThemeToggle, and LocaleToggle to at least 44 px targets; added tests/shared-chrome-size.test.ts; README and this context updated. No merge in this pass.
-- 2026-12-28: PR #56 — Fiducian static menu descriptions in `STUDY_PAGE_MENU_ENTRIES` are user-facing prep copy (React/Angular, state, performance, TypeScript, finance-project frontend) for slice 1b; titles unchanged. No merge in this pass.
+- 2026-12-28: PR #56 — static study page menu descriptions in `STUDY_PAGE_MENU_ENTRIES` are user-facing prep copy (React/Angular, state, performance, TypeScript, finance-project frontend) for slice 1b; titles unchanged. No merge in this pass.
 - 2026-12-28: Added typed static study-pages menu source (`src/modules/study-pages/`, `STUDY_PAGE_MENU_ENTRIES`) and `tests/study-pages-menu.test.ts` for `public/page/*.html` parity; README and this context updated. No route or merge in this slice.
-- 2026-12-20: Added static Fiducian FE interview study page at `/page/fiducian-fe-interview.html` (`public/page/`); README EN/VI and this context updated. No merge or deploy in this pass.
+- 2026-12-20: Added the static FE interview study page at `/page/fe-interview.html` (`public/page/`); README EN/VI and this context updated. No merge or deploy in this pass.
 - 2026-12-04: Agent-neutral skills — repo-local skills moved to `.agents/skills/`, `.claude/skills` is a relative symlink, AGENTS.md `## Skills` updated; documentation only.
 - 2026-11-18: Document Parker’s task-scoped full decision authority in AGENTS.md and link it from the README; all existing gates remain mandatory. No runtime change.
 

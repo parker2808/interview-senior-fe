@@ -51,6 +51,7 @@ const REDIRECTS = [
   { source: '/fde/', destination: '/study-pages/fde', statusCode: STATUS },
   { source: '/fde/cheat-sheet', destination: '/study-pages/fde/cheat-sheet', statusCode: STATUS },
   { source: '/fde/cheat-sheet/', destination: '/study-pages/fde/cheat-sheet', statusCode: STATUS },
+  { source: '/page/:old([a-z]+)-fe-interview.html', destination: '/page/fe-interview.html', statusCode: STATUS },
 ]
 
 function read(path: string): string {
@@ -127,7 +128,7 @@ describe('fde route move', () => {
     })
   })
 
-  it('V1 vercel.json redirects exactly the four old addresses and has no other routing key', () => {
+  it('V1 vercel.json redirects exactly the listed old addresses and has no other routing key', () => {
     const config = JSON.parse(read('vercel.json'))
     expect(Object.keys(config)).toEqual(['$schema', 'framework', 'installCommand', 'buildCommand', 'redirects'])
     expect(config.redirects).toEqual(REDIRECTS)

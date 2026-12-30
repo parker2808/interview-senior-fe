@@ -1,4 +1,4 @@
-import { existsSync, readdirSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { STUDY_PAGE_MENU_ENTRIES } from '@/modules/study-pages/constants/study-pages.constant'
@@ -118,14 +118,23 @@ describe('study pages static menu', () => {
     expect(errors, errors.join('\n')).toEqual([])
   })
 
-  it('includes the Fiducian static page', () => {
-    expect(STUDY_PAGE_MENU_ENTRIES.some((e) => e.path === '/page/fiducian-fe-interview.html')).toBe(true)
+  it('includes the FE interview static page', () => {
+    expect(STUDY_PAGE_MENU_ENTRIES.some((e) => e.path === '/page/fe-interview.html')).toBe(true)
+  })
+
+  it('redirects the old static page address to the new one', () => {
+    const { redirects } = JSON.parse(readFileSync(join(process.cwd(), 'vercel.json'), 'utf8'))
+    expect(redirects).toContainEqual({
+      source: '/page/:old([a-z]+)-fe-interview.html',
+      destination: '/page/fe-interview.html',
+      statusCode: 301,
+    })
   })
 
   it('reports a public HTML file with no menu entry', () => {
-    const entry = sampleEntry({ path: '/page/fiducian-fe-interview.html', order: 1 })
+    const entry = sampleEntry({ path: '/page/fe-interview.html', order: 1 })
     const errors = collectStudyPageMenuErrors([entry], {
-      publicPageHtmlFiles: ['fiducian-fe-interview.html', 'stray-study-page.html'],
+      publicPageHtmlFiles: ['fe-interview.html', 'stray-study-page.html'],
       fileExists: () => true,
     })
     expect(errors.some((e) => e.includes('no menu entry for public/page/stray-study-page.html'))).toBe(true)
@@ -141,10 +150,10 @@ describe('study pages static menu', () => {
   })
 
   it('reports duplicate paths', () => {
-    const a = sampleEntry({ path: '/page/fiducian-fe-interview.html', order: 1 })
-    const b = sampleEntry({ path: '/page/fiducian-fe-interview.html', order: 2 })
+    const a = sampleEntry({ path: '/page/fe-interview.html', order: 1 })
+    const b = sampleEntry({ path: '/page/fe-interview.html', order: 2 })
     const errors = collectStudyPageMenuErrors([a, b], {
-      publicPageHtmlFiles: ['fiducian-fe-interview.html'],
+      publicPageHtmlFiles: ['fe-interview.html'],
       fileExists: () => true,
     })
     expect(errors.some((e) => e.includes('duplicate path'))).toBe(true)

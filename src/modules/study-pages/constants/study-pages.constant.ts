@@ -3,7 +3,7 @@ import type { StudyPageMenuEntry } from '@/modules/study-pages/types/entities/st
 export const STUDY_PAGE_MENU_ENTRIES: readonly StudyPageMenuEntry[] = [
   {
     kind: 'static',
-    path: '/page/fiducian-fe-interview.html',
+    path: '/page/fe-interview.html',
     title: {
       en: 'Ôn phỏng vấn FE: React hoặc Angular, dự án tài chính',
       vi: 'Ôn phỏng vấn FE: React hoặc Angular, dự án tài chính',
