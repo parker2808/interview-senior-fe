@@ -36,6 +36,10 @@ section.sec .tw.stack th:first-child,section.sec .tw.stack td:first-child{paddin
 @media (max-width:640px){
   section.sec .tw.stack tr{background:none;border:0;border-top:1px solid var(--border);border-radius:0;margin:0;padding:8px 0}
   section.sec .tw.stack td{border:0;padding:3px 0}
+}
+@media (max-width:640px){
+  section.sec .tw.stack td,section.sec .tw.stack td:first-child{display:block;position:relative;padding-left:calc(max(84px,34%) + 8px)}
+  section.sec .tw.stack td::before{position:absolute;left:0;top:3px;width:max(84px,34%)}
 }`
 
 function readPage(): string {
@@ -63,7 +67,7 @@ describe('static page: flat content inside sections', () => {
 
   it('P3 has no section.sec rule outside the block', () => {
     const rules = (text: string) => text.match(/^[ \t]*section\.sec /gm) ?? []
-    expect(rules(FLAT_BLOCK)).toHaveLength(30)
-    expect(rules(readPage())).toHaveLength(30)
+    expect(rules(FLAT_BLOCK)).toHaveLength(32)
+    expect(rules(readPage())).toHaveLength(32)
   })
 })
