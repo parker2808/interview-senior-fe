@@ -264,6 +264,16 @@
     "loading": "Loading interview notes…",
     "unavailable": "FDE notes are not available yet.",
     "linkTo": "Link to {id}",
+    "jdRole": "A software engineer who works closely with the people using the product, linking the tools they already have and turning a manual process into a small web application that can be run and maintained.",
+    "jdSummary": {
+      "r1": "Read data from existing systems without changing it.",
+      "r2": "Send updates back to other tools safely, with checks before anything is saved there.",
+      "r3": "Design forms and flows that take in requests and follow each one through its stages.",
+      "r4": "Build a web screen where people can see status and act on it.",
+      "r5": "Turn the first solution into a pattern that other teams can reuse.",
+      "r6": "Deliver through reviewed pull requests, with tests, operating guides and simple cloud hosting."
+    },
+    "jdPurpose": "Practise answering the interview for each role requirement: say the short answer first, then open the explanation.",
     "sections": {
       "all": "All",
       "jd": "JD map",

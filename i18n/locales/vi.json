@@ -264,6 +264,16 @@
     "loading": "Đang tải tài liệu…",
     "unavailable": "Tài liệu FDE chưa có sẵn.",
     "linkTo": "Liên kết tới {id}",
+    "jdRole": "Kỹ sư phần mềm làm sát với người dùng sản phẩm, nối các công cụ họ đang có và biến một quy trình thủ công thành ứng dụng web nhỏ, vận hành và bảo trì được.",
+    "jdSummary": {
+      "r1": "Đọc dữ liệu từ hệ thống sẵn có mà không sửa đổi.",
+      "r2": "Gửi cập nhật ngược sang công cụ khác một cách an toàn, có kiểm tra trước khi lưu.",
+      "r3": "Thiết kế biểu mẫu và luồng xử lý để nhận yêu cầu, theo dõi từng yêu cầu qua các giai đoạn.",
+      "r4": "Xây màn hình web để người dùng xem tình trạng và xử lý công việc.",
+      "r5": "Biến giải pháp đầu tiên thành khuôn mẫu để nhóm khác dùng lại.",
+      "r6": "Giao mã qua pull request được review, kèm test, tài liệu vận hành và hạ tầng đám mây đơn giản."
+    },
+    "jdPurpose": "Luyện trả lời phỏng vấn theo từng yêu cầu của vị trí: nói câu trả lời ngắn trước, rồi mở phần giải thích.",
     "sections": {
       "all": "Tất cả",
       "jd": "Theo JD",
