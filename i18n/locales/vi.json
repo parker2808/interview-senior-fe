@@ -191,7 +191,18 @@
     "pinTitle": "Nhập mã PIN",
     "pinHint": "Trang này dùng cùng phiên với Interview Q&A. Nhập mã 6 số để mở.",
     "wrongCode": "Mã PIN không đúng.",
-    "notFound": "Không tìm thấy trang ôn tập"
+    "notFound": "Không tìm thấy trang ôn tập",
+    "toc": "Mục lục",
+    "currentSection": "Mục đang đọc",
+    "openToc": "Mở mục lục",
+    "summary": "Tóm tắt",
+    "explanation": "Giải thích",
+    "keyPoints": "Điểm chính",
+    "commonMistakes": "Lỗi thường gặp",
+    "interviewQuestions": "Câu hỏi phỏng vấn",
+    "askInterviewer": "Câu hỏi hỏi lại người phỏng vấn",
+    "checklist": "Checklist ôn tập",
+    "sources": "Nguồn"
   },
   "interview": {
     "title": "Interview Q&A",
