@@ -52,6 +52,7 @@
 
 ## 8. Open items / status
 
+- Branch feat/static-page-collapse-markup / slice K2b: the role summary and the 15 numbered sections of the static study page are native collapsible blocks, none starts open, and the open-all and close-all buttons cover them; checked by tests/static-page-collapse.test.ts and tests/static-page-jd-summary.test.ts. Nothing checked on an iPhone. No merge in this pass.
 - Branch docs/study-content-flatten / slice FL0: added the spec for flat content inside study sections, with index and README rows. Docs only; nothing in it is built. No merge in this pass.
 - Branch feat/fde-study-pages-redirects / slice FDE-4: vercel.json redirects the four old /fde addresses to /study-pages/fde and the old route pages are removed, checked by tests/fde-route-move.test.ts. Live redirect behaviour is checked on the deploy, not by the tests. No merge in this pass.
 - Branch feat/static-page-collapse-script / slice K2a: the static study page script now opens what hides a linked or searched block, survives a malformed address fragment and keeps the filter control in place, checked by tests/static-page-collapse.test.ts. No markup changed yet. No merge in this pass.
@@ -94,6 +95,7 @@
 - (uncertain) anything not confirmed by Parker is listed here before acting on it.
 
 ## 9. Changelog
+- 2026-12-30: Slice K2b — added collapsible sections, closed on load, to the static study page; README EN/VI, tests and this context updated. No merge in this pass.
 - 2026-12-30: Slice FL0 — added the flat section content spec; docs index, README and this context updated. No merge in this pass.
 - 2026-12-30: Slice FDE-4 — added the /fde redirects in vercel.json and removed the old route pages; README, tests and this context updated. No merge in this pass.
 - 2026-12-30: Slice K2a — prepared the static study page script for closed sections; README EN/VI, test and this context updated. No merge in this pass.
