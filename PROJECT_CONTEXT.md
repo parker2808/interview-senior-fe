@@ -52,6 +52,7 @@
 
 ## 8. Open items / status
 
+- Branch feat/study-pack-detail-api / slice PIN 3a: GET /api/study-pages/<slug> serves a published study pack only to a valid interview session, proved by tests/study-pages-api.test.ts. No page calls it and no real pack exists. No merge in this pass.
 - Branch feat/fde-study-shell-summary / slice FDE-6: both FDE pages render the shared study shell and the role summary, which starts closed, checked by tests/fde-jd-summary.test.ts. Nothing checked on an iPhone. No merge in this pass.
 - Branch feat/study-shell-summary / slice C4: added StudyShell and the flat StudyJdSummary, which starts closed, checked by tests/study-core-shell.test.ts. No view uses them yet. No merge in this pass.
 - Branch feat/fde-jd-summary / slice FDE-5: generic FDE role summary strings and builder added, checked by tests/fde-jd-summary.test.ts. No page shows the summary yet. No merge in this pass.
@@ -105,6 +106,7 @@
 - (uncertain) anything not confirmed by Parker is listed here before acting on it.
 
 ## 9. Changelog
+- 2026-12-30: Slice PIN 3a — added the session-gated study pack detail API and its tests; README EN/VI, the study-pages core spec and this context updated. No merge in this pass.
 - 2026-12-30: Slice FDE-6 — moved both FDE views onto the study shell and added the closed role summary; test, READMEs and this context updated. No merge in this pass.
 - 2026-12-30: Slice C4 — added the study shell, the role summary and their test; READMEs and this context updated. No merge in this pass.
 - 2026-12-30: Slice FDE-5 — added the FDE role summary strings, builder and tests/fde-jd-summary.test.ts; README EN/VI and this context updated. No merge in this pass.

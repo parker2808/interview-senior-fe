@@ -43,6 +43,7 @@ Agent skills: see [.agents/skills/](.agents/skills/) (`SKILL.md` per skill).
 - **Study pages section reveal** — `src/modules/study-pages/utils/study-reveal.util.ts` opens what hides a target, scrolls to a target by id, and opens or closes all study sections; the collapsible section uses it, on the FDE pages through the role summary; checked by `tests/study-collapsible.test.ts`.
 - **Study pages collapsible section** — `src/modules/study-pages/components/StudyCollapsibleSection/StudyCollapsibleSection.vue` is a native open and close section that starts closed, opens for a link to it or into it, and has a print rule for closed content; the FDE pages use it through the role summary; checked by `tests/study-collapsible.test.ts`.
 - **Study pages summary labels** — `studyPages.roleNeeds` and `studyPages.pagePurpose` in `en.json` and `vi.json` are the role summary headings; checked by `tests/study-core-locales.test.ts`.
+- **Study pack API** — `GET /api/study-pages/<slug>` returns one published study pack only to a valid interview session. Without one it answers 401, or 503 when the PIN is not configured; drafts and unknown slugs answer 404. Checked by `tests/study-pages-api.test.ts`. No page uses it yet.
 - **Study pages shell and role summary** — `src/modules/study-pages/components/StudyShell/StudyShell.vue` is the top bar with language and theme controls, `components/StudyJdSummary/StudyJdSummary.vue` is the flat role summary that starts closed, and `utils/study-class.util.ts` holds its heading classes; the two FDE pages use them; checked by `tests/study-core-shell.test.ts`.
 - **FDE study view mapping** — `src/modules/fde/utils/fde-study-view.util.ts` maps an FDE entry to the shared Q&A item and a search hit to the shared snippet; no view uses it yet; checked by `tests/fde-study-view.test.ts`.
 - **Study pages Q&A card** — `src/modules/study-pages/components/InterviewQuestion/InterviewQuestion.vue` is the shared question card with a labelled reveal, safe markdown and an optional search snippet; no view uses it yet; checked by `tests/study-qa-card.test.ts`.
@@ -117,6 +118,7 @@ The backend learning guide adds the 23rd data-only catalog topic in Infrastructu
 | static | `/page/fe-interview.html` | `public/page/` at site root |
 | `PUT` / `POST` | `/api/practice/progress` | edit session |
 | `GET` | `/api/interview/questions` | interview session |
+| `GET` | `/api/study-pages/:slug` | interview session (published packs only) |
 | `GET` | `/api/fde` | public (404 until optional FDE data exists) |
 | `GET` | `/api/fde/available` | public |
 | `GET` | `/api/fde/cheat` | public (compact cheat-sheet entries) |
@@ -131,7 +133,7 @@ The backend learning guide adds the 23rd data-only catalog topic in Infrastructu
 
 HttpOnly cookies, 12h. **`INTERVIEW_PASSCODE` ≠ `EDIT_PASSCODE`** — one PIN does not unlock both.
 
-- Interview cookie unlocks `GET /api/interview/questions`
+- Interview cookie unlocks `GET /api/interview/questions` and `GET /api/study-pages/<slug>`
 - Edit cookie unlocks plan progress writes
 - Optional `PROGRESS_WRITE_TOKEN` / `x-edit-token` for progress writes
 - Token HMAC secrets: `INTERVIEW_TOKEN_SECRET`, `EDIT_TOKEN_SECRET`
@@ -221,7 +223,7 @@ No secret values belong in git. Copy `.env.example` and fill locally / on Vercel
 | `CONTENT_REPO_REF` | optional | Git ref to pull (default `main`) |
 | `CONTENT_REPO_OWNER` / `CONTENT_REPO_NAME` | optional | Override data-repo coordinates |
 | `CONTENT_LOCAL_PATH` | local | Checkout or export of the data repo; skips GitHub |
-| `INTERVIEW_PASSCODE` | Vercel + local | 6-digit Q&A PIN |
+| `INTERVIEW_PASSCODE` | Vercel + local | 6-digit PIN for Q&A and study packs; `EDIT_PASSCODE` is used when unset |
 | `EDIT_PASSCODE` | Vercel + local | 6-digit plan-edit PIN (must differ) |
 | `INTERVIEW_TOKEN_SECRET` / `EDIT_TOKEN_SECRET` | optional | HMAC secrets for session tokens |
 | `PROGRESS_WRITE_TOKEN` | optional | Alternate progress write auth |
