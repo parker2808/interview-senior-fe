@@ -1,0 +1,1 @@
+export const STUDY_BLOCK_HEADING_CLASS = 'text-[17px] leading-[1.4] font-bold text-accent-ink'
