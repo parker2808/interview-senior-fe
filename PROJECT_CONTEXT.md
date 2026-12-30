@@ -52,6 +52,7 @@
 
 ## 8. Open items / status
 
+- Branch feat/study-toc-component / slice 4c-toc-a: StudyToc.vue shows the study page contents as a side list, or below md as a sticky bar with a list, checked by tests/study-toc-chrome.test.ts. No page uses it yet. No merge in this pass.
 - Branch feat/study-renderer-labels / slice R-locales-a: en.json and vi.json have the studyPages labels for the contents list, the parts of a section and the closing block titles, checked by tests/study-renderer-locales.test.ts. No page uses them yet. No merge in this pass.
 - Branch feat/study-toc-model / slice 4c-model: study-toc-model.util.ts builds the contents list of a study pack from its sections and the closing lists that have entries, checked by tests/study-toc-model.test.ts. No page uses it yet. No merge in this pass.
 - Branch feat/study-pack-shared-topics / slice PIN 5c: the study pack API adds the shared topics a pack names to its sections after the session and published-pack checks, checked by tests/study-pages-refs.test.ts. Knowledge-base refs are not resolved and no real pack exists. No merge in this pass.
@@ -117,6 +118,7 @@
 - (uncertain) anything not confirmed by Parker is listed here before acting on it.
 
 ## 9. Changelog
+- 2026-12-31: Slice 4c-toc-a — added the study page contents list component; component, test, README EN/VI and this context updated. No merge in this pass.
 - 2026-12-30: Slice R-locales-a — added the study page renderer labels; en.json, vi.json, test, README EN/VI and this context updated. No merge in this pass.
 - 2026-12-30: Slice 4c-model — added the study pack contents model; type, util, test, README EN/VI and this context updated. No merge in this pass.
 - 2026-12-30: Slice PIN 5c — the study pack API now adds shared topics to a pack; test, README EN/VI, the study-pages core spec and this context updated. No merge in this pass.
