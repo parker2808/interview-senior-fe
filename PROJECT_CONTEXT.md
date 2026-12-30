@@ -52,6 +52,7 @@
 
 ## 8. Open items / status
 
+- Branch feat/study-toc-current / slice 4c-toc-b2: on the study pack page the marked entry of the contents list follows scrolling, and the list keeps it in view and closes on a press outside, checked by tests/study-page-route.test.ts and tests/study-toc-chrome.test.ts. Nothing links to the page and no real pack exists. Nothing checked on a phone. No merge in this pass.
 - Branch feat/study-toc-view / slice 4c-toc-b1: the study pack page shows the contents list of the pack's sections, marks the chosen one and names it in the address, checked by tests/study-page-route.test.ts. The mark does not follow scrolling yet. Nothing links to the page and no real pack exists. Nothing checked on a phone. No merge in this pass.
 - Branch feat/study-lock-crawl / slice PIN 4b-2: the study lock check now starts the built server and fails if pack text reaches an answer to a visitor who has not entered the PIN, page metadata or an error message, and it reads the canary pack back after signing in; checked by tests/study-lock-script.test.ts. No real pack exists. No merge in this pass.
 - Branch feat/study-lock-check / slice PIN 4b-1: scripts/check-study-lock.mjs builds the app with fictional canary study packs in a temporary copy and fails if pack text reaches the public files, a study page is prerendered or study page code uses browser storage; checked by tests/study-lock-script.test.ts. It does not ask the built server yet (PIN 4b-2). No real pack exists. No merge in this pass.
@@ -121,6 +122,7 @@
 - (uncertain) anything not confirmed by Parker is listed here before acting on it.
 
 ## 9. Changelog
+- 2026-12-31: Slice 4c-toc-b2 — the contents list of the study pack page follows scrolling; view, component, two tests, README EN/VI and this context updated. No merge in this pass.
 - 2026-12-31: Slice 4c-toc-b1 — put the contents list on the study pack page; view, test, README EN/VI and this context updated. No merge in this pass.
 - 2026-12-31: Slice PIN 4b-2 — the study lock check now also reads the answers of the built server; script, test, README EN/VI and this context updated. No merge in this pass.
 - 2026-12-31: Slice PIN 4b-1 — added the study lock check for the public files; script, fixture, test, README EN/VI and this context updated. No merge in this pass.

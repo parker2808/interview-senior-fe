@@ -30,7 +30,7 @@ if (import.meta.server && state.value === 'missing') setResponseStatus(event!, 4
 
 // A closing block is listed once this page renders it; none does yet.
 const NOT_RENDERED = { interviewQuestions: [], questionsToAsk: [], checklist: [], sources: [] }
-// The block last chosen, in the list or by the address; the first section until then.
+// The block last chosen or reached by scrolling; the first section until then.
 const currentId = ref('')
 const items = computed(() => {
   if (!pack.value) return []
@@ -51,7 +51,7 @@ watch(
     const id = route.hash.slice(1)
     if (!mounted.value || !items.value.some((item) => item.id === id)) return
     ;(revealStudyTarget(id) as HTMLElement | null)?.focus({ preventScroll: true })
-    currentId.value = id
+    pick(id)
   },
   // The sections are in the document only after the update.
   { flush: 'post' },
@@ -59,9 +59,69 @@ watch(
 
 // The list has opened and focused the block. The address now names it, with no new history entry.
 function choose(id: string) {
-  currentId.value = id
+  pick(id)
   void router.replace({ query: route.query, hash: `#${id}` })
 }
+
+// A block just chosen stays current until it moves on screen: near the end it cannot reach the line.
+let chosen: { id: string; top: number } | null = null
+const topOf = (id: string) => document.getElementById(id)?.getBoundingClientRect().top ?? 0
+function pick(id: string) {
+  currentId.value = id
+  chosen = { id, top: topOf(id) }
+}
+
+const end = ref<HTMLElement | null>(null)
+const reading = new Set<string>()
+let atEnd = false
+let observers: IntersectionObserver[] = []
+
+function follow() {
+  if (chosen && Math.abs(topOf(chosen.id) - chosen.top) < 24) return
+  chosen = null
+  const ids = items.value.map((item) => item.id)
+  // The last blocks of a page never reach the line, so the end of the page marks the last one.
+  const at = atEnd && window.scrollY > 0 ? ids.at(-1) : ids.filter((id) => reading.has(id)).at(-1)
+  currentId.value = at ?? '' // none reaches it at the top of the page: the first one
+}
+
+function unobserve() {
+  observers.forEach((observer) => observer.disconnect())
+  observers = []
+  reading.clear()
+  atEnd = false
+}
+
+function observe() {
+  unobserve()
+  const blocks = items.value.flatMap((item) => document.getElementById(item.id) ?? [])
+  if (!blocks.length || !end.value) return
+  // The reading line is just under where a chosen block lands.
+  const line = 16 + parseFloat(getComputedStyle(blocks[0]!).scrollMarginTop)
+    + parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)
+  const atLine = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) {
+      if (isIntersecting) reading.add(target.id)
+      else reading.delete(target.id)
+    }
+    follow()
+  }, { rootMargin: `0px 0px ${Math.min(0, Math.round(line - window.innerHeight))}px 0px` })
+  const atBottom = new IntersectionObserver((entries) => {
+    atEnd = entries.at(-1)!.isIntersecting
+    follow()
+  })
+  blocks.forEach((block) => atLine.observe(block))
+  atBottom.observe(end.value)
+  observers = [atLine, atBottom]
+}
+
+// Again when the listed blocks change, and when the window does, which moves the line's margin.
+watch([mounted, () => items.value.map((item) => item.id).join()], observe, { flush: 'post' })
+onMounted(() => window.addEventListener('resize', observe))
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', observe)
+  unobserve()
+})
 
 // The shared PIN session words a wrong PIN for /interview. Mark that message as it is set,
 // while the language is still the one it was worded in.
@@ -109,6 +169,8 @@ const BUTTON =
             >
               <p class="mt-2 break-words text-ink-muted">{{ pickLocale(section.summary, locale) }}</p>
             </StudyCollapsibleSection>
+            <!-- On screen only at the end of the page. -->
+            <div ref="end" aria-hidden="true" class="h-px" />
           </div>
         </div>
       </template>
