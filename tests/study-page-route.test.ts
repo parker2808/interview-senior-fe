@@ -5,6 +5,9 @@ import * as Vue from 'vue'
 import { compileScript, parse } from 'vue/compiler-sfc'
 import { renderToString } from 'vue/server-renderer'
 import * as pickLocale from '@/modules/content/utils/pick-locale.util'
+import * as studyClass from '@/modules/study-pages/utils/study-class.util'
+import * as markdown from '@/modules/study-pages/utils/study-markdown.util'
+import * as mapping from '@/modules/study-pages/utils/study-pack-mapping.util'
 import * as reveal from '@/modules/study-pages/utils/study-reveal.util'
 import * as tocModel from '@/modules/study-pages/utils/study-toc-model.util'
 import { issueEditToken } from '../server/utils/editAuth'
@@ -16,13 +19,15 @@ const VIEW = 'src/modules/study-pages/views/StudyPackView.vue'
 const GATE = 'src/modules/interview-qa/components/InterviewPinGate/InterviewPinGate.vue'
 const SECTION = 'src/modules/study-pages/components/StudyCollapsibleSection/StudyCollapsibleSection.vue'
 const TOC = 'src/modules/study-pages/components/StudyToc/StudyToc.vue'
+const SUMMARY = 'src/modules/study-pages/components/StudyJdSummary/StudyJdSummary.vue'
 const vue = (component: unknown) => ({ __esModule: true, default: component })
 
 /** `import.meta` cannot run here, so the two flags become the `__server__` global. */
 function load(file: string, modules: Record<string, unknown> = {}): Vue.Component {
   const source = readFileSync(file, 'utf8')
     .replaceAll('import.meta.server', '__server__').replaceAll('import.meta.client', '!__server__')
-  const script = compileScript(parse(source).descriptor, { id: file, inlineTemplate: true }).content
+  const tracked = file === VIEW ? source.replaceAll('= computed(', '= __viewComputed__(') : source
+  const script = compileScript(parse(tracked).descriptor, { id: file, inlineTemplate: true }).content
   const options = { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }
   const module = { exports: {} as { default: Vue.Component } }
   const need = (name: string) => {
@@ -34,15 +39,21 @@ function load(file: string, modules: Record<string, unknown> = {}): Vue.Componen
   return module.exports.default
 }
 
-/** The real view, gate and section around the given loader; the shell is a stand-in. */
+/** The real view and its components around the given loader; the shell is a stand-in. */
 function loadView(loader: unknown) {
   const shell: Vue.FunctionalComponent = (_, { attrs, slots }) => Vue.h('shell', attrs, slots.default?.())
   shell.inheritAttrs = false
+  const section = vue(load(SECTION, { '@/modules/study-pages/utils/study-reveal.util': reveal }))
   return load(VIEW, {
     '@/modules/content/utils/pick-locale.util': pickLocale,
     '@/modules/interview-qa/components/InterviewPinGate/InterviewPinGate.vue': vue(load(GATE)),
-    '@/modules/study-pages/components/StudyCollapsibleSection/StudyCollapsibleSection.vue':
-      vue(load(SECTION, { '@/modules/study-pages/utils/study-reveal.util': reveal })),
+    '@/modules/study-pages/components/StudyCollapsibleSection/StudyCollapsibleSection.vue': section,
+    '@/modules/study-pages/components/StudyJdSummary/StudyJdSummary.vue': vue(load(SUMMARY, {
+      '@/modules/study-pages/components/StudyCollapsibleSection/StudyCollapsibleSection.vue': section,
+      '@/modules/study-pages/utils/study-class.util': studyClass,
+      '@/modules/study-pages/utils/study-markdown.util': markdown,
+    })),
+    '@/modules/study-pages/utils/study-pack-mapping.util': mapping,
     '@/modules/study-pages/components/StudyShell/StudyShell.vue': vue(shell),
     '@/modules/study-pages/components/StudyToc/StudyToc.vue':
       vue(load(TOC, { '@/modules/study-pages/utils/study-reveal.util': reveal })),
@@ -95,7 +106,10 @@ const PACK = () => ({
   title: localized('Pack'),
   sections: ['one', 'two'].map((id) => ({ id, title: localized(`Title ${id}`), summary: localized(`About ${id}`) })),
 })
-const becomes = (state: string) => ({ state, pack: state === 'ready' ? PACK() : null })
+let cached: object[]
+// The pack that a `ready` answer carries.
+let packed: () => object
+const becomes = (state: string) => ({ state, pack: state === 'ready' ? packed() : null })
 
 let data: Vue.Ref<ReturnType<typeof becomes>>, study: ReturnType<typeof standIn>
 let root: Node, body: Node, unmount: (() => void) | undefined
@@ -127,6 +141,7 @@ const nodes = () => [...root.all(), ...body.all()]
 const byTag = (tag: string) => nodes().filter((node) => node.tagName === tag)
 const byId = (id: string) => nodes().find((node) => node.props.id === id)
 const text = (tag: string) => byTag(tag).map((node) => node.all().map((child) => child.text.trim()).join(''))
+const markup = () => nodes().flatMap((node) => node.props.innerHTML ?? [])
 
 const focused = () => nodes().filter((node) => node.focus.mock.calls.length).map((node) => node.props.id)
 
@@ -152,6 +167,8 @@ async function click(label: string) {
 }
 
 beforeEach(() => {
+  packed = PACK
+  cached = []
   locale = Vue.ref('en'); asked = []; reload = vi.fn(); hash = ''; status = []; payload = { remove: vi.fn() }
   held = { 'study-pack:alpha': PACK(), other: 1 }
   translate = (key) => key
@@ -166,6 +183,11 @@ beforeEach(() => {
   }
   const globals = {
     __server__: false,
+    __viewComputed__: (get: () => unknown) => {
+      const value = Vue.computed(get)
+      cached.push(value)
+      return value
+    },
     ref: Vue.ref, computed: Vue.computed, watch: Vue.watch, onMounted: Vue.onMounted, onBeforeUnmount: Vue.onBeforeUnmount,
     useI18n: () => ({ t: (key: string) => translate(key), locale }), useRoute: () => ({ hash, query, params: { slug: 'alpha' } }), useRouter: () => router,
     useRequestEvent: () => ({}), useNuxtApp: () => ({ payload: { data: held } }),
@@ -371,6 +393,7 @@ describe('study page contents', () => {
     expect(siblings.map((node) => node.tagName)).toEqual(['NAV', 'DIV'])
     expect(siblings[1]!.all().filter((node) => node.tagName === 'SECTION').map((node) => node.props.id)).toEqual(['one', 'two'])
     expect(String(nav.parentElement!.props.class)).toContain('md:grid md:grid-cols-[14rem_minmax(0,1fr)] md:items-start')
+    expect(String(nav.parentElement!.props.class).split(' ')).toContain('print:block')
     for (let node: Node | null = nav; node; node = node.parentElement) expect(node.props.tabindex).toBeUndefined()
   })
 
@@ -475,17 +498,86 @@ describe('study page current section', () => {
   })
 })
 
+describe('study page role summary', () => {
+  const JD = { id: 'jd-summary', title: localized('Job'), summary: localized('Aim **high**'), explanation: localized('The role'), keyPoints: [localized('Need')] }
+  const ids = () => byTag('SECTION').map((node) => node.props.id)
+  beforeEach(() => { packed = () => ({ ...PACK(), sections: [JD, ...PACK().sections] }) })
+
+  it('draws a first jd-summary section as the role summary, above the list and the lessons', async () => {
+    await open('ready')
+    expect([ids(), byTag('DETAILS').map((node) => node.props.open)]).toEqual([['jd-summary', 'one', 'two'], [undefined, undefined, undefined]])
+    const order = root.all()
+    expect(order.indexOf(byTag('H1')[0]!)).toBeLessThan(order.indexOf(byId('jd-summary')!))
+    expect(order.indexOf(byId('jd-summary')!)).toBeLessThan(order.indexOf(byTag('NAV')[0]!))
+    expect(text('H2')).toEqual(['studyPages.roleNeeds', 'studyPages.pagePurpose', 'Title one', 'Title two'])
+    expect(markup()).toEqual(['<p>The role</p>\n', '<p>Need</p>\n', '<p>Aim <strong>high</strong></p>\n'])
+    expect(text('A')[0]).toBe('Job') // the contents list still names the section
+    locale.value = 'vi'
+    await settle()
+    expect(markup()).toEqual(['<p>The role (vi)</p>\n', '<p>Need (vi)</p>\n', '<p>Aim <strong>high</strong> (vi)</p>\n'])
+    expect(text('P')).toEqual(['About one (vi)', 'About two (vi)'])
+  })
+
+  it('leaves a jd-summary that is not first as a lesson, with no summary', async () => {
+    packed = () => ({ ...PACK(), sections: [...PACK().sections, JD] })
+    await open('ready')
+    expect([ids(), text('H2').at(-1), markup()]).toEqual([['one', 'two', 'jd-summary'], 'Job', []])
+  })
+
+  it('opens and focuses the summary from the list and from the address, and watches it', async () => {
+    await open('ready')
+    expect(watchers[0]!.seen.map((node) => node.props.id)).toEqual(['jd-summary', 'one', 'two'])
+    byTag('A')[0]!.props.onClick({ button: 0, preventDefault: vi.fn() })
+    await settle()
+    expect([focused(), byTag('DETAILS')[0]!.open]).toEqual([['jd-summary'], true])
+    hash = '#jd-summary'
+    for (const start of ['ready', 'locked']) {
+      await open(start)
+      await become('ready')
+      expect([focused(), byTag('DETAILS')[0]!.open], start).toEqual([['jd-summary'], true])
+    }
+  })
+
+  it('keeps no copy of pack text once the pack has left', async () => {
+    // `_value` is what a computed holds now; reading `value` would rebuild it first.
+    const kept = () => JSON.stringify(cached.map((value) => (value as { _value?: unknown })._value))
+    await open('ready')
+    expect(kept()).toContain('The role')
+    await become('expired')
+    expect(kept()).not.toMatch(/The role|Need|Aim|About|Title|Job|Pack/)
+  })
+
+  it('takes the summary off the page with the pack', async () => {
+    for (const state of ['locked', 'expired', 'missing', 'unconfigured', 'error']) {
+      await open('ready')
+      await become(state)
+      expect([Boolean(byId('jd-summary')), markup()], state).toEqual([false, []])
+    }
+  })
+})
+
 // The real page, view, loader and pack API, rendered as the server renders them.
 describe('study page route', () => {
   const PIN = '123456'
   const MARK = 'FICTIONAL-PACK-TEXT'
+  // Made-up attempts to get an element, a handler or a link out of pack text.
+  const HOSTILE = [
+    '<img src=x onerror=alert(1)>', '<script>alert(2)</script>', '<a href="javascript:alert(3)">a</a>',
+    '[b](javascript:alert(4)) ![c](javascript:alert(5)) <javascript:alert(6)>', '[d]: javascript:alert(7)\n\n[d]',
+    '`<pre>` <svg onload=alert(8)>', '```"><script>\n</code></pre><iframe src=x>\n```',
+    'a <kbd> b <img src=y onerror=alert(9) c',
+    '![<img src=y onerror=alert(10)>](y)', '| a |\n| - |\n| b |',
+  ].join('\n\n')
+  // Every element this page may hold once a pack is open.
+  const ALLOWED = 'a br button code details div em h1 h2 h3 li main nav ol p pre section shell span strong summary ul'.split(' ')
+  let written: string, rendered: string
   let cookies: Record<string, string>, sent: string[], broken: boolean
   let headers: Record<string, string>, head: any, states: Map<string, Vue.Ref>, loaded: unknown[]
 
   beforeEach(() => {
     broken = false
+    written = MARK
     vi.stubEnv('INTERVIEW_PASSCODE', PIN)
-    const marked = localized(MARK)
     const globals = {
       __server__: true, onUnmounted: Vue.onUnmounted,
       useState: (key: string, init: () => unknown) => states.get(key) ?? states.set(key, Vue.ref(init())).get(key),
@@ -507,7 +599,9 @@ describe('study page route', () => {
       useHead: (input: unknown) => { head = input },
       useStorage: () => ({ getItem: async (rel: string) => (rel === 'study-packs/index.json'
         ? [{ slug: 'alpha', status: 'published' }, { slug: 'draft', status: 'draft' }]
-        : { slug: rel.split('/')[1], status: 'published', title: marked, sections: [{ id: 'one', title: marked, summary: marked }] }) }),
+        : { slug: rel.split('/')[1], status: 'published', title: localized(written), sections: ['jd-summary', 'one'].map((id) => ({
+          id, priority: written, title: localized(written), summary: localized(written), explanation: localized(written), keyPoints: [localized(written)],
+        })) }) }),
       defineEventHandler: (handler: unknown) => handler,
       getRouterParam: (event: { slug: string }) => event.slug,
       getHeader: () => undefined, setHeader: () => {},
@@ -527,7 +621,8 @@ describe('study page route', () => {
     app.config.globalProperties.$t = (key: string) => key
     const context: { teleports?: Record<string, string> } = {}
     const html = await renderToString(app, context)
-    return html + (context.teleports?.body ?? '') + JSON.stringify([loaded, [...states].map(([, value]) => value.value)])
+    rendered = html + (context.teleports?.body ?? '')
+    return rendered + JSON.stringify([loaded, [...states].map(([, value]) => value.value)])
   }
   const session = () => ({ sf_interview_session: issueInterviewToken().token })
 
@@ -547,6 +642,17 @@ describe('study page route', () => {
     }
     const unlocked = await visit(session())
     expect([unlocked.includes(MARK), unlocked.includes('data-study-toc'), unlocked.includes('href="#one"')]).toEqual([true, true, true])
+    expect(rendered.indexOf('id="jd-summary"')).toBeGreaterThan(-1)
+  })
+
+  it('turns no pack text into an element, a handler or a link', async () => {
+    written = HOSTILE
+    await visit(session())
+    const tags = rendered.match(/<[^>]*>/g)!
+    expect(tags.filter((tag) => /^<(script|img|svg|iframe|object|embed|style|link|meta|base)\b|\son\w+=|javascript:/i.test(tag))).toEqual([])
+    expect(tags.filter((tag) => /^<a\b/.test(tag) && !/href="#(jd-summary|one)"/.test(tag))).toEqual([])
+    expect(tags.filter((tag) => /^<[a-z]/i.test(tag) && !ALLOWED.includes(/^<([a-z0-9-]+)/i.exec(tag)![1]!))).toEqual([])
+    expect(rendered).toContain('&lt;img src=x onerror=alert(1)&gt;')
   })
 
   it('answers 404 after a session for an unknown, draft or malformed slug, and shows the gate without one', async () => {

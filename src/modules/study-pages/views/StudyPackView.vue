@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { pickLocale } from '@/modules/content/utils/pick-locale.util'
+import { contentLang, pickLocale } from '@/modules/content/utils/pick-locale.util'
 import InterviewPinGate from '@/modules/interview-qa/components/InterviewPinGate/InterviewPinGate.vue'
 import StudyCollapsibleSection from '@/modules/study-pages/components/StudyCollapsibleSection/StudyCollapsibleSection.vue'
+import StudyJdSummary from '@/modules/study-pages/components/StudyJdSummary/StudyJdSummary.vue'
 import StudyShell from '@/modules/study-pages/components/StudyShell/StudyShell.vue'
 import StudyToc from '@/modules/study-pages/components/StudyToc/StudyToc.vue'
 import { useStudyPack } from '@/modules/study-pages/composables/use-study-pack.composable'
+import { buildStudyJdSummary, buildStudySections } from '@/modules/study-pages/utils/study-pack-mapping.util'
 import { revealStudyTarget } from '@/modules/study-pages/utils/study-reveal.util'
 import { buildStudyToc } from '@/modules/study-pages/utils/study-toc-model.util'
 
@@ -42,6 +44,18 @@ const items = computed(() => {
   }
   const current = currentId.value || (pack.value.sections[0]?.id ?? '')
   return buildStudyToc({ ...pack.value, ...NOT_RENDERED }, locale.value, titles, current)
+})
+
+// What the pack puts on the page. The `v-if` below reads it, so it is rebuilt empty, not kept, once the pack goes.
+const content = computed(() => {
+  if (!pack.value) return null
+  const model = buildStudyJdSummary(pack.value)
+  const labels = { role: t('studyPages.roleNeeds'), purpose: t('studyPages.pagePurpose') }
+  return {
+    title: pickLocale(pack.value.title, locale.value),
+    summary: model && { model, labels, langs: [contentLang(locale.value)] },
+    lessons: buildStudySections(pack.value, locale.value),
+  }
 })
 
 // Opens the listed block the URL fragment names, scrolls to it and focuses it.
@@ -154,20 +168,21 @@ const BUTTON =
         :error="gateError"
         @submit="submitPasscode"
       />
-      <template v-if="pack">
-        <h1 class="break-words text-2xl font-bold text-ink">{{ pickLocale(pack.title, locale) }}</h1>
-        <div class="mt-4 md:grid md:grid-cols-[14rem_minmax(0,1fr)] md:items-start md:gap-6">
+      <template v-if="content">
+        <h1 class="break-words text-2xl font-bold text-ink">{{ content.title }}</h1>
+        <StudyJdSummary v-if="content.summary" id="jd-summary" v-bind="content.summary" format="markdown" />
+        <div class="mt-4 md:grid md:grid-cols-[14rem_minmax(0,1fr)] md:items-start md:gap-6 print:block">
           <StudyToc :items="items" @select="choose" />
           <!-- Keep this after the list: that keeps what takes focus here clear of the phone bar. -->
           <div class="min-w-0 md:[&>:first-child]:mt-0">
             <StudyCollapsibleSection
-              v-for="section in pack.sections"
+              v-for="section in content.lessons"
               :id="section.id"
               :key="section.id"
-              :title="String(pickLocale(section.title, locale))"
+              :title="section.title"
               class="mt-4 rounded-2xl border border-line bg-surface-elevated p-4"
             >
-              <p class="mt-2 break-words text-ink-muted">{{ pickLocale(section.summary, locale) }}</p>
+              <p class="mt-2 break-words text-ink-muted">{{ section.summary }}</p>
             </StudyCollapsibleSection>
             <!-- On screen only at the end of the page. -->
             <div ref="end" aria-hidden="true" class="h-px" />

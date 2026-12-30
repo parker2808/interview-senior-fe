@@ -98,7 +98,7 @@ function leave(event: FocusEvent) {
       :id="LIST_ID"
       ref="list"
       :class="open ? 'block' : 'hidden'"
-      class="absolute inset-x-0 top-full max-h-[55dvh] overflow-y-auto overscroll-contain rounded-lg border border-line bg-surface-elevated p-1 shadow-lg md:static md:block md:max-h-[calc(100dvh-var(--app-header-h)-8rem)] md:shadow-none"
+      class="absolute inset-x-0 top-full max-h-[55dvh] overflow-y-auto overscroll-contain rounded-lg border border-line bg-surface-elevated p-1 shadow-lg md:static md:block md:max-h-[calc(100dvh-var(--app-header-h)-10rem)] md:shadow-none"
     >
       <li v-for="item in items" :key="item.id">
         <a
