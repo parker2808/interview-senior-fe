@@ -9,7 +9,6 @@ const VIEW = join(
 )
 const README = join(process.cwd(), 'README.md')
 const README_VI = join(process.cwd(), 'README-vi.md')
-const SLUG_PAGE = join(process.cwd(), 'pages/study-pages/[slug].vue')
 
 const FORBIDDEN_VIEW_SUBSTRINGS = [
   `kind: 'vue'`,
@@ -87,11 +86,6 @@ describe('study pages menu route and view', () => {
     expect(templateBlock, 'pickLocale entry.description with locale ref').toMatch(
       /pickLocale\(entry\.description,\s*locale\)/,
     )
-
-    expect(
-      existsSync(SLUG_PAGE),
-      'pages/study-pages/[slug].vue must not exist in slice 1b',
-    ).toBe(false)
   })
 
   it('every Open <a> block in StudyPagesMenu.vue includes min-h-11', () => {

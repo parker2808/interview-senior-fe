@@ -4,11 +4,38 @@ import InterviewPinGate from '@/modules/interview-qa/components/InterviewPinGate
 import StudyCollapsibleSection from '@/modules/study-pages/components/StudyCollapsibleSection/StudyCollapsibleSection.vue'
 import StudyShell from '@/modules/study-pages/components/StudyShell/StudyShell.vue'
 import { useStudyPack } from '@/modules/study-pages/composables/use-study-pack.composable'
+import { revealStudyTarget } from '@/modules/study-pages/utils/study-reveal.util'
 
 const props = defineProps<{ slug: string }>()
 const { t, locale } = useI18n()
+const route = useRoute()
+const nuxtApp = useNuxtApp()
+const event = import.meta.server ? useRequestEvent() : undefined
+
+const mounted = ref(false)
+// Registered before the pack is awaited.
+onMounted(() => {
+  // Nuxt has read the server payload by now, and it can hold the pack. Drop both copies:
+  // the script in the document, and the entry that would outlast the end of the session.
+  document.getElementById('__NUXT_DATA__')?.remove()
+  delete nuxtApp.payload.data[`study-pack:${props.slug}`]
+  mounted.value = true
+})
 
 const { state, pack, unlocking, unlockError, submitPasscode, askPin } = await useStudyPack(props.slug)
+if (import.meta.server && state.value === 'missing') setResponseStatus(event!, 404)
+
+// Opens the section the URL fragment names, scrolls to it and focuses it.
+watch(
+  [mounted, state],
+  () => {
+    const id = route.hash.slice(1)
+    if (!mounted.value || !pack.value?.sections.some((section) => section.id === id)) return
+    ;(revealStudyTarget(id) as HTMLElement | null)?.focus({ preventScroll: true })
+  },
+  // The sections are in the document only after the update.
+  { flush: 'post' },
+)
 
 const MESSAGES = {
   expired: 'auth.sessionExpired',

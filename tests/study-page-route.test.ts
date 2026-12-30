@@ -3,13 +3,18 @@ import ts from 'typescript'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as Vue from 'vue'
 import { compileScript, parse } from 'vue/compiler-sfc'
+import { renderToString } from 'vue/server-renderer'
 import * as pickLocale from '@/modules/content/utils/pick-locale.util'
 import * as reveal from '@/modules/study-pages/utils/study-reveal.util'
+import { issueEditToken } from '../server/utils/editAuth'
+import { issueInterviewToken } from '../server/utils/interviewAuth'
 
 // Real .vue files with Nuxt's auto-imports stubbed. All pack text is fictional.
+const PAGE = 'pages/study-pages/[slug].vue'
 const VIEW = 'src/modules/study-pages/views/StudyPackView.vue'
 const GATE = 'src/modules/interview-qa/components/InterviewPinGate/InterviewPinGate.vue'
 const SECTION = 'src/modules/study-pages/components/StudyCollapsibleSection/StudyCollapsibleSection.vue'
+const vue = (component: unknown) => ({ __esModule: true, default: component })
 
 /** `import.meta` cannot run here, so the two flags become the `__server__` global. */
 function load(file: string, modules: Record<string, unknown> = {}): Vue.Component {
@@ -29,7 +34,6 @@ function load(file: string, modules: Record<string, unknown> = {}): Vue.Componen
 
 /** The real view, gate and section around the given loader; the shell is a stand-in. */
 function loadView(loader: unknown) {
-  const vue = (component: unknown) => ({ __esModule: true, default: component })
   const shell: Vue.FunctionalComponent = (_, { attrs, slots }) => Vue.h('shell', attrs, slots.default?.())
   shell.inheritAttrs = false
   return load(VIEW, {
@@ -39,6 +43,7 @@ function loadView(loader: unknown) {
       vue(load(SECTION, { '@/modules/study-pages/utils/study-reveal.util': reveal })),
     '@/modules/study-pages/components/StudyShell/StudyShell.vue': vue(shell),
     '@/modules/study-pages/composables/use-study-pack.composable': loader,
+    '@/modules/study-pages/utils/study-reveal.util': reveal,
   })
 }
 
@@ -48,7 +53,11 @@ class Node {
   parentElement: Node | null = null
   props: Record<string, any> = {}
   open = false
+  scrollIntoView = vi.fn()
+  focus = vi.fn()
   constructor(public tagName: string, public text = '') {}
+  hasAttribute(name: string) { return name in this.props }
+  contains(other: Node | null): boolean { return !!other && (other === this || this.contains(other.parentElement)) }
   all(): Node[] { return [this, ...this.children.flatMap((child) => child.all())] }
 }
 function detach(node: Node) {
@@ -83,6 +92,7 @@ const becomes = (state: string) => ({ state, pack: state === 'ready' ? PACK() : 
 let data: Vue.Ref<ReturnType<typeof becomes>>, study: ReturnType<typeof standIn>
 let root: Node, body: Node, unmount: (() => void) | undefined
 let locale: Vue.Ref<string>, asked: string[], reload: ReturnType<typeof vi.fn>
+let hash: string, status: number[], payload: { remove: ReturnType<typeof vi.fn> }, held: Record<string, unknown>
 
 function standIn() {
   return {
@@ -95,6 +105,8 @@ const nodes = () => [...root.all(), ...body.all()]
 const byTag = (tag: string) => nodes().filter((node) => node.tagName === tag)
 const byId = (id: string) => nodes().find((node) => node.props.id === id)
 const text = (tag: string) => byTag(tag).map((node) => node.all().map((child) => child.text.trim()).join(''))
+
+const focused = () => nodes().filter((node) => node.focus.mock.calls.length).map((node) => node.props.id)
 
 async function open(state: string) {
   unmount?.()
@@ -118,14 +130,23 @@ async function click(label: string) {
 }
 
 beforeEach(() => {
-  locale = Vue.ref('en'); asked = []; reload = vi.fn()
+  locale = Vue.ref('en'); asked = []; reload = vi.fn(); hash = ''; status = []; payload = { remove: vi.fn() }
+  held = { 'study-pack:alpha': PACK(), other: 1 }
   const classList = { toggle() {}, remove() {} }
   const globals = {
     __server__: false,
     ref: Vue.ref, computed: Vue.computed, watch: Vue.watch, onMounted: Vue.onMounted, onBeforeUnmount: Vue.onBeforeUnmount,
-    useI18n: () => ({ t: (key: string) => key, locale }), useRoute: () => ({ hash: '' }),
+    useI18n: () => ({ t: (key: string) => key, locale }), useRoute: () => ({ hash, params: { slug: 'alpha' } }),
+    useRequestEvent: () => ({}), useNuxtApp: () => ({ payload: { data: held } }),
+    setResponseStatus: (event: { api?: boolean; status?: number }, code: number) => {
+      if (event.api) event.status = code // the pack API's answer
+      else status.push(code) // the page's own answer
+    },
     window: { location: { reload } },
-    document: { documentElement: { classList }, body: { classList } },
+    document: {
+      documentElement: { classList }, body: { classList },
+      getElementById: (id: string) => (id === '__NUXT_DATA__' ? payload : byId(id) ?? null),
+    },
   }
   for (const [name, value] of Object.entries(globals)) vi.stubGlobal(name, value)
 })
@@ -174,5 +195,140 @@ describe('study page screen', () => {
     expect(screen()).toEqual([['auth.networkError'], ['common.retry'], 0])
     await click('common.retry')
     expect([study.askPin.mock.calls.length, reload.mock.calls.length]).toEqual([0, 1])
+  })
+})
+
+describe('study page screen after the server render', () => {
+  it('opens, scrolls to and focuses the section in the fragment, on first load and after unlock', async () => {
+    hash = '#two'
+    for (const start of ['ready', 'locked']) {
+      await open(start)
+      await become('ready')
+      const target = byId('two')!
+      expect([focused(), target.focus.mock.calls], start).toEqual([['two'], [[{ preventScroll: true }]]])
+      expect(target.scrollIntoView, start).toHaveBeenCalledWith({ block: 'start' })
+      expect(byTag('DETAILS').map((node) => node.open), start).toEqual([false, true])
+    }
+  })
+
+  it('moves nothing for another fragment, or when an open pack is replaced by a recheck', async () => {
+    for (const other of ['', '#three', '#two__title']) {
+      hash = other
+      await open('ready')
+      expect(focused(), other).toEqual([])
+    }
+    hash = '#one'
+    await open('ready')
+    await become('ready')
+    expect(byId('one')!.focus).toHaveBeenCalledTimes(1)
+  })
+
+  it('drops the server payload script and its pack entry once mounted', async () => {
+    await open('ready')
+    expect(payload.remove).toHaveBeenCalledTimes(1)
+    expect(held).toEqual({ other: 1 })
+  })
+})
+
+// The real page, view, loader and pack API, rendered as the server renders them.
+describe('study page route', () => {
+  const PIN = '123456'
+  const MARK = 'FICTIONAL-PACK-TEXT'
+  let cookies: Record<string, string>, sent: string[], broken: boolean
+  let headers: Record<string, string>, head: any, states: Map<string, Vue.Ref>, loaded: unknown[]
+
+  beforeEach(() => {
+    broken = false
+    vi.stubEnv('INTERVIEW_PASSCODE', PIN)
+    const marked = localized(MARK)
+    const globals = {
+      __server__: true, onUnmounted: Vue.onUnmounted,
+      useState: (key: string, init: () => unknown) => states.get(key) ?? states.set(key, Vue.ref(init())).get(key),
+      useAsyncData: async (_: string, handler: () => Promise<unknown>) => {
+        const data = Vue.ref(await handler())
+        loaded.push(data.value)
+        return { data }
+      },
+      useRequestFetch: () => async (url: string) => {
+        sent.push(url)
+        const handler = (await import('../server/api/study-pages/[slug].get')).default as (event: unknown) => unknown
+        const event = { api: true, status: 200, slug: url.split('/')[3] }
+        const body = await handler(event)
+        const code = broken ? 500 : event.status
+        if (code >= 400) throw Object.assign(new Error(url), { statusCode: code })
+        return body
+      },
+      useResponseHeader: (name: string) => ({ set value(value: string) { headers[name] = value } }),
+      useHead: (input: unknown) => { head = input },
+      useStorage: () => ({ getItem: async (rel: string) => (rel === 'study-packs/index.json'
+        ? [{ slug: 'alpha', status: 'published' }, { slug: 'draft', status: 'draft' }]
+        : { slug: rel.split('/')[1], status: 'published', title: marked, sections: [{ id: 'one', title: marked, summary: marked }] }) }),
+      defineEventHandler: (handler: unknown) => handler,
+      getRouterParam: (event: { slug: string }) => event.slug,
+      getHeader: () => undefined, setHeader: () => {},
+      getCookie: (_: unknown, name: string) => cookies[name],
+    }
+    for (const [name, value] of Object.entries(globals)) vi.stubGlobal(name, value)
+  })
+  afterEach(() => vi.unstubAllEnvs())
+
+  /** Everything the response carries: HTML, teleported HTML and the payload values. */
+  async function visit(jar: Record<string, string> = {}, slug = 'alpha') {
+    cookies = jar; sent = []; headers = {}; status = []; states = new Map(); loaded = []
+    vi.stubGlobal('useRoute', () => ({ hash: '', params: { slug } }))
+    const view = loadView(await import('@/modules/study-pages/composables/use-study-pack.composable'))
+    const page = load(PAGE, { '@/modules/study-pages/views/StudyPackView.vue': vue(view) })
+    const app = Vue.createSSRApp(page)
+    app.config.globalProperties.$t = (key: string) => key
+    const context: { teleports?: Record<string, string> } = {}
+    const html = await renderToString(app, context)
+    return html + (context.teleports?.body ?? '') + JSON.stringify([loaded, [...states].map(([, value]) => value.value)])
+  }
+  const session = () => ({ sf_interview_session: issueInterviewToken().token })
+
+  it('renders the PIN gate and no pack text without a valid interview session', async () => {
+    const visitors: Record<string, string>[] = [
+      {},
+      { sf_interview_session: issueInterviewToken(Date.now() - 13 * 3600_000).token },
+      { sf_interview_session: 'forged.token' },
+      { sf_edit_session: issueEditToken().token },
+    ]
+    for (const jar of visitors) {
+      const out = await visit(jar)
+      expect([out.includes('id="study-gate-title"'), out.includes(MARK), status, sent])
+        .toEqual([true, false, [], ['/api/study-pages/alpha']])
+    }
+    expect((await visit(session())).includes(MARK)).toBe(true)
+  })
+
+  it('answers 404 after a session for an unknown, draft or malformed slug, and shows the gate without one', async () => {
+    for (const slug of ['nope', 'draft', 'Not a slug']) {
+      expect([(await visit({}, slug)).includes('study-gate-title'), status], slug).toEqual([true, []])
+      expect([(await visit(session(), slug)).includes('docs.notFound'), status], slug).toEqual([true, [404]])
+    }
+  })
+
+  it('shows not-configured even with a valid token', async () => {
+    const jar = session()
+    vi.stubEnv('INTERVIEW_PASSCODE', 'abc')
+    const out = await visit(jar)
+    expect([out.includes('auth.notConfigured'), out.includes(MARK), status]).toEqual([true, false, []])
+  })
+
+  it('forbids storing the HTML in every state, and takes title and meta from the app', async () => {
+    const check = async (expected: string, visiting: () => Promise<string>) => {
+      expect((await visiting()).includes(expected), expected).toBe(true)
+      expect(headers, expected).toEqual({ 'cache-control': 'private, no-store' })
+    }
+    await check('study-gate-title', () => visit())
+    await check(MARK, () => visit(session()))
+    await check('docs.notFound', () => visit(session(), 'nope'))
+    expect([head.title(), head.meta]).toEqual(['studyPages.title', [{ name: 'robots', content: 'noindex, nofollow' }]])
+    expect(JSON.stringify(head)).not.toContain(MARK)
+    broken = true
+    await check('auth.networkError', () => visit())
+    broken = false
+    vi.stubEnv('INTERVIEW_PASSCODE', 'abc')
+    await check('auth.notConfigured', () => visit())
   })
 })
