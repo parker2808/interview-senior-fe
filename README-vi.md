@@ -71,7 +71,7 @@ type Localized<T = string> = { en: T; vi: T }
 
 Doc: `{ sections: { id, title, blocks }[] }`. Kiểu block: `heading`, `paragraph`, `list`, `callout`, `code`, `table`, `senior-answer`, `key-takeaways`, `markdown`, `thematic-break`.
 
-Build (`predev` / `prebuild`) chạy `scripts/pull-data.mjs` → `.data/content`, rồi Nitro copy vào server assets. Client không import file JSON.
+Build (`predev` / `prebuild`) chạy `scripts/pull-data.mjs` → `.data/content`, rồi `scripts/validate-study-packs.mjs` kiểm tra study pack và ghi index, rồi Nitro copy vào server assets. Client không import file JSON.
 
 Giáo trình backend là chủ đề Infrastructure thứ 23 tại `/docs/vi/backend-learning` và `/docs/en/backend-learning`, gồm tám chương cốt lõi EN/VI và phần học thêm. Sidebar, tìm kiếm và mục lục heading dùng chung cơ chế tài liệu hiện có. Chương 5 phân biệt kết quả lab Prisma/MySQL local đã chạy với hoạt động production. PR app #43 phụ thuộc bản nội dung PR #65; không merge/deploy riêng. Giáo trình không thay thế kế hoạch frontend 30 ngày hay bổ sung backend vào app này.
 
@@ -176,8 +176,8 @@ CONTENT_REPO_TOKEN=… npm run dev
 
 | Script | Việc làm |
 |---|---|
-| `npm run dev` | `data:pull` rồi `nuxt dev` |
-| `npm run build` | `data:pull` rồi `nuxt build` (preset Vercel) |
+| `npm run dev` | `data:pull`, kiểm tra study pack, rồi `nuxt dev` |
+| `npm run build` | `data:pull`, kiểm tra study pack, rồi `nuxt build` (preset Vercel) |
 | `npm run data:pull` | Copy `CONTENT_LOCAL_PATH` hoặc tải data repo → `.data/content` |
 | `npm run data:export` | Dựng lại JSON từ markdown (maintainer / seed) |
 | `npm run data:validate` | Kiểm schema JSON Localized |
@@ -205,7 +205,7 @@ Không để giá trị secret trong git. Copy `.env.example` rồi điền loca
 1. Sửa JSON trong **`<private-content-repo>`**.
 2. CI trên PR validate JSON Localized.
 3. Merge `main` → Action `POST` deploy hook Vercel.
-4. Build Vercel chạy `data:pull` với `CONTENT_REPO_TOKEN`, copy content vào Nitro, deploy.
+4. Build Vercel chạy `data:pull` với `CONTENT_REPO_TOKEN`, kiểm tra study pack, copy content vào Nitro, deploy.
 
 Push repo app cũng rebuild trên Vercel. Content **không** nằm trong repo này.
 
