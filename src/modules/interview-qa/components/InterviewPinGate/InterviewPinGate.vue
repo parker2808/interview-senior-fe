@@ -3,6 +3,9 @@ const props = defineProps<{
   open: boolean
   unlocking: boolean
   error: string
+  /** Optional texts for a screen other than Interview Q&A; empty keeps the Interview text. */
+  title?: string
+  hint?: string
 }>()
 
 const emit = defineEmits<{
@@ -57,10 +60,10 @@ function onSubmit(e: Event) {
         @submit="onSubmit"
       >
         <h2 id="interview-gate-title" class="text-xl font-bold">
-          {{ $t('interview.pinTitle') }}
+          {{ title || $t('interview.pinTitle') }}
         </h2>
         <p class="mt-2 text-sm text-ink-muted">
-          {{ $t('interview.pinHint') }}
+          {{ hint || $t('interview.pinHint') }}
         </p>
         <label class="mt-4 block">
           <span class="mb-1 block text-sm font-medium">{{

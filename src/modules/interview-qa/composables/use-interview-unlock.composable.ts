@@ -13,11 +13,8 @@ import type {
   InterviewCategoryMeta,
   InterviewQuestion,
 } from '@/modules/interview-qa/types/interview.type'
-import {
-  fetchInterviewQuestions,
-  lockInterviewSession,
-  unlockInterview,
-} from '@/modules/interview-qa/services/interview-auth.service'
+import { useInterviewSession } from '@/modules/interview-qa/composables/use-interview-session.composable'
+import { fetchInterviewQuestions } from '@/modules/interview-qa/services/interview-auth.service'
 import {
   QA_SESSION_BOOT_TIMEOUT_MS,
   qaUnlockAfterQuestionsError,
@@ -39,10 +36,9 @@ export async function useInterviewUnlock() {
   const { t } = useI18n()
   const requestFetch = useRequestFetch()
   const { refresh } = useAuthSession()
+  const pinSession = useInterviewSession('interview')
+  const { unlocked, unlocking, unlockError } = pinSession
 
-  const unlocked = useState('interview-unlocked', () => false)
-  const unlocking = useState('interview-unlocking', () => false)
-  const unlockError = useState('interview-unlock-error', () => '')
   const loadError = useState('interview-load-error', () => '')
   const sessionTimedOut = useState('interview-session-timed-out', () => false)
   const questionsTimedOut = useState('interview-questions-timed-out', () => false)
@@ -181,40 +177,16 @@ export async function useInterviewUnlock() {
   }
 
   async function submitPasscode(passcode: string) {
-    unlockError.value = ''
     loadError.value = ''
-    const trimmed = String(passcode || '').trim()
-    if (!/^\d{6}$/.test(trimmed)) {
-      unlockError.value = t('auth.mustBeSixDigits')
-      return false
-    }
-    unlocking.value = true
-    try {
-      await unlockInterview(trimmed)
-      await refresh()
-      await loadQuestions()
-      if (!unlocked.value) {
-        unlockError.value = loadError.value || t('auth.genericError')
-        return false
-      }
-      return true
-    } catch (err: unknown) {
-      unlocked.value = false
-      unlockError.value = localizeAuthError(t, err)
-      return false
-    } finally {
-      unlocking.value = false
-    }
+    return pinSession.submitPasscode(passcode, loadQuestions)
   }
 
   async function lock() {
-    await lockInterviewSession()
-    await refresh()
-    unlocked.value = false
-    questionsAsync.data.value = emptyBank()
-    questionsAsync.error.value = null
-    unlockError.value = ''
-    loadError.value = ''
+    await pinSession.lock(() => {
+      questionsAsync.data.value = emptyBank()
+      questionsAsync.error.value = null
+      loadError.value = ''
+    })
   }
 
   async function reload() {
