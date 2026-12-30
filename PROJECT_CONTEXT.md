@@ -52,6 +52,7 @@
 
 ## 8. Open items / status
 
+- Branch feat/study-lock-check / slice PIN 4b-1: scripts/check-study-lock.mjs builds the app with fictional canary study packs in a temporary copy and fails if pack text reaches the public files, a study page is prerendered or study page code uses browser storage; checked by tests/study-lock-script.test.ts. It does not ask the built server yet (PIN 4b-2). No real pack exists. No merge in this pass.
 - Branch feat/study-toc-component / slice 4c-toc-a: StudyToc.vue shows the study page contents as a side list, or below md as a sticky bar with a list, checked by tests/study-toc-chrome.test.ts. No page uses it yet. No merge in this pass.
 - Branch feat/study-renderer-labels / slice R-locales-a: en.json and vi.json have the studyPages labels for the contents list, the parts of a section and the closing block titles, checked by tests/study-renderer-locales.test.ts. No page uses them yet. No merge in this pass.
 - Branch feat/study-toc-model / slice 4c-model: study-toc-model.util.ts builds the contents list of a study pack from its sections and the closing lists that have entries, checked by tests/study-toc-model.test.ts. No page uses it yet. No merge in this pass.
@@ -118,6 +119,7 @@
 - (uncertain) anything not confirmed by Parker is listed here before acting on it.
 
 ## 9. Changelog
+- 2026-12-31: Slice PIN 4b-1 — added the study lock check for the public files; script, fixture, test, README EN/VI and this context updated. No merge in this pass.
 - 2026-12-31: Slice 4c-toc-a — added the study page contents list component; component, test, README EN/VI and this context updated. No merge in this pass.
 - 2026-12-30: Slice R-locales-a — added the study page renderer labels; en.json, vi.json, test, README EN/VI and this context updated. No merge in this pass.
 - 2026-12-30: Slice 4c-model — added the study pack contents model; type, util, test, README EN/VI and this context updated. No merge in this pass.
