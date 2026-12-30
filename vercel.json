@@ -2,5 +2,11 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nuxtjs",
   "installCommand": "npm ci",
-  "buildCommand": "npm run build"
+  "buildCommand": "npm run build",
+  "redirects": [
+    { "source": "/fde", "destination": "/study-pages/fde", "statusCode": 307 },
+    { "source": "/fde/", "destination": "/study-pages/fde", "statusCode": 307 },
+    { "source": "/fde/cheat-sheet", "destination": "/study-pages/fde/cheat-sheet", "statusCode": 307 },
+    { "source": "/fde/cheat-sheet/", "destination": "/study-pages/fde/cheat-sheet", "statusCode": 307 }
+  ]
 }
