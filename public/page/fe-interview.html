@@ -275,7 +275,7 @@ footer ul{padding-left:18px}
 </div></div>
 <div class="layout">
   <aside class="toc" aria-label="Mục lục"><h2>Mục lục</h2><ol><li class=""><a href="#cach-dung">0. Cách dùng trang này</a></li>
-<li class=""><a href="#boi-canh">1. Bối cảnh: Fiducian và dự án</a></li>
+<li class=""><a href="#boi-canh">1. Bối cảnh dự án</a></li>
 <li class=""><a href="#react">2. React cốt lõi so với Vue</a></li>
 <li class="sub"><a href="#react-render">2.1 Render, reconciliation, key</a></li>
 <li class="sub"><a href="#react-state">2.2 useState, props, bất biến</a></li>
@@ -320,7 +320,7 @@ footer ul{padding-left:18px}
     </details>
   </section>
   <p class="lead">Trang này gom những gì anh cần học cho buổi phỏng vấn FE sắp tới: từng khái niệm cụ thể, bẫy hay gặp, so sánh với Vue/Nuxt mà anh đang làm hằng ngày, code mẫu ngắn, câu tự kiểm tra có đáp án và checklist 6 ngày. Dự án tuyển FE biết React hoặc Angular, có một phần backend Node.js, nhưng anh phỏng vấn chủ yếu ở mảng FE.</p>
-  <div class="callout warn"><span class="lbl">Về khách hàng cuối</span>Tin đồn là dự án làm cho Fiducian bên Úc, hiện chưa được xác nhận. Fiducian Group (ASX: FID) là tập đoàn quản lý tài sản, không phải ngân hàng. Vì vậy trang ôn theo dạng cổng tài chính và wealth management nói chung, không giả định stack của họ.</div>
+  <div class="callout warn"><span class="lbl">Phạm vi trang ôn</span>Trang này ôn theo dạng cổng dịch vụ tài chính nói chung và không giả định stack của dự án.</div>
   <div class="stats">
     <div class="stat"><b>12</b><span>phần học, có nhãn ưu tiên</span></div>
     <div class="stat"><b>6</b><span>ngày ôn có checklist</span></div>
@@ -355,33 +355,26 @@ footer ul{padding-left:18px}
 
 <section class="sec" id="boi-canh">
 <details class="sec-d" data-study-section>
-  <summary class="sec-head"><span class="num">1</span><h2>Bối cảnh: Fiducian và dự án</h2></summary>
+  <summary class="sec-head"><span class="num">1</span><h2>Bối cảnh dự án</h2></summary>
   <div class="card">
     <div class="grid2">
       <div class="mini">
         <h4><span class="chip ok">Đã kiểm chứng</span></h4>
         <ul>
-          <li>Fiducian Group Limited niêm yết trên sàn Úc với mã ASX: FID. Hoạt động chính là dịch vụ tài chính và quản lý tài sản.</li>
-          <li>Các mảng chính gồm financial planning, quản lý quỹ, superannuation (quỹ hưu trí), quản trị nền tảng đầu tư (platform administration) và phát triển phần mềm IT.</li>
-          <li>Báo cáo thường niên 2026 nêu ba hệ thống tự xây: <b>FORCe</b> (phần mềm lập kế hoạch tài chính cho adviser), <b>FasTrack</b> (hệ thống quản trị nền tảng) và <b>Fiducian Online</b> (giao diện cho khách hàng và công cụ báo cáo tài khoản).</li>
-          <li>Báo cáo cũng nói họ đang mở rộng digital advice, bắt đầu đưa AI vào một số nghiệp vụ, và coi trọng cybersecurity cùng việc bảo vệ dữ liệu khách hàng.</li>
-          <li>Fiducian có nền tảng gắn thương hiệu riêng (badged platforms) và Auxilium, dịch vụ quản trị dành cho adviser độc lập bên ngoài.</li>
+          <li>Trang này dùng ví dụ từ dịch vụ tài chính.</li>
         </ul>
       </div>
       <div class="mini">
         <h4><span class="chip warn">Chưa xác nhận</span></h4>
         <ul>
-          <li>Khách hàng cuối của dự án là Fiducian: mới chỉ là tin đồn.</li>
           <li>Stack FE của dự án là React hay Angular, phiên bản nào, có dùng Next.js hay không: chưa rõ.</li>
-          <li>Không tìm thấy nguồn công khai nào nêu stack React, Angular hay Node.js của các hệ thống Fiducian.</li>
           <li>Team FE sẽ làm phần nào: cổng cho khách hàng, công cụ cho adviser hay hệ thống quản trị.</li>
         </ul>
       </div>
     </div>
     <h3>Dùng thông tin này thế nào</h3>
     <ul>
-      <li>Không gọi Fiducian là "bank" nếu anh có nhắc tới họ. Nói "wealth management group" sẽ chính xác hơn.</li>
-      <li>Nếu được hỏi vì sao quan tâm dự án, anh có thể nói về dạng sản phẩm: cổng khách hàng xem số dư, danh mục, giao dịch, sao kê; công cụ cho adviser. Đây là suy luận từ sản phẩm họ công bố, nên nói là "em hiểu các sản phẩm kiểu này thường có...".</li>
+      <li>Nếu được hỏi vì sao quan tâm dự án, anh có thể nói về dạng sản phẩm: cổng khách hàng xem số dư, danh mục, giao dịch, sao kê; công cụ cho adviser. Đây là suy luận từ dạng sản phẩm này, nên nói là "em hiểu các sản phẩm kiểu này thường có...".</li>
       <li>Hỏi lại interviewer về stack và module ngay khi có cơ hội (xem mục 12).</li>
     </ul>
     <h3>Định vị bản thân</h3>
@@ -1573,14 +1566,9 @@ export class BalanceComponent {
 <details class="sec-d" data-study-section>
   <summary class="sec-head"><span class="num">14</span><h2>Nguồn</h2></summary>
   <footer class="card">
-    <p><b>Bối cảnh Fiducian</b> (đã đối chiếu với báo cáo thường niên 2026):</p>
-    <ul>
-      <li>Fiducian Group Annual Report 2026: fiducian.com.au/documents/FGL_Annual_Report_2026.pdf</li>
-      <li>Fiducian, About Our Business: fiducian.com.au/about/our-business</li>
-    </ul>
     <p><b>Tài liệu ôn tập:</b> knowledge base phỏng vấn FE của anh, gồm các bài React, quản lý state trong React, TypeScript, JavaScript, Next.js, bảo mật, hiệu năng, kiểm thử, accessibility, system design, backend cho FE, và bộ câu hỏi Q&amp;A. Nội dung được chọn lọc và viết lại cho dự án tài chính này.</p>
     <p><b>Tài liệu chính thức nên đọc thêm:</b> react.dev (Learn, Escape hatches, Rules of Hooks), tanstack.com/query, angular.dev (Signals, RxJS, DI), typescriptlang.org/docs, developer.mozilla.org (Intl, event loop), W3C WCAG 2.2.</p>
-    <p>Các đoạn code và số liệu trong ví dụ chỉ để minh hoạ. Việc khách hàng cuối là Fiducian chưa được xác nhận.</p>
+    <p>Các đoạn code và số liệu trong ví dụ chỉ để minh hoạ.</p>
   </footer>
 </details>
 </section>
@@ -1588,7 +1576,7 @@ export class BalanceComponent {
   </main>
 </div>
 <script>
-document.getElementById('tocMobileList').innerHTML = '<li class=""><a href="#cach-dung">0. Cách dùng trang này</a></li>\n<li class=""><a href="#boi-canh">1. Bối cảnh: Fiducian và dự án</a></li>\n<li class=""><a href="#react">2. React cốt lõi so với Vue</a></li>\n<li class="sub"><a href="#react-render">2.1 Render, reconciliation, key</a></li>\n<li class="sub"><a href="#react-state">2.2 useState, props, bất biến</a></li>\n<li class="sub"><a href="#react-hooks">2.3 Hooks chuyên sâu</a></li>\n<li class="sub"><a href="#react-advanced">2.4 Context, Error Boundary, Next.js</a></li>\n<li class=""><a href="#state">3. State, TanStack Query và form</a></li>\n<li class="sub"><a href="#state-layers">3.1 Các tầng state</a></li>\n<li class="sub"><a href="#state-query">3.2 TanStack Query</a></li>\n<li class="sub"><a href="#forms">3.3 Form</a></li>\n<li class=""><a href="#perf-test">4. Performance và testing</a></li>\n<li class=""><a href="#jsts">5. JavaScript và TypeScript</a></li>\n<li class=""><a href="#finance">6. FE đặc thù tài chính</a></li>\n<li class="sub"><a href="#money">6.1 Tiền, AUD, múi giờ</a></li>\n<li class="sub"><a href="#security">6.2 Bảo mật FE</a></li>\n<li class="sub"><a href="#tables">6.3 Bảng lớn, dashboard</a></li>\n<li class="sub"><a href="#a11y">6.4 Accessibility</a></li>\n<li class=""><a href="#angular">7. Angular qua Vue và NestJS</a></li>\n<li class=""><a href="#node">8. Node.js phần phụ</a></li>\n<li class=""><a href="#system">9. System design FE senior</a></li>\n<li class=""><a href="#so-sanh">10. Bảng so sánh</a></li>\n<li class=""><a href="#cau-hoi">11. Câu hỏi phỏng vấn</a></li>\n<li class=""><a href="#hoi-nguoc">12. Câu hỏi ngược lại</a></li>\n<li class=""><a href="#lo-trinh">13. Lộ trình 6 ngày</a></li>\n<li class=""><a href="#nguon">14. Nguồn</a></li>';
+document.getElementById('tocMobileList').innerHTML = '<li class=""><a href="#cach-dung">0. Cách dùng trang này</a></li>\n<li class=""><a href="#boi-canh">1. Bối cảnh dự án</a></li>\n<li class=""><a href="#react">2. React cốt lõi so với Vue</a></li>\n<li class="sub"><a href="#react-render">2.1 Render, reconciliation, key</a></li>\n<li class="sub"><a href="#react-state">2.2 useState, props, bất biến</a></li>\n<li class="sub"><a href="#react-hooks">2.3 Hooks chuyên sâu</a></li>\n<li class="sub"><a href="#react-advanced">2.4 Context, Error Boundary, Next.js</a></li>\n<li class=""><a href="#state">3. State, TanStack Query và form</a></li>\n<li class="sub"><a href="#state-layers">3.1 Các tầng state</a></li>\n<li class="sub"><a href="#state-query">3.2 TanStack Query</a></li>\n<li class="sub"><a href="#forms">3.3 Form</a></li>\n<li class=""><a href="#perf-test">4. Performance và testing</a></li>\n<li class=""><a href="#jsts">5. JavaScript và TypeScript</a></li>\n<li class=""><a href="#finance">6. FE đặc thù tài chính</a></li>\n<li class="sub"><a href="#money">6.1 Tiền, AUD, múi giờ</a></li>\n<li class="sub"><a href="#security">6.2 Bảo mật FE</a></li>\n<li class="sub"><a href="#tables">6.3 Bảng lớn, dashboard</a></li>\n<li class="sub"><a href="#a11y">6.4 Accessibility</a></li>\n<li class=""><a href="#angular">7. Angular qua Vue và NestJS</a></li>\n<li class=""><a href="#node">8. Node.js phần phụ</a></li>\n<li class=""><a href="#system">9. System design FE senior</a></li>\n<li class=""><a href="#so-sanh">10. Bảng so sánh</a></li>\n<li class=""><a href="#cau-hoi">11. Câu hỏi phỏng vấn</a></li>\n<li class=""><a href="#hoi-nguoc">12. Câu hỏi ngược lại</a></li>\n<li class=""><a href="#lo-trinh">13. Lộ trình 6 ngày</a></li>\n<li class=""><a href="#nguon">14. Nguồn</a></li>';
 </script>
 <script>
 (function(){

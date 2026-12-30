@@ -40,7 +40,7 @@ Agent skills: see [.agents/skills/](.agents/skills/) (`SKILL.md` per skill).
 - **Study pages markdown** — `src/modules/study-pages/utils/study-markdown.util.ts` holds `renderFdeDetail` (safe markdown) and `plainStudyText`; `src/modules/fde/utils/fde-markdown.util.ts` re-exports `renderFdeDetail`; checked by `tests/fde-markdown.test.ts`.
 - **Study pages core boundary** — `src/modules/study-pages/types/entities/study-view.type.ts` holds the shared view types; `tests/study-core-boundary.test.ts` rejects fetch helpers, imports from `modules/fde`, `modules/jd` or `modules/interview-qa`, and `fde.` / `jd.` locale keys in the core `components`, `utils` and `types` folders.
 - **Study pages summary labels** — `studyPages.roleNeeds` and `studyPages.pagePurpose` in `en.json` and `vi.json` are the role summary headings; checked by `tests/study-core-locales.test.ts`.
-- **Fiducian FE interview study** — static bilingual prep page at `/page/fiducian-fe-interview.html` (served from `public/page/`; no Vue route); a vi/en role summary from an informal brief sits under the page title
+- **FE interview study** — static bilingual prep page at `/page/fe-interview.html` (served from `public/page/`; no Vue route); a vi/en role summary from an informal brief sits under the page title; no client or company is named on the page
 - **Static page script for closed sections** — the static study page opens a closed topic when a search matches inside it, keeps a working page on a malformed address fragment, ignores hidden targets for the contents highlight and keeps the filter control in place; checked by `tests/static-page-collapse.test.ts`.
 - **Closed sections on the static study page** — the role summary and the 15 numbered sections open and close, and all start closed; a link to a block, a search match and the open-all button open it, and print styles include closed content; checked by `tests/static-page-collapse.test.ts` and `tests/static-page-jd-summary.test.ts`.
 - **i18n** — `vi` / `en`, no URL prefix; locale cookie
@@ -106,7 +106,7 @@ The backend learning guide adds the 23rd data-only catalog topic in Infrastructu
 | `GET` | `/api/practice/design/available` | public `{ available }` |
 | `GET` | `/api/practice/design/screen/:name` | public WebP fallback |
 | static | `/assets/practice-design/screens/:file` | copied at pull/build |
-| static | `/page/fiducian-fe-interview.html` | `public/page/` at site root |
+| static | `/page/fe-interview.html` | `public/page/` at site root |
 | `PUT` / `POST` | `/api/practice/progress` | edit session |
 | `GET` | `/api/interview/questions` | interview session |
 | `GET` | `/api/fde` | public (404 until optional FDE data exists) |
