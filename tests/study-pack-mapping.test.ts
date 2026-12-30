@@ -176,12 +176,25 @@ describe('study pack view wiring', () => {
     expect(lesson.match(/v-html\s*=\s*"[^"]*"/g)).toEqual(['v-html="renderFdeDetail(block.text)"'])
     expect(lesson).not.toMatch(/BlockRenderer|marked|innerHTML|<h[12][\s>]/)
     // Body colour and size, sizes of headings written in pack text, and the frame of a code block.
-    const frame = ['rounded-[10px]', 'border ', 'border-line', 'bg-[var(--code-bg)]', 'p-3', 'text-[var(--code-fg)]', 'scroll-mt-16']
+    const frame = ['rounded-[10px]', 'border ', 'border-line', 'bg-[var(--code-bg)]', 'p-3', 'text-[13px]', 'leading-[1.6]', 'text-[var(--code-fg)]', 'scroll-mt-16']
     for (const rule of frame) expect(lesson).toContain(`[&_pre]:${rule}`)
-    expect(lesson).toContain('text-base leading-relaxed text-ink ')
+    // A long word wraps and cannot widen the column.
+    expect(lesson).toContain('min-w-0 break-words text-base leading-relaxed text-ink ')
     expect(lesson).toContain('print:[&_pre]:bg-transparent print:[&_pre]:text-ink')
     for (const rule of ['[&_h1]:text-base', '[&_h2]:text-base', '[&_h3]:text-base', '[&_h4]:text-base', '[&_:is(h1,h2,h3,h4,h5,h6)]:font-bold']) {
       expect(lesson).toContain(rule)
     }
+  })
+
+  it('draws the key points with KeyPoints, in the same markdown look and only through the safe renderer', () => {
+    const lesson = readFileSync('src/modules/study-pages/components/StudySection/StudySection.vue', 'utf8')
+    expect(lesson).toContain('<div :class="MARKDOWN_CLASS"><KeyPoints :items="section.keyPoints" /></div>')
+    const list = readFileSync('src/modules/study-pages/components/KeyPoints/KeyPoints.vue', 'utf8')
+    expect(list).toContain("import { renderFdeDetail } from '@/modules/study-pages/utils/study-markdown.util'")
+    expect(list.match(/v-html\s*=\s*"[^"]*"/g)).toEqual(['v-html="renderFdeDetail(item)"'])
+    // Two parts of one point, such as a sentence and a code block, keep a gap.
+    expect(list).toContain('class="[&>*+*]:mt-2"')
+    // No frame and no heading of its own: StudySection gives both the heading and the look.
+    expect(list).not.toMatch(/BlockRenderer|marked|innerHTML|<h[1-6][\s>]|border|bg-|rounded|shadow|ring-|outline/)
   })
 })

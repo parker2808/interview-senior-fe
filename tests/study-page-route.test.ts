@@ -21,6 +21,7 @@ const SECTION = 'src/modules/study-pages/components/StudyCollapsibleSection/Stud
 const TOC = 'src/modules/study-pages/components/StudyToc/StudyToc.vue'
 const SUMMARY = 'src/modules/study-pages/components/StudyJdSummary/StudyJdSummary.vue'
 const LESSON = 'src/modules/study-pages/components/StudySection/StudySection.vue'
+const POINTS = 'src/modules/study-pages/components/KeyPoints/KeyPoints.vue'
 const vue = (component: unknown) => ({ __esModule: true, default: component })
 
 /** `import.meta` cannot run here, so the two flags become the `__server__` global. */
@@ -58,6 +59,8 @@ function loadView(loader: unknown) {
     '@/modules/study-pages/components/StudySection/StudySection.vue': vue(load(LESSON, {
       '@/modules/study-pages/utils/study-class.util': studyClass,
       '@/modules/study-pages/utils/study-markdown.util': markdown,
+      '@/modules/study-pages/components/KeyPoints/KeyPoints.vue':
+        vue(load(POINTS, { '@/modules/study-pages/utils/study-markdown.util': markdown })),
     })),
     '@/modules/study-pages/components/StudyShell/StudyShell.vue': vue(shell),
     '@/modules/study-pages/components/StudyToc/StudyToc.vue':
@@ -525,7 +528,7 @@ describe('study page role summary', () => {
   it('leaves a jd-summary that is not first as a lesson, with no summary', async () => {
     packed = () => ({ ...PACK(), sections: [...PACK().sections, JD] })
     await open('ready')
-    expect([ids(), text('H2'), markup().length]).toEqual([['one', 'two', 'jd-summary'], ['Title one', 'Title two', 'Job'], 4])
+    expect([ids(), text('H2'), markup().length]).toEqual([['one', 'two', 'jd-summary'], ['Title one', 'Title two', 'Job'], 5])
   })
 
   it('opens and focuses the summary from the list and from the address, and watches it', async () => {
@@ -561,20 +564,44 @@ describe('study page role summary', () => {
 })
 
 describe('study page lessons', () => {
-  const FULL = { id: 'full', priority: 'P0', title: localized('Full'), summary: localized('In **short**'), explanation: localized('At `length`') }
+  const FULL = { id: 'full', priority: 'P0', title: localized('Full'), summary: localized('In **short**'), explanation: localized('At `length`'), keyPoints: [localized('Keep **one**'), localized('Then `two`')] }
   const chips = () => byTag('SPAN').filter((node) => 'data-mark' in node.props)
   beforeEach(() => { packed = () => ({ ...PACK(), sections: [FULL, ...PACK().sections] }) })
 
-  it('shows the priority, then summary and explanation under their headings, as safe markdown', async () => {
+  it('shows the priority, then summary, explanation and key points under their headings, as safe markdown', async () => {
     await open('ready')
     expect(chips().map((node) => [node.text, node.parentElement!.tagName])).toEqual([['P0', 'SUMMARY']])
     expect(text('H2')).toEqual(['Full', 'Title one', 'Title two'])
-    expect(text('H3')).toEqual(['studyPages.summary', 'studyPages.explanation', 'studyPages.summary', 'studyPages.summary'])
+    expect(text('H3')).toEqual(['studyPages.summary', 'studyPages.explanation', 'studyPages.keyPoints', 'studyPages.summary', 'studyPages.summary'])
     expect(markup().slice(0, 2)).toEqual(['<p>In <strong>short</strong></p>\n', '<p>At <code>length</code></p>\n'])
     for (const heading of byTag('H3')) expect(heading.props.class).toBe(studyClass.STUDY_BLOCK_HEADING_CLASS)
     locale.value = 'vi'
     await settle()
     expect(markup()[1]).toBe('<p>At <code>length</code> (vi)</p>\n')
+  })
+
+  it('lists the key points one item each, in the chosen language, and takes them off with the pack', async () => {
+    await open('ready')
+    const inside = (id: string, tag: string) => byId(id)!.all().filter((node) => node.tagName === tag)
+    const points = () => inside('full', 'LI').map((node) => [node.parentElement!.tagName, node.props.innerHTML])
+    expect(points()).toEqual([['UL', '<p>Keep <strong>one</strong></p>\n'], ['UL', '<p>Then <code>two</code></p>\n']])
+    // A section with no key points gets no list.
+    expect(inside('one', 'UL')).toEqual([])
+    locale.value = 'vi'
+    await settle()
+    expect(points()[0]).toEqual(['UL', '<p>Keep <strong>one</strong> (vi)</p>\n'])
+    await become('expired')
+    expect([byTag('UL'), markup()]).toEqual([[], []])
+  })
+
+  it('draws no frame around a block, with one gap above its heading and a small one under it', async () => {
+    await open('ready')
+    for (const heading of byTag('H3')) {
+      const block = heading.parentElement!
+      const elements = block.children.filter((node) => !node.tagName.startsWith('#'))
+      const body = elements[elements.indexOf(heading) + 1]!
+      expect([block.props.class, String(body.props.class).split(' ')[0]]).toEqual(['mt-6 first:mt-4', 'mt-1'])
+    }
   })
 
   it('draws no frame around a section, and one small gap above each', async () => {
@@ -596,6 +623,7 @@ describe('study page route', () => {
     '[b](javascript:alert(4)) ![c](javascript:alert(5)) <javascript:alert(6)>', '[d]: javascript:alert(7)\n\n[d]',
     '`<pre>` <svg onload=alert(8)>', '```"><script>\n</code></pre><iframe src=x>\n```',
     'a <kbd> b <img src=y onerror=alert(9) c',
+    '</li></ul><img src=z onerror=alert(11)>',
     '![<img src=y onerror=alert(10)>](y)', '| a |\n| - |\n| b |',
   ].join('\n\n')
   // Every element this page may hold once a pack is open.
@@ -683,6 +711,8 @@ describe('study page route', () => {
     expect(tags.filter((tag) => /^<a\b/.test(tag) && !/href="#(jd-summary|one)"/.test(tag))).toEqual([])
     expect(tags.filter((tag) => /^<[a-z]/i.test(tag) && !ALLOWED.includes(/^<([a-z0-9-]+)/i.exec(tag)![1]!))).toEqual([])
     expect(rendered).toContain('&lt;img src=x onerror=alert(1)&gt;')
+    // The key points were drawn, so the checks above cover them.
+    expect(rendered.split('studyPages.keyPoints</h3>')[1]).toContain('&lt;img src=z onerror=alert(11)&gt;')
   })
 
   it('answers 404 after a session for an unknown, draft or malformed slug, and shows the gate without one', async () => {
