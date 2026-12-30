@@ -52,6 +52,7 @@
 
 ## 8. Open items / status
 
+- Branch feat/study-pack-detail-api / slice PIN 3a: GET /api/study-pages/<slug> serves a published study pack only to a valid interview session, proved by tests/study-pages-api.test.ts. No page calls it and no real pack exists. No merge in this pass.
 - Branch feat/fde-study-shell-summary / slice FDE-6: both FDE pages render the shared study shell and the role summary, which starts closed, checked by tests/fde-jd-summary.test.ts. Nothing checked on an iPhone. No merge in this pass.
 - Branch feat/study-shell-summary / slice C4: added StudyShell and the flat StudyJdSummary, which starts closed, checked by tests/study-core-shell.test.ts. No view uses them yet. No merge in this pass.
 - Branch feat/fde-jd-summary / slice FDE-5: generic FDE role summary strings and builder added, checked by tests/fde-jd-summary.test.ts. No page shows the summary yet. No merge in this pass.
@@ -87,7 +88,6 @@
 - Branch feat/study-pack-schema / slice 2a-schema: schema/study-pack.schema.json holds the closed study-pack field list and rejects unknown fields, proved by tests/study-pack-schema.test.ts. No types or validator yet. No merge in this pass.
 - Branch feat/hub-study-pages-card / slice 1c: hub card study-pages links to /study-pages and hub.studyPagesTitle, hub.studyPagesDesc, and hub.studyPagesCta exist in en.json and vi.json, proved by tests/hub-study-pages-card.test.ts. No merge in this pass.
 - Branch feat/study-pages-menu / slice 1b: /study-pages renders StudyPagesMenu.vue with static entries only, Open links at least 44 px, proved by tests/study-pages-menu-view.test.ts. No merge in this pass.
-- Branch feat/study-pack-detail-api / slice PIN 3a: GET /api/study-pages/<slug> serves a published study pack only to a valid interview session, proved by tests/study-pages-api.test.ts. No page calls it and no real pack exists. No merge in this pass.
 - Branch feat/study-pages-menu-locales / slice 1b-locales: studyPages title, open, empty, and vietnameseOnly keys exist in en.json and vi.json, proved by tests/study-pages-menu-locales.test.ts. No merge in this pass.
 - Branch feat/shared-chrome-contrast / slice 1d-contrast: LocaleToggle active pair is bg-accent-soft text-accent-ink, and --ink-faint is #5f726a light / #8aa399 dark, proved by tests/shared-chrome-contrast.test.ts. No merge in this pass.
 - JD modules fall back to FDE when the index is missing. Edit-mode Delete and Restore controls hand off to the bot: without an action-token issuer, they show a copyable owner command and a plain bot-chat link if configured. Only a verified edit session can list archived modules and deadlines; active lists and search hide them. The web never mutates module data. Bot action deep links, owner-scoped action-token issuance and comparison remain unimplemented; the existing `jd_` token is for job review only.
