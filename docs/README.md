@@ -26,6 +26,7 @@ Design and implementation notes under [specs/](specs/):
 | [specs/2026-12-30-study-pages-core.md](specs/2026-12-30-study-pages-core.md) | Study-pages core module |
 | [specs/2026-12-30-fde-study-pages-move.md](specs/2026-12-30-fde-study-pages-move.md) | FDE move under study pages |
 | [specs/2026-12-30-study-collapsible-sections.md](specs/2026-12-30-study-collapsible-sections.md) | Collapsible study sections |
+| [specs/2026-12-30-study-content-flatten.md](specs/2026-12-30-study-content-flatten.md) | Flat content inside study sections |
 
 ## README screenshots
 

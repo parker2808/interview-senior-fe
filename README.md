@@ -16,6 +16,7 @@ Nuxt app for **Senior Frontend interview prep**: a bilingual knowledge base, a 3
 | [docs/README.md](./docs/README.md) | Index of `docs/` |
 | [docs/LESSONS.md](./docs/LESSONS.md) | Lessons log |
 | [docs/specs/](./docs/specs/) | Feature specs |
+| [Flat content spec](./docs/specs/2026-12-30-study-content-flatten.md) | Target rules for flat content inside study sections |
 
 Agent skills: see [.agents/skills/](.agents/skills/) (`SKILL.md` per skill).
 

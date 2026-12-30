@@ -18,6 +18,7 @@ App Nuxt để **ôn phỏng vấn Senior Frontend**: knowledge base song ngữ,
 | [docs/README.md](./docs/README.md) | Mục lục thư mục `docs/` |
 | [docs/LESSONS.md](./docs/LESSONS.md) | Nhật ký bài học |
 | [docs/specs/](./docs/specs/) | Spec tính năng |
+| [Spec nội dung phẳng](./docs/specs/2026-12-30-study-content-flatten.md) | Quy tắc cần đạt cho nội dung phẳng bên trong các mục ôn tập |
 
 Skill cho agent: xem [.agents/skills/](.agents/skills/) (mỗi skill một `SKILL.md`).
 
