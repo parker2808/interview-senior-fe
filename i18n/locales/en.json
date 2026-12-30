@@ -187,7 +187,11 @@
     "empty": "No study pages yet",
     "vietnameseOnly": "Vietnamese only",
     "roleNeeds": "What the role needs",
-    "pagePurpose": "Purpose of this page"
+    "pagePurpose": "Purpose of this page",
+    "pinTitle": "Enter PIN",
+    "pinHint": "This page uses the same session as Interview Q&A. Enter the 6-digit code to open it.",
+    "wrongCode": "Incorrect PIN.",
+    "notFound": "Study page not found"
   },
   "interview": {
     "title": "Interview Q&A",
