@@ -44,7 +44,7 @@ const SHORTCUT_KEYS = [
   { key: 'k', ctrlKey: false, metaKey: true },
 ]
 
-const STATUS = 307
+const STATUS = 301
 
 const REDIRECTS = [
   { source: '/fde', destination: '/study-pages/fde', statusCode: STATUS },
