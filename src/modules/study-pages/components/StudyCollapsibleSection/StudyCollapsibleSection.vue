@@ -44,7 +44,7 @@ watch(() => route.hash, openForHash, { flush: 'post' })
 
 <template>
   <section :id="id" ref="root" tabindex="-1" :aria-labelledby="`${id}__title`" class="scroll-mt-[calc(var(--app-header-h)+4rem)]">
-    <details ref="disclosure" data-study-section class="group/section" :open="isOpen" @toggle="sync">
+    <details ref="disclosure" data-study-section class="group/section" v-bind="isOpen ? { open: true } : {}" @toggle="sync">
       <summary class="relative isolate flex cursor-pointer select-text list-none flex-wrap before:absolute before:inset-x-0 before:bottom-0 before:-z-10 before:h-full before:min-h-11 active:opacity-60 [&::-webkit-details-marker]:hidden">
         <h2 :id="`${id}__title`" :lang="titleLang" :class="titleClass" class="min-w-0 basis-full break-words pr-7">{{ title }}</h2>
         <slot name="meta" />

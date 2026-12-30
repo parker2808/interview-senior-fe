@@ -6,7 +6,7 @@ import * as Vue from 'vue'
 import { compileScript, parse } from 'vue/compiler-sfc'
 import { renderToString } from 'vue/server-renderer'
 
-// Runs the real component and util under the real Vue runtime with a small fake DOM.
+// Runs the real util, and hydrates the real component's server markup, on a small fake DOM.
 const FILE = 'src/modules/study-pages/components/StudyCollapsibleSection/StudyCollapsibleSection.vue'
 const UTIL = '@/modules/study-pages/utils/study-reveal.util'
 const reveal = () => import('@/modules/study-pages/utils/study-reveal.util')
@@ -75,48 +75,80 @@ const settle = () => new Promise((resolve) => setTimeout(resolve, 0))
 const SECTION = { 'data-study-section': '' }
 let unmount = () => {}
 
-async function mount({ hash = '', tapped = false } = {}) {
-  const route = Vue.reactive({ hash })
-  const host = element('main')
-  const outside = tree('details', { id: 'elsewhere' })
-  const opens: boolean[] = []
-  const errors: unknown[] = []
-  vi.stubGlobal('document', { getElementById: byId([host, outside]) })
-  const remove = (child: Fake) => {
-    child.parentElement?.children.splice(child.parentElement.children.indexOf(child), 1)
-    child.parentElement = null
-  }
-  const view = await load(route)
-  const app = Vue.createRenderer<Fake, Fake>({
-    createElement: element,
-    createText: () => element('#text'),
-    createComment: () => element('#comment'),
-    setText: () => {},
-    setElementText: () => {},
-    parentNode: (child) => child.parentElement,
-    nextSibling: (child) => child.parentElement?.children[child.parentElement.children.indexOf(child) + 1] ?? null,
-    insert(child, parent, anchor) {
-      remove(child)
-      child.parentElement = parent
-      parent.children.splice(anchor ? parent.children.indexOf(anchor) : parent.children.length, 0, child)
-      // a tap that lands before the component is mounted
-      if (tapped && child.tagName === 'DETAILS') child.open = true
-    },
-    remove,
-    patchProp(node, key, _previous, next) {
-      node.props[key] = next
-      if (key === 'open') opens.push((node.open = next))
-    },
-  }).createApp({
-    render: () => Vue.h(view, { id: 'block', title: 'Fictional title' }, { default: () => Vue.h('p', { id: 'inside' }) }),
+// The DOM members Vue hydration touches, on top of a fake element.
+function serverNode(tag: string, data = ''): any {
+  const node: any = element(tag)
+  return Object.defineProperties(node, {
+    nodeType: { value: tag === '#text' ? 3 : tag === '#comment' ? 8 : 1 },
+    data: { value: data },
+    namespaceURI: { value: 'http://www.w3.org/1999/xhtml' },
+    listeners: { value: {} },
+    parentNode: { get: () => node.parentElement },
+    firstChild: { get: () => node.children[0] ?? null },
+    nextSibling: { get: () => node.parentElement?.children[node.parentElement.children.indexOf(node) + 1] ?? null },
+    textContent: { get: (): string => data + node.children.map((child: any) => child.textContent).join('') },
+    hasChildNodes: { value: () => node.children.length > 0 },
+    removeChild: { value: (child: any) => node.children.splice(node.children.indexOf(child), 1) },
+    getAttribute: { value: (name: string) => node.props[name] ?? null },
+    setAttribute: { value: (name: string, value: string) => (node.props[name] = value) },
+    removeAttribute: { value: (name: string) => delete node.props[name] },
+    addEventListener: { value: (type: string, listener: (event: object) => void) => (node.listeners[type] = listener) },
   })
-  app.config.errorHandler = (error) => errors.push(error)
-  app.mount(host)
+}
+
+function parseServer(html: string): Fake {
+  const host = serverNode('main')
+  let parent = host
+  const tokens = /<!--(.*?)-->|<\/[\w-]+>|<([\w-]+)((?:\s+[\w-]+(?:="[^"]*")?)*)>|([^<]+)/g
+  for (const [token, comment, tag, attributes, text] of html.matchAll(tokens)) {
+    if (token.startsWith('</')) {
+      parent = parent.parentElement
+      continue
+    }
+    const node = tag ? serverNode(tag) : comment === undefined ? serverNode('#text', text) : serverNode('#comment', comment)
+    for (const [, name, value] of (attributes ?? '').matchAll(/([\w-]+)(?:="([^"]*)")?/g)) node.props[name!] = (value ?? '').replaceAll('&gt;', '>').replaceAll('&amp;', '&')
+    node.open = 'open' in node.props
+    node.parentElement = parent
+    parent.children.push(node)
+    if (tag) parent = node
+  }
+  return host
+}
+
+// Server render, let `before` act as the browser does before hydration, then hydrate.
+async function hydrate({ hash = '', defaultOpen = undefined as boolean | undefined, before = (_details: Fake) => {} } = {}) {
+  const route = Vue.reactive({ hash })
+  const view = await load(route)
+  const render = () => Vue.h(view, { id: 'block', title: 'Fictional title', defaultOpen }, { default: () => Vue.h('p', { id: 'inside' }) })
+  const host = parseServer(await renderToString(Vue.createSSRApp({ render })))
+  const details: any = walk(host).find((node) => node.tagName === 'DETAILS')!
+  before(details)
+  // every change of `open` from here on
+  const writes: boolean[] = []
+  let open: boolean = details.open
+  Object.defineProperty(details, 'open', { get: () => open, set: (next: boolean) => writes.push((open = next)) })
+  const outside = tree('details', { id: 'elsewhere' })
+  const messages: unknown[] = []
+  vi.stubGlobal('window', {})
+  vi.stubGlobal('HTMLElement', class {})
+  vi.stubGlobal('SVGElement', class {})
+  vi.stubGlobal('document', { getElementById: byId([host, outside]) })
+  vi.spyOn(console, 'warn').mockImplementation((message) => messages.push(message))
+  vi.spyOn(console, 'error').mockImplementation((message) => messages.push(message))
+  const app = Vue.createSSRApp({ render })
+  app.config.errorHandler = (error) => messages.push(error)
+  app.mount(host as unknown as Element)
   unmount = () => app.unmount()
   await settle()
-  const details = walk(host).find((node) => node.tagName === 'DETAILS')!
   const scrolled = () => [...walk(host), outside].flatMap((node) => node.scrolled)
-  return { route, opens, errors, details, outside, scrolled }
+  return { route, details, writes, outside, messages, scrolled }
+}
+
+// What a reader or a fragment does to a details element before the app is running.
+const toggled = (open: boolean) => (details: Fake) => {
+  details.open = open
+  if (open) details.props.open = ''
+  else delete details.props.open
 }
 
 async function markup(props: Record<string, unknown> = {}) {
@@ -131,6 +163,7 @@ describe('study collapsible section', () => {
     unmount()
     unmount = () => {}
     vi.unstubAllGlobals()
+    vi.restoreAllMocks()
   })
 
   it('S1 is a named, focusable section around a closed native disclosure', async () => {
@@ -172,28 +205,39 @@ describe('study collapsible section', () => {
   })
 
   it.each(['#block', '#inside'])('C1 first load on %s opens without scrolling', async (hash) => {
-    const view = await mount({ hash })
-    expect([view.details.open, view.scrolled(), view.errors]).toEqual([true, [], []])
+    const view = await hydrate({ hash })
+    expect([view.details.open, view.scrolled(), view.messages]).toEqual([true, [], []])
   })
 
   it.each(['', '#elsewhere', '#missing', '#%'])('C2 hash "%s" changes nothing', async (hash) => {
-    const view = await mount({ hash })
-    expect([view.details.open, view.outside.open, view.scrolled(), view.errors]).toEqual([false, false, [], []])
+    const view = await hydrate({ hash })
+    expect([view.details.open, view.outside.open, view.scrolled(), view.messages]).toEqual([false, false, [], []])
   })
 
   it('C3 opens for a later hash and reads a toggle back', async () => {
-    const view = await mount()
+    const view = await hydrate()
     view.route.hash = '#inside'
     await settle()
     expect(view.details.open).toBe(true)
-    view.details.props.onToggle()
+    view.writes.length = 0
+    view.details.listeners.toggle?.({})
     await settle()
-    expect(view.opens.at(-1)).toBe(true)
+    expect(view.writes).toEqual([true])
   })
 
-  it('C4 keeps a tap made before mount', async () => {
-    const view = await mount({ tapped: true })
-    expect(view.opens.at(-1)).toBe(true)
+  it('H1 keeps a section opened before hydration and reads it back, without a mismatch', async () => {
+    const view = await hydrate({ before: toggled(true) })
+    expect([view.details.open, view.writes, view.messages]).toEqual([true, [true], []])
+  })
+
+  it('H2 keeps a default-open section closed by the reader before hydration', async () => {
+    const view = await hydrate({ defaultOpen: true, before: toggled(false) })
+    expect([view.details.open, view.writes]).toEqual([false, [false]])
+  })
+
+  it.each([false, true])('H3 leaves an untouched section with defaultOpen %s alone', async (defaultOpen) => {
+    const view = await hydrate({ defaultOpen })
+    expect([view.details.open, view.writes, view.messages]).toEqual([defaultOpen, [], []])
   })
 
   it('U1 openStudyTarget opens ancestors, itself and only the direct child section', async () => {
