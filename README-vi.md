@@ -38,6 +38,7 @@ Skill cho agent: xem [.agents/skills/](.agents/skills/) (mỗi skill một `SKIL
 - **Ô bảng xếp dọc trên trang ôn tĩnh** — trên màn hình rộng từ 640 px trở xuống, mỗi ô của bảng xếp dọc giữ chữ và code đi liền nhau bên cạnh nhãn cột; các quy tắc CSS được kiểm tra bởi `tests/static-page-flat-content.test.ts`.
 - **Menu trang ôn tập** — `/study-pages` liệt kê các trang ôn tĩnh; mỗi trang có nút Mở.
 - **Mở mục trên trang ôn tập** — `src/modules/study-pages/utils/study-reveal.util.ts` mở phần đang che một đích, cuộn tới đích theo id, và mở hoặc đóng tất cả mục ôn; chưa màn nào dùng; được kiểm tra bằng `tests/study-collapsible.test.ts`.
+- **Mục đóng/mở dùng chung của trang ôn tập** — `src/modules/study-pages/components/StudyCollapsibleSection/StudyCollapsibleSection.vue` là mục đóng/mở dùng thẻ sẵn có của trình duyệt, đóng sẵn, tự mở khi có liên kết tới nó hoặc vào bên trong, và có quy tắc in cho nội dung đang đóng; chưa màn nào dùng; được kiểm tra bằng `tests/study-collapsible.test.ts`.
 - **i18n** — `vi` / `en`, không prefix URL; cookie locale
 - **Theme** sáng / tối
 
