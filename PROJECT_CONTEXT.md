@@ -52,6 +52,7 @@
 
 ## 8. Open items / status
 
+- Branch feat/study-collapsible-section / slice K1b: added the shared collapsible study section, which starts closed, checked by tests/study-collapsible.test.ts. No view uses it yet. Nothing checked on an iPhone. No merge in this pass.
 - Branch feat/study-reveal-util / slice K1a: added the study section reveal util, checked by tests/study-collapsible.test.ts. No view uses it yet. No merge in this pass.
 - Branch fix/static-page-table-cells / slice FL1b: stacked table cells on the static study page keep text and inline code together at 640 px and narrower (CSS only); checked by tests/static-page-flat-content.test.ts. Nothing checked on an iPhone. No merge in this pass.
 - Branch fix/static-page-flat-sections / slice FL1: content inside the numbered sections of the static study page is flat (CSS only); checked by tests/static-page-flat-content.test.ts. Nothing checked on an iPhone. No merge in this pass.
@@ -99,6 +100,7 @@
 - (uncertain) anything not confirmed by Parker is listed here before acting on it.
 
 ## 9. Changelog
+- 2026-12-30: Slice K1b — added the collapsible study section and its tests; READMEs and this context updated. No merge in this pass.
 - 2026-12-30: Slice K1a — added the study section reveal util and its test; READMEs and this context updated. No merge in this pass.
 - 2026-12-30: Slice FL1b — kept stacked table cell content together on the static study page; README EN/VI, test and this context updated. No merge in this pass.
 - 2026-12-30: Slice FL1 — flattened content inside the sections of the static study page; README EN/VI, test and this context updated. No merge in this pass.
