@@ -22,6 +22,7 @@ const TOC = 'src/modules/study-pages/components/StudyToc/StudyToc.vue'
 const SUMMARY = 'src/modules/study-pages/components/StudyJdSummary/StudyJdSummary.vue'
 const LESSON = 'src/modules/study-pages/components/StudySection/StudySection.vue'
 const POINTS = 'src/modules/study-pages/components/KeyPoints/KeyPoints.vue'
+const MISTAKES = 'src/modules/study-pages/components/CommonMistakes/CommonMistakes.vue'
 const vue = (component: unknown) => ({ __esModule: true, default: component })
 
 /** `import.meta` cannot run here, so the two flags become the `__server__` global. */
@@ -61,6 +62,8 @@ function loadView(loader: unknown) {
       '@/modules/study-pages/utils/study-markdown.util': markdown,
       '@/modules/study-pages/components/KeyPoints/KeyPoints.vue':
         vue(load(POINTS, { '@/modules/study-pages/utils/study-markdown.util': markdown })),
+      '@/modules/study-pages/components/CommonMistakes/CommonMistakes.vue':
+        vue(load(MISTAKES, { '@/modules/study-pages/utils/study-markdown.util': markdown })),
     })),
     '@/modules/study-pages/components/StudyShell/StudyShell.vue': vue(shell),
     '@/modules/study-pages/components/StudyToc/StudyToc.vue':
@@ -564,15 +567,15 @@ describe('study page role summary', () => {
 })
 
 describe('study page lessons', () => {
-  const FULL = { id: 'full', priority: 'P0', title: localized('Full'), summary: localized('In **short**'), explanation: localized('At `length`'), keyPoints: [localized('Keep **one**'), localized('Then `two`')] }
+  const FULL = { id: 'full', priority: 'P0', title: localized('Full'), summary: localized('In **short**'), explanation: localized('At `length`'), keyPoints: [localized('Keep **one**'), localized('Then `two`')], commonMistakes: [localized('Not **this**'), localized('Nor `that`')] }
   const chips = () => byTag('SPAN').filter((node) => 'data-mark' in node.props)
   beforeEach(() => { packed = () => ({ ...PACK(), sections: [FULL, ...PACK().sections] }) })
 
-  it('shows the priority, then summary, explanation and key points under their headings, as safe markdown', async () => {
+  it('shows the priority, then summary, explanation and both lists under their headings, as safe markdown', async () => {
     await open('ready')
     expect(chips().map((node) => [node.text, node.parentElement!.tagName])).toEqual([['P0', 'SUMMARY']])
     expect(text('H2')).toEqual(['Full', 'Title one', 'Title two'])
-    expect(text('H3')).toEqual(['studyPages.summary', 'studyPages.explanation', 'studyPages.keyPoints', 'studyPages.summary', 'studyPages.summary'])
+    expect(text('H3')).toEqual(['studyPages.summary', 'studyPages.explanation', 'studyPages.keyPoints', 'studyPages.commonMistakes', 'studyPages.summary', 'studyPages.summary'])
     expect(markup().slice(0, 2)).toEqual(['<p>In <strong>short</strong></p>\n', '<p>At <code>length</code></p>\n'])
     for (const heading of byTag('H3')) expect(heading.props.class).toBe(studyClass.STUDY_BLOCK_HEADING_CLASS)
     locale.value = 'vi'
@@ -580,18 +583,32 @@ describe('study page lessons', () => {
     expect(markup()[1]).toBe('<p>At <code>length</code> (vi)</p>\n')
   })
 
-  it('lists the key points one item each, in the chosen language, and takes them off with the pack', async () => {
+  it('lists key points and mistakes one item each, in the chosen language, and takes them off with the pack', async () => {
     await open('ready')
     const inside = (id: string, tag: string) => byId(id)!.all().filter((node) => node.tagName === tag)
     const points = () => inside('full', 'LI').map((node) => [node.parentElement!.tagName, node.props.innerHTML])
-    expect(points()).toEqual([['UL', '<p>Keep <strong>one</strong></p>\n'], ['UL', '<p>Then <code>two</code></p>\n']])
-    // A section with no key points gets no list.
+    expect(points()).toEqual([['UL', '<p>Keep <strong>one</strong></p>\n'], ['UL', '<p>Then <code>two</code></p>\n'], ['UL', '<p>Not <strong>this</strong></p>\n'], ['UL', '<p>Nor <code>that</code></p>\n']])
+    // A section with neither gets no list.
     expect(inside('one', 'UL')).toEqual([])
     locale.value = 'vi'
     await settle()
     expect(points()[0]).toEqual(['UL', '<p>Keep <strong>one</strong> (vi)</p>\n'])
     await become('expired')
     expect([byTag('UL'), markup()]).toEqual([[], []])
+  })
+
+  it('shows each list under its own heading, and only when it has items', async () => {
+    packed = () => ({ ...PACK(), sections: [
+      { id: 'points', title: localized('Points'), keyPoints: [localized('Only point')] },
+      { id: 'mistakes', title: localized('Mistakes'), commonMistakes: [localized('Only mistake')] },
+    ] })
+    await open('ready')
+    const shown = (id: string) => byId(id)!.all().flatMap((node) =>
+      node.tagName === 'H3' ? [node.text] : node.tagName === 'LI' ? [node.props.innerHTML] : [])
+    expect([shown('points'), shown('mistakes')]).toEqual([
+      ['studyPages.keyPoints', '<p>Only point</p>\n'],
+      ['studyPages.commonMistakes', '<p>Only mistake</p>\n'],
+    ])
   })
 
   it('draws no frame around a block, with one gap above its heading and a small one under it', async () => {
@@ -658,7 +675,7 @@ describe('study page route', () => {
       useStorage: () => ({ getItem: async (rel: string) => (rel === 'study-packs/index.json'
         ? [{ slug: 'alpha', status: 'published' }, { slug: 'draft', status: 'draft' }]
         : { slug: rel.split('/')[1], status: 'published', title: localized(written), sections: ['jd-summary', 'one'].map((id) => ({
-          id, priority: written, title: localized(written), summary: localized(written), explanation: localized(written), keyPoints: [localized(written)],
+          id, priority: written, title: localized(written), summary: localized(written), explanation: localized(written), keyPoints: [localized(written)], commonMistakes: [localized(written)],
         })) }) }),
       defineEventHandler: (handler: unknown) => handler,
       getRouterParam: (event: { slug: string }) => event.slug,
@@ -711,8 +728,10 @@ describe('study page route', () => {
     expect(tags.filter((tag) => /^<a\b/.test(tag) && !/href="#(jd-summary|one)"/.test(tag))).toEqual([])
     expect(tags.filter((tag) => /^<[a-z]/i.test(tag) && !ALLOWED.includes(/^<([a-z0-9-]+)/i.exec(tag)![1]!))).toEqual([])
     expect(rendered).toContain('&lt;img src=x onerror=alert(1)&gt;')
-    // The key points were drawn, so the checks above cover them.
-    expect(rendered.split('studyPages.keyPoints</h3>')[1]).toContain('&lt;img src=z onerror=alert(11)&gt;')
+    // Both lists were drawn, so the checks above cover them.
+    const [points, mistakes] = rendered.split('studyPages.keyPoints</h3>')[1]!.split('studyPages.commonMistakes</h3>')
+    expect(points).toContain('&lt;img src=z onerror=alert(11)&gt;')
+    expect(mistakes).toContain('&lt;img src=z onerror=alert(11)&gt;')
   })
 
   it('answers 404 after a session for an unknown, draft or malformed slug, and shows the gate without one', async () => {

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CommonMistakes from '@/modules/study-pages/components/CommonMistakes/CommonMistakes.vue'
 import KeyPoints from '@/modules/study-pages/components/KeyPoints/KeyPoints.vue'
 import type { StudySectionView } from '@/modules/study-pages/types/entities/study-section-view.type'
 import { STUDY_BLOCK_HEADING_CLASS } from '@/modules/study-pages/utils/study-class.util'
@@ -29,5 +30,9 @@ const blocks = computed(() => [
   <div v-if="section.keyPoints.length" class="mt-6 first:mt-4">
     <h3 :class="STUDY_BLOCK_HEADING_CLASS">{{ t('studyPages.keyPoints') }}</h3>
     <div :class="MARKDOWN_CLASS"><KeyPoints :items="section.keyPoints" /></div>
+  </div>
+  <div v-if="section.commonMistakes.length" class="mt-6 first:mt-4">
+    <h3 :class="STUDY_BLOCK_HEADING_CLASS">{{ t('studyPages.commonMistakes') }}</h3>
+    <div :class="MARKDOWN_CLASS"><CommonMistakes :items="section.commonMistakes" /></div>
   </div>
 </template>
