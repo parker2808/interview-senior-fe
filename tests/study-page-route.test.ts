@@ -20,6 +20,7 @@ const GATE = 'src/modules/interview-qa/components/InterviewPinGate/InterviewPinG
 const SECTION = 'src/modules/study-pages/components/StudyCollapsibleSection/StudyCollapsibleSection.vue'
 const TOC = 'src/modules/study-pages/components/StudyToc/StudyToc.vue'
 const SUMMARY = 'src/modules/study-pages/components/StudyJdSummary/StudyJdSummary.vue'
+const LESSON = 'src/modules/study-pages/components/StudySection/StudySection.vue'
 const vue = (component: unknown) => ({ __esModule: true, default: component })
 
 /** `import.meta` cannot run here, so the two flags become the `__server__` global. */
@@ -54,6 +55,10 @@ function loadView(loader: unknown) {
       '@/modules/study-pages/utils/study-markdown.util': markdown,
     })),
     '@/modules/study-pages/utils/study-pack-mapping.util': mapping,
+    '@/modules/study-pages/components/StudySection/StudySection.vue': vue(load(LESSON, {
+      '@/modules/study-pages/utils/study-class.util': studyClass,
+      '@/modules/study-pages/utils/study-markdown.util': markdown,
+    })),
     '@/modules/study-pages/components/StudyShell/StudyShell.vue': vue(shell),
     '@/modules/study-pages/components/StudyToc/StudyToc.vue':
       vue(load(TOC, { '@/modules/study-pages/utils/study-reveal.util': reveal })),
@@ -250,10 +255,10 @@ describe('study page screen', () => {
     await open('ready')
     expect([text('H1'), text('H2'), byTag('FORM')]).toEqual([['Pack'], ['Title one', 'Title two'], []])
     expect(byTag('DETAILS').map((node) => node.props.open)).toEqual([undefined, undefined])
-    expect([byId('one')?.tagName, byId('two')?.tagName, text('P')]).toEqual(['SECTION', 'SECTION', ['About one', 'About two']])
+    expect([byId('one')?.tagName, byId('two')?.tagName, markup()]).toEqual(['SECTION', 'SECTION', ['<p>About one</p>\n', '<p>About two</p>\n']])
     locale.value = 'vi'
     await settle()
-    expect([text('H1'), text('H2')[0], text('P')[0]]).toEqual([['Pack (vi)'], 'Title one (vi)', 'About one (vi)'])
+    expect([text('H1'), text('H2')[0], markup()[0]]).toEqual([['Pack (vi)'], 'Title one (vi)', '<p>About one (vi)</p>\n'])
   })
 
   it('takes the pack off the screen when the session ends, with a way back to the PIN', async () => {
@@ -510,18 +515,17 @@ describe('study page role summary', () => {
     expect(order.indexOf(byTag('H1')[0]!)).toBeLessThan(order.indexOf(byId('jd-summary')!))
     expect(order.indexOf(byId('jd-summary')!)).toBeLessThan(order.indexOf(byTag('NAV')[0]!))
     expect(text('H2')).toEqual(['studyPages.roleNeeds', 'studyPages.pagePurpose', 'Title one', 'Title two'])
-    expect(markup()).toEqual(['<p>The role</p>\n', '<p>Need</p>\n', '<p>Aim <strong>high</strong></p>\n'])
+    expect(markup().slice(0, 3)).toEqual(['<p>The role</p>\n', '<p>Need</p>\n', '<p>Aim <strong>high</strong></p>\n'])
     expect(text('A')[0]).toBe('Job') // the contents list still names the section
     locale.value = 'vi'
     await settle()
-    expect(markup()).toEqual(['<p>The role (vi)</p>\n', '<p>Need (vi)</p>\n', '<p>Aim <strong>high</strong> (vi)</p>\n'])
-    expect(text('P')).toEqual(['About one (vi)', 'About two (vi)'])
+    expect(markup()).toEqual(['<p>The role (vi)</p>\n', '<p>Need (vi)</p>\n', '<p>Aim <strong>high</strong> (vi)</p>\n', '<p>About one (vi)</p>\n', '<p>About two (vi)</p>\n'])
   })
 
   it('leaves a jd-summary that is not first as a lesson, with no summary', async () => {
     packed = () => ({ ...PACK(), sections: [...PACK().sections, JD] })
     await open('ready')
-    expect([ids(), text('H2').at(-1), markup()]).toEqual([['one', 'two', 'jd-summary'], 'Job', []])
+    expect([ids(), text('H2'), markup().length]).toEqual([['one', 'two', 'jd-summary'], ['Title one', 'Title two', 'Job'], 4])
   })
 
   it('opens and focuses the summary from the list and from the address, and watches it', async () => {
@@ -552,6 +556,32 @@ describe('study page role summary', () => {
       await open('ready')
       await become(state)
       expect([Boolean(byId('jd-summary')), markup()], state).toEqual([false, []])
+    }
+  })
+})
+
+describe('study page lessons', () => {
+  const FULL = { id: 'full', priority: 'P0', title: localized('Full'), summary: localized('In **short**'), explanation: localized('At `length`') }
+  const chips = () => byTag('SPAN').filter((node) => 'data-mark' in node.props)
+  beforeEach(() => { packed = () => ({ ...PACK(), sections: [FULL, ...PACK().sections] }) })
+
+  it('shows the priority, then summary and explanation under their headings, as safe markdown', async () => {
+    await open('ready')
+    expect(chips().map((node) => [node.text, node.parentElement!.tagName])).toEqual([['P0', 'SUMMARY']])
+    expect(text('H2')).toEqual(['Full', 'Title one', 'Title two'])
+    expect(text('H3')).toEqual(['studyPages.summary', 'studyPages.explanation', 'studyPages.summary', 'studyPages.summary'])
+    expect(markup().slice(0, 2)).toEqual(['<p>In <strong>short</strong></p>\n', '<p>At <code>length</code></p>\n'])
+    for (const heading of byTag('H3')) expect(heading.props.class).toBe(studyClass.STUDY_BLOCK_HEADING_CLASS)
+    locale.value = 'vi'
+    await settle()
+    expect(markup()[1]).toBe('<p>At <code>length</code> (vi)</p>\n')
+  })
+
+  it('draws no frame around a section, and one small gap above each', async () => {
+    await open('ready')
+    for (const section of byTag('SECTION')) {
+      expect(String(section.props.class)).not.toMatch(/border|bg-|rounded|shadow|ring|(^| )p-/)
+      expect(String(section.props.class).split(' ').filter((name) => /^m[tby]-/.test(name))).toEqual(['mt-4'])
     }
   })
 })

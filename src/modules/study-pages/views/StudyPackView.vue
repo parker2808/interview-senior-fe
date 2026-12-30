@@ -3,6 +3,7 @@ import { contentLang, pickLocale } from '@/modules/content/utils/pick-locale.uti
 import InterviewPinGate from '@/modules/interview-qa/components/InterviewPinGate/InterviewPinGate.vue'
 import StudyCollapsibleSection from '@/modules/study-pages/components/StudyCollapsibleSection/StudyCollapsibleSection.vue'
 import StudyJdSummary from '@/modules/study-pages/components/StudyJdSummary/StudyJdSummary.vue'
+import StudySection from '@/modules/study-pages/components/StudySection/StudySection.vue'
 import StudyShell from '@/modules/study-pages/components/StudyShell/StudyShell.vue'
 import StudyToc from '@/modules/study-pages/components/StudyToc/StudyToc.vue'
 import { useStudyPack } from '@/modules/study-pages/composables/use-study-pack.composable'
@@ -180,9 +181,12 @@ const BUTTON =
               :id="section.id"
               :key="section.id"
               :title="section.title"
-              class="mt-4 rounded-2xl border border-line bg-surface-elevated p-4"
+              class="mt-4"
             >
-              <p class="mt-2 break-words text-ink-muted">{{ section.summary }}</p>
+              <template #meta>
+                <span v-if="section.priority" data-mark class="mt-1 rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-semibold text-accent-ink">{{ section.priority }}</span>
+              </template>
+              <StudySection :section="section" />
             </StudyCollapsibleSection>
             <!-- On screen only at the end of the page. -->
             <div ref="end" aria-hidden="true" class="h-px" />
