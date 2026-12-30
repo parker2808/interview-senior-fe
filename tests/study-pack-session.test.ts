@@ -1,3 +1,4 @@
+import { setMaxListeners } from 'node:events'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as Vue from 'vue'
 import { useStudyPack } from '@/modules/study-pages/composables/use-study-pack.composable'
@@ -20,6 +21,7 @@ const ROUTES: [string, () => Promise<any>][] = [
 
 let sent: string[], jar: Map<string, string>, stored: Map<string, string>, states: Map<string, Vue.Ref>
 let mounted: Array<() => unknown>, crossed: boolean, held: Promise<void> | undefined
+let unmounted: Array<() => unknown>, doc: EventTarget & { visibilityState: string }, win: EventTarget
 
 async function $fetch(url: string, opts: any = {}) {
   const method = opts.method ?? 'GET'
@@ -57,6 +59,21 @@ async function open(slug?: string) {
   return study
 }
 const shown = (study: Awaited<ReturnType<typeof start>>) => [study.state.value, study.pack.value?.slug ?? null]
+const signOut = () => { jar.clear(); stored.clear() }
+async function fire(target: EventTarget, type: string, detail: object = {}) {
+  target.dispatchEvent(Object.assign(new Event(type), detail))
+  await settle()
+}
+const comeBack = () => fire(doc, 'visibilitychange')
+const storageChange = (newValue: string | null, key = 'sf_interview_token') => fire(win, 'storage', { key, newValue })
+function unmount() {
+  for (const hook of unmounted.splice(0)) hook()
+}
+function hold() {
+  let release!: () => void
+  held = new Promise((resolve) => { release = resolve })
+  return async () => { release(); await settle() }
+}
 async function signIn() {
   const data: any = await $fetch('/api/auth/interview', { method: 'POST', body: { passcode: PIN } })
   stored.set('sf_interview_token', data.token)
@@ -65,13 +82,17 @@ async function signIn() {
 
 beforeEach(() => {
   sent = []; jar = new Map(); stored = new Map(); states = new Map(); mounted = []; held = undefined
-  content.broken = false
+  content.broken = false; unmounted = []
+  doc = Object.assign(new EventTarget(), { visibilityState: 'visible' }); win = new EventTarget()
+  setMaxListeners(0, doc, win) // many cases open packs and never unmount them
   vi.stubEnv('INTERVIEW_PASSCODE', PIN)
   const globals = {
     $fetch, computed: Vue.computed, useRequestFetch: () => $fetch, useI18n: () => ({ t: (key: string) => key }),
     useState: (key: string, init: () => unknown) => states.get(key) ?? states.set(key, Vue.ref(init())).get(key),
     // A hook counts only when it is registered before the first await.
     onMounted: (hook: () => unknown) => { if (!crossed) mounted.push(hook) },
+    onUnmounted: (hook: () => unknown) => { if (!crossed) unmounted.push(hook) },
+    document: doc, window: win,
     useAsyncData: async (_: string, handler: () => Promise<unknown>) => {
       await null
       crossed = true
@@ -177,5 +198,154 @@ describe('study pack unlock', () => {
     await alpha.submitPasscode('000000')
     expect([alpha.unlockError.value, beta.unlockError.value]).toEqual(['auth.wrongCode', ''])
     expect((await open()).unlockError.value).toBe('')
+  })
+})
+
+describe('study pack session end', () => {
+  it('drops the pack when a return to the page finds no session, until the PIN is asked for', async () => {
+    for (const back of [comeBack, () => fire(win, 'pageshow', { persisted: true })]) {
+      await signIn()
+      const study = await open()
+      signOut()
+      sent.length = 0
+      doc.visibilityState = 'hidden'
+      await comeBack()
+      await fire(win, 'pageshow', { persisted: false })
+      await storageChange(null, 'other')
+      expect([sent, ...shown(study)]).toEqual([[], 'ready', 'alpha'])
+      doc.visibilityState = 'visible'
+      await back()
+      expect([sent, ...shown(study)]).toEqual([['GET /api/study-pages/alpha 401'], 'expired', null])
+      await back()
+      expect(shown(study)).toEqual(['expired', null])
+      study.askPin()
+      expect(shown(study)).toEqual(['locked', null])
+      unmount()
+    }
+  })
+
+  it('hides the pack at once when the stored token is removed, without asking the server', async () => {
+    await signIn()
+    const study = await open()
+    sent.length = 0
+    await storageChange('fictional')
+    expect([sent, ...shown(study)]).toEqual([[], 'ready', 'alpha'])
+    stored.clear()
+    await storageChange(null)
+    expect([sent, ...shown(study), jar.size]).toEqual([[], 'expired', null, 1])
+    await comeBack()
+    expect(shown(study)).toEqual(['expired', null])
+  })
+
+  it('stays ended while no token is stored, and opens again after an unlock elsewhere', async () => {
+    const study = await open()
+    await signIn()
+    stored.clear()
+    await comeBack()
+    expect(shown(study)).toEqual(['ready', 'alpha'])
+    await storageChange(null)
+    sent.length = 0
+    await comeBack()
+    await fire(win, 'pageshow', { persisted: true })
+    expect([sent, ...shown(study)]).toEqual([Array(2).fill('GET /api/study-pages/alpha 200'), 'expired', null])
+    await signIn()
+    await comeBack()
+    expect(shown(study)).toEqual(['ready', 'alpha'])
+    stored.clear()
+    await storageChange(null)
+    vi.stubEnv('INTERVIEW_PASSCODE', 'abc')
+    await comeBack()
+    expect(shown(study)).toEqual(['unconfigured', null])
+  })
+
+  it('leaves a screen without a pack as it is when the token is removed', async () => {
+    await signIn()
+    const missing = await open('nope')
+    content.broken = true
+    const failed = await open()
+    content.broken = false
+    vi.stubEnv('INTERVIEW_PASSCODE', 'abc')
+    const unset = await open()
+    await storageChange(null)
+    expect([missing, failed, unset].map((study) => study.state.value)).toEqual(['missing', 'error', 'unconfigured'])
+  })
+
+  it('keeps what is shown when a recheck fails, and follows the answers it gets', async () => {
+    const study = await open()
+    expect(await study.submitPasscode('000000')).toBe(false)
+    await comeBack()
+    await storageChange(null)
+    expect([study.unlockError.value, ...shown(study)]).toEqual(['auth.wrongCode', 'locked', null])
+    await signIn()
+    await comeBack()
+    expect(shown(study)).toEqual(['ready', 'alpha'])
+    content.broken = true
+    await comeBack()
+    expect(shown(study)).toEqual(['ready', 'alpha'])
+    content.broken = false
+    signOut()
+    await comeBack()
+    study.askPin()
+    expect([study.unlockError.value, ...shown(study)]).toEqual(['', 'locked', null])
+    await signIn()
+    await comeBack()
+    vi.stubEnv('INTERVIEW_PASSCODE', 'abc')
+    await comeBack()
+    expect(shown(study)).toEqual(['unconfigured', null])
+  })
+
+  it('drops an older answer after a newer one, a removed token or an unlock', async () => {
+    await signIn()
+    const study = await open()
+    let release = hold()
+    await comeBack()
+    held = undefined
+    jar.clear()
+    stored.set('sf_interview_token', 'stale') // ran out, and still stored
+    await comeBack()
+    await release()
+    expect(shown(study)).toEqual(['expired', null])
+    await signIn()
+    await comeBack()
+    release = hold()
+    await comeBack()
+    held = undefined
+    signOut()
+    await storageChange(null)
+    await release()
+    expect(shown(study)).toEqual(['expired', null])
+    study.askPin()
+    release = hold()
+    await comeBack()
+    held = undefined
+    await study.submitPasscode(PIN)
+    await release()
+    expect(shown(study)).toEqual(['ready', 'alpha'])
+    signOut()
+    const gated = await open()
+    await signIn()
+    release = hold()
+    await comeBack()
+    held = undefined
+    stored.clear()
+    await storageChange(null)
+    await release()
+    expect(shown(gated)).toEqual(['locked', null])
+  })
+
+  it('takes no answer and sends no request after unmount', async () => {
+    await signIn()
+    const study = await open()
+    signOut()
+    const release = hold()
+    await comeBack()
+    held = undefined
+    unmount()
+    await release()
+    sent.length = 0
+    await comeBack()
+    await fire(win, 'pageshow', { persisted: true })
+    await storageChange(null)
+    expect([sent, ...shown(study)]).toEqual([[], 'ready', 'alpha'])
   })
 })
