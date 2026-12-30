@@ -1,14 +1,16 @@
 #!/usr/bin/env node
 /**
- * Builds the app with fictional canary study packs and fails if pack text reaches the public files.
+ * Builds the app with fictional canary study packs and fails if pack text can be read without the PIN.
  * Usage: node scripts/check-study-lock.mjs [--content <dir>]   (--root <dir> is for the test)
  * The build runs in a temporary copy of the repo, so this checkout's content and output stay as they are.
  */
-import { spawnSync } from 'node:child_process'
+import { fork, spawnSync } from 'node:child_process'
+import { randomInt } from 'node:crypto'
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
+import http from 'node:http'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const self = fileURLToPath(import.meta.url)
 const PUB = 'zz-lock-canary'
@@ -16,6 +18,7 @@ const DRAFT = 'zz-lock-canary-draft'
 const MIN = 16 // shorter pack texts are too common to tell apart from public text
 const MARK = /^\s*(?:(?:[-+]|\d+[.)])\s+|>\s*)+/ // list and quote marks do not reach the page
 const ENTITY = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" }
+const NO_STORAGE = ['/api/progress', '/api/practice/progress'] // they answer 503 without a storage token
 
 const read = (file) => readFileSync(file, 'utf8')
 const json = (file) => JSON.parse(read(file))
@@ -58,7 +61,7 @@ function writeTree(content, tree, fixture) {
   put('study-topics/zz-lock-topic.json', { ...topic, id: 'zz-lock-topic' })
 }
 
-/** Every pack and topic text that must stay behind the PIN. */
+/** Every pack and topic text that must stay behind the PIN, and what each published pack may show. */
 function secretsIn(tree, locales) {
   const packs = readdirSync(path.join(tree, 'study-packs'), { withFileTypes: true }).filter((entry) => entry.isDirectory())
     .map((entry) => json(path.join(tree, 'study-packs', entry.name, 'pack.json')))
@@ -86,7 +89,31 @@ function secretsIn(tree, locales) {
   }
   for (const pack of packs) add(pack.slug, pack, `study-packs/${pack.slug} $`)
   for (const topic of topics) add(`topic:${topic.id}`, topic, `study-topics/${topic.id} $`)
-  return { list, packs: packs.length }
+  const own = (pack) => new Set([pack.slug, ...(pack.sharedTopicRefs ?? []).map((id) => `topic:${id}`)])
+  const rows = [...packs.flatMap((pack) => [...(pack.sections ?? []), ...(pack.checklist ?? [])]), ...topics]
+  const ids = [...packs.map((pack) => pack.slug), ...rows.map((row) => row.id)].filter(Boolean)
+  return { list, allow: new Map(published.map((pack) => [pack.slug, own(pack)])), packs: packs.length, ids }
+}
+
+/** An address for every page and API file, so a new route is checked without editing this script. */
+function addresses(root, ids) {
+  const known = [...new Set([...ids, 'zz-none'])]
+  const samples = { slug: known, id: known, path: known, name: known, n: ['1', ...known], lang: ['en', 'vi', ...known] }
+  const urls = new Set(['/zz-none'])
+  for (const [dir, prefix] of [['pages', ''], ['server/api', '/api'], ['server/routes', '']]) {
+    for (const file of walk(path.join(root, dir))) {
+      let list = [`${prefix}/${file.replace(/(\.get|\.post)?\.(vue|ts)$/, '')}`.replace(/\/index$/, '') || '/']
+      const parts = [...file.matchAll(/\[([^\]]+)\]/g)]
+      for (const [token, name] of parts) {
+        if (!samples[name]) throw new Error(`no sample value for ${token} in ${dir}/${file}`)
+        // Next to another part [lang] keeps the two languages, or the requests would be the ids squared.
+        const values = name === 'lang' && parts.length > 1 ? ['en', 'vi'] : samples[name]
+        list = list.flatMap((url) => values.map((value) => url.replace(token, value)))
+      }
+      for (const url of list) urls.add(url)
+    }
+  }
+  return [...urls]
 }
 
 function build(root, work, tree) {
@@ -100,6 +127,7 @@ function build(root, work, tree) {
 async function main(args) {
   const temp = realpathSync(mkdtempSync(path.join(tmpdir(), 'study-lock-')))
   const problems = new Set()
+  let server
   try {
     const given = {}
     for (let i = 0; i < args.length; i += 2) {
@@ -113,11 +141,16 @@ async function main(args) {
     writeTree(given.content ?? path.join(root, '.data/content'), tree, path.join(root, 'tests/fixtures/study-packs/leak/pack.json'))
     build(root, work, tree)
 
-    const { list, packs } = secretsIn(tree, path.join(root, 'i18n/locales'))
-    const scan = (where, raw) => {
+    const { list, allow, packs, ids } = secretsIn(tree, path.join(root, 'i18n/locales'))
+    /** Reports the first text that may not be here; true when any pack text is here. */
+    const scan = (where, raw, may) => {
       const hay = plain(raw)
-      const leak = list.find((secret) => hay.includes(secret.text))
+      const found = list.filter((secret) => hay.includes(secret.text))
+      // Text that an allowed owner also holds tells this visitor nothing new.
+      const mine = list.filter((secret) => may?.has(secret.owner))
+      const leak = found.find((secret) => !may?.has(secret.owner) && !mine.some((own) => own.text.includes(secret.text)))
       if (leak) problems.add(`${where} holds pack text (${leak.at})`)
+      return found.length > 0
     }
 
     const output = path.join(work, '.vercel/output')
@@ -141,15 +174,62 @@ async function main(args) {
       }
     }
 
-    // The canary must be in the built server's own content, or finding nothing above means nothing.
-    const packed = path.join(output, `functions/__fallback.func/.data/content/study-packs/${PUB}/pack.json`)
-    if (!existsSync(packed)) problems.add('the build did not take the canary pack, so this run proves nothing')
+    const config = path.join(root, 'nuxt.config.ts')
+    const handlers = existsSync(config) && /serverHandlers|addServerHandler|handlers\s*:/i.test(read(config))
+    if (handlers || walk(path.join(root, 'server/middleware')).length) {
+      problems.add('server middleware or config handlers can answer addresses this check does not ask for')
+    }
+
+    // The built server, with made-up PINs and no other setting from this shell.
+    const pins = { INTERVIEW_PASSCODE: String(randomInt(100000, 1000000)), EDIT_PASSCODE: String(randomInt(100000, 1000000)) }
+    server = fork(self, ['--serve'], { cwd: path.join(output, 'functions/__fallback.func'), env: { PATH: process.env.PATH, ...pins }, stdio: ['ignore', 'ignore', 'inherit', 'ipc'] })
+    const port = await new Promise((resolve, reject) => {
+      server.once('message', resolve)
+      server.once('exit', () => reject(new Error('the built server did not start')))
+    })
+    const at = `http://127.0.0.1:${port}`
+    const login = async (kind, passcode) => {
+      const res = await fetch(`${at}/api/auth/${kind}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ passcode }) })
+      const { token } = await res.json()
+      if (!token) throw new Error(`the ${kind} PIN login gave no token`)
+      return token
+    }
+    const visitors = [
+      ['no session', 'sf_locale=vi'],
+      ['no session, English', 'sf_locale=en'],
+      ['edit session only', `sf_edit_session=${await login('edit', pins.EDIT_PASSCODE)}; sf_interview_session=forged`],
+      ['signed in', `sf_interview_session=${await login('interview', pins.INTERVIEW_PASSCODE)}`],
+      ['no session, after sign-in', 'sf_locale=vi'], // nothing the server kept may come out
+    ]
+    const kb = json(path.join(tree, 'knowledge-base/index.json')).docs ?? []
+    const urls = addresses(root, [...ids, ...kb.slice(0, 1).map((doc) => doc.slug)])
+    const served = new Set()
+    for (const [who, cookie] of visitors) {
+      for (const url of urls) {
+        const res = await fetch(`${at}${url}?q=zqlea`, { headers: { cookie }, redirect: 'manual', signal: AbortSignal.timeout(30000) })
+        const body = await res.text()
+        const where = `${url} (${who}, ${res.status})`
+        // Only a signed-in visitor, and only on that pack's own page and API, may get pack text.
+        const may = who === 'signed in' ? allow.get(url.match(/^(?:\/api)?\/study-pages\/([^/]+)$/)?.[1]) : undefined
+        if (res.status >= 500 && !(res.status === 503 && NO_STORAGE.includes(url))) problems.add(`${where}: server error, so it was not checked`)
+        const head = body.slice(0, body.indexOf('</head>') + 1)
+        scan(`${where} <head>`, head)
+        if (plain(head).includes('zqopen')) problems.add(`${where} <head> holds pack text (public fields in page metadata)`)
+        const holds = scan(where, `${res.statusText}\n${[...res.headers].join('\n')}\n${body}`, may)
+        if (may && holds && res.headers.get('cache-control') !== 'private, no-store') problems.add(`${where}: pack text may be stored by a cache`)
+        if (may && body.includes('zqleak-pub') && body.includes('zqleak-topic')) served.add(url)
+      }
+    }
+    for (const url of [`/study-pages/${PUB}`, `/api/study-pages/${PUB}`]) {
+      if (!served.has(url)) problems.add(`${url}: signing in did not show the canary pack and its topic, so this run proves nothing`)
+    }
     if (!problems.size) {
-      console.log(`study lock: PASS, public files only (${packs} packs, ${files.length} public files)`)
+      console.log(`study lock: PASS (${packs} packs, ${files.length} public files, ${urls.length} addresses x ${visitors.length} visitors)`)
     }
   } catch (error) {
     problems.add(error.message)
   } finally {
+    server?.kill()
     rmSync(temp, { recursive: true, force: true })
   }
   for (const problem of [...problems].slice(0, 30)) console.error(`study lock: ${problem}`)
@@ -157,4 +237,10 @@ async function main(args) {
   return problems.size ? 1 : 0
 }
 
-process.exitCode = await main(process.argv.slice(2))
+if (process.argv[2] === '--serve') {
+  process.on('disconnect', () => process.exit(0)) // the run that started this server is gone
+  const { default: handler } = await import(pathToFileURL(path.resolve('index.mjs')).href)
+  const server = http.createServer(handler).listen(0, '127.0.0.1', () => process.send(server.address().port))
+} else {
+  process.exitCode = await main(process.argv.slice(2))
+}
