@@ -186,10 +186,10 @@ describe('study pack view wiring', () => {
     }
   })
 
-  it('draws the key points with KeyPoints, in the same markdown look and only through the safe renderer', () => {
+  it.each([['KeyPoints', 'keyPoints'], ['CommonMistakes', 'commonMistakes']])('draws %s in the same markdown look and only through the safe renderer', (name, field) => {
     const lesson = readFileSync('src/modules/study-pages/components/StudySection/StudySection.vue', 'utf8')
-    expect(lesson).toContain('<div :class="MARKDOWN_CLASS"><KeyPoints :items="section.keyPoints" /></div>')
-    const list = readFileSync('src/modules/study-pages/components/KeyPoints/KeyPoints.vue', 'utf8')
+    expect(lesson).toContain(`<div :class="MARKDOWN_CLASS"><${name} :items="section.${field}" /></div>`)
+    const list = readFileSync(`src/modules/study-pages/components/${name}/${name}.vue`, 'utf8')
     expect(list).toContain("import { renderFdeDetail } from '@/modules/study-pages/utils/study-markdown.util'")
     expect(list.match(/v-html\s*=\s*"[^"]*"/g)).toEqual(['v-html="renderFdeDetail(item)"'])
     // Two parts of one point, such as a sentence and a code block, keep a gap.
