@@ -2,7 +2,7 @@ import type { Localized } from '@/modules/content/types'
 import { pickLocale } from '@/modules/content/utils/pick-locale.util'
 import type { StudyPack } from '@/modules/study-pages/types/entities/study-pack.type'
 import type { StudySectionView } from '@/modules/study-pages/types/entities/study-section-view.type'
-import type { StudyJdSummaryModel } from '@/modules/study-pages/types/entities/study-view.type'
+import type { StudyJdSummaryModel, StudyQaItem } from '@/modules/study-pages/types/entities/study-view.type'
 
 // As the first section, this id is the role summary and not a lesson.
 const SUMMARY_ID = 'jd-summary'
@@ -45,4 +45,15 @@ export function buildStudyJdSummary(pack: StudyPack): StudyJdSummaryModel | unde
     requirements: section.keyPoints ?? [],
     purpose: section.summary ?? noText(),
   }
+}
+
+/** The interview questions as question cards, in both languages. `_` keeps the ids off section ids. */
+export function buildStudyQaItems(pack: StudyPack): StudyQaItem[] {
+  return (pack.interviewQuestions ?? []).map((item, index) => ({
+    id: `iq_${index + 1}`,
+    question: item.question ?? noText(),
+    shortAnswer: item.shortAnswer ?? noText(),
+    keyPoints: [],
+    detail: item.detailedAnswer ?? noText(),
+  }))
 }
