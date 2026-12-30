@@ -5,13 +5,17 @@ import { describe, expect, it } from 'vitest'
 
 const PUBLIC_PAGE_DIR = join(process.cwd(), 'public/page')
 
-function readScript(): string {
+function readPage(): string {
   const pages = readdirSync(PUBLIC_PAGE_DIR)
     .filter((name) => name.endsWith('.html'))
     .map((name) => readFileSync(join(PUBLIC_PAGE_DIR, name), 'utf8'))
     .filter((page) => page.includes('id="jd-summary"'))
   expect(pages).toHaveLength(1)
-  const scripts = [...pages[0]!.matchAll(/<script>([\s\S]*?)<\/script>/g)]
+  return pages[0]!
+}
+
+function readScript(): string {
+  const scripts = [...readPage().matchAll(/<script>([\s\S]*?)<\/script>/g)]
     .map((match) => match[1]!)
     .filter((code) => code.includes('function openTarget('))
   expect(scripts).toHaveLength(1)
@@ -115,12 +119,13 @@ function boot(hash = '', restored: { term?: string; unsure?: boolean } = {}) {
   const nodeButton = el('button', { 'data-qgroup': 'node' })
   const count = el('span', { id: 'qCount' })
   const openAll = el('button', { id: 'expandAll' })
+  const closeAll = el('button', { id: 'collapseAll' })
   const sectionLink = el('a', { href: '#sec' })
   const topicLink = el('a', { href: '#sub' })
   const toc = el('aside', { class: 'toc' }, [sectionLink, topicLink])
   const other = el('section', { class: 'sec', id: 'other' }, [otherBox])
   const bodyLink = el('a', { href: '#sec' })
-  const body = el('body', {}, [bodyLink, toc, top, section, other, search, unsure, allButton, nodeButton, count, openAll])
+  const body = el('body', {}, [bodyLink, toc, top, section, other, search, unsure, allButton, nodeButton, count, openAll, closeAll])
 
   topic.rectTop = () => 10
   const controlTop = () =>
@@ -155,7 +160,7 @@ function boot(hash = '', restored: { term?: string; unsure?: boolean } = {}) {
   const opened = () => [sectionBox.open, topic.open, otherBox.open]
   return {
     mark, answer, sectionBox, topic, summaryBox, section, search, unsure,
-    allButton, nodeButton, count, openAll, sectionLink, topicLink, bodyLink, scrolls, toggles, opened,
+    allButton, nodeButton, count, openAll, closeAll, sectionLink, topicLink, bodyLink, scrolls, toggles, opened,
   }
 }
 
@@ -243,5 +248,61 @@ describe('static page script: question filter', () => {
     const page = boot('', { term: 'closure', unsure: true })
     expect(page.opened()).toEqual([false, false, false])
     expect(page.scrolls).toEqual([])
+  })
+})
+
+const SECTION_CSS = `details.sec-d>summary{position:relative;z-index:0;display:flex;align-items:flex-start;gap:10px;list-style:none;cursor:pointer;-webkit-user-select:text;user-select:text}
+details.sec-d>summary::-webkit-details-marker{display:none}
+details.sec-d>summary:active{opacity:.6}
+details.sec-d>summary::before{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:0;height:100%;min-height:44px}
+details.sec-d>summary::after{content:"";flex:none;width:9px;height:9px;margin:5px 4px 0 auto;border-right:2.5px solid var(--muted);border-bottom:2.5px solid var(--muted);transform:rotate(45deg)}
+details.sec-d[open]>summary::after{transform:rotate(-135deg)}
+details.sec-d>summary>h2{flex:1;min-width:0}
+details.sec-d:not([open])>summary>h2{margin-bottom:0}
+details.sec-d>summary.sec-head{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:center;min-height:44px;padding-right:28px}
+details.sec-d>summary.sec-head>.chip{grid-column:2;justify-self:start;margin-top:4px}
+details.sec-d>summary.sec-head::after{position:absolute;right:6px;top:12px;margin:0}
+details.sec-d:not([open])>summary.sec-head{margin-bottom:0}
+@media print{details::details-content{content-visibility:visible;display:block}}
+@media print{details.sec-d>summary.sec-head{display:grid!important}details.sec-d>summary::after{display:none}}`
+
+const SECTION_IDS = [
+  'cach-dung', 'boi-canh', 'react', 'state', 'perf-test', 'jsts', 'finance', 'angular',
+  'node', 'system', 'so-sanh', 'cau-hoi', 'hoi-nguoc', 'lo-trinh', 'nguon',
+]
+
+describe('static page markup: closed sections', () => {
+  it('G1 holds the section styles directly after the summary rules', () => {
+    const lastSummaryRule = '.jd-summary [lang]{margin-top:32px;color:var(--muted)}'
+    expect(readPage().split(`\n${lastSummaryRule}\n${SECTION_CSS}\n`)).toHaveLength(2)
+  })
+
+  it('G2 has sixteen blocks and none starts open', () => {
+    const blocks = readPage().match(/<details[^>]*data-study-section[^>]*>/g)
+    expect(blocks).toEqual(Array(16).fill('<details class="sec-d" data-study-section>'))
+  })
+
+  it('G3 wraps each numbered section in one block under its header', () => {
+    const sections = [...readPage().matchAll(/<section class="sec" id="([^"]+)">\n([\s\S]*?)<\/section>/g)]
+    expect(sections.map((section) => section[1])).toEqual(SECTION_IDS)
+    for (const [, id, inner] of sections) {
+      expect(inner, id).toMatch(
+        /^<details class="sec-d" data-study-section>\n {2}<summary class="sec-head"><span class="num">\d+<\/span><h2>[^<]+<\/h2>(<span class="chip p\d">[^<]+<\/span>)?<\/summary>\n/,
+      )
+      let depth = 0
+      const depths = inner!.match(/<\/?details\b/g)!.map((tag) => (depth += tag === '<details' ? 1 : -1))
+      expect(depths.indexOf(0), id).toBe(depths.length - 1)
+      expect(inner, id).toMatch(/\n<\/details>\n$/)
+    }
+  })
+
+  it('G4 open all and close all cover sections, the summary and topics, never answers', () => {
+    const page = boot()
+    const state = () => [...page.opened(), page.summaryBox.open, page.answer.open]
+    page.openAll.fire('click')
+    expect(state()).toEqual([true, true, true, true, false])
+    page.answer.open = true
+    page.closeAll.fire('click')
+    expect(state()).toEqual([false, false, false, false, true])
   })
 })

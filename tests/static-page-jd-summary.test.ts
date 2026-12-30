@@ -5,7 +5,8 @@ import { describe, expect, it } from 'vitest'
 const PUBLIC_PAGE_DIR = join(process.cwd(), 'public/page')
 
 const BLOCK = `  <section class="jd-summary" id="jd-summary" aria-labelledby="jd-summary-title">
-    <h2 id="jd-summary-title">Vị trí cần gì (theo brief không chính thức, chưa có JD bằng văn bản).</h2>
+    <details class="sec-d" data-study-section>
+    <summary><h2 id="jd-summary-title">Vị trí cần gì (theo brief không chính thức, chưa có JD bằng văn bản).</h2></summary>
     <p>Dự án trong lĩnh vực tài chính tuyển frontend developer dùng React hoặc Angular. Dự án có backend Node.js, nhưng buổi phỏng vấn tập trung chủ yếu vào frontend.</p>
     <h2>Mục đích ôn tập.</h2>
     <p>Ôn chắc React và Angular ở mức phỏng vấn frontend, nắm đủ Node.js để trả lời câu hỏi phía backend, và chuẩn bị các chủ đề hay gặp ở sản phẩm tài chính như bảo mật, độ chính xác dữ liệu và form phức tạp.</p>
@@ -15,6 +16,7 @@ const BLOCK = `  <section class="jd-summary" id="jd-summary" aria-labelledby="jd
       <h2>Purpose of this page.</h2>
       <p>Prepare React and Angular to frontend-interview depth, know enough Node.js for backend questions, and cover topics common in financial products such as security, data accuracy and complex forms.</p>
     </div>
+    </details>
   </section>`
 
 const STYLES = `.jd-summary{margin:16px 0 32px}

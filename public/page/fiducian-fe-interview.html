@@ -111,6 +111,20 @@ h1{font-size:clamp(24px,5.4vw,36px);line-height:1.2;margin:0 0 10px;letter-spaci
 .jd-summary h2:first-child{margin-top:0}
 .jd-summary p{margin:0}
 .jd-summary [lang]{margin-top:32px;color:var(--muted)}
+details.sec-d>summary{position:relative;z-index:0;display:flex;align-items:flex-start;gap:10px;list-style:none;cursor:pointer;-webkit-user-select:text;user-select:text}
+details.sec-d>summary::-webkit-details-marker{display:none}
+details.sec-d>summary:active{opacity:.6}
+details.sec-d>summary::before{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:0;height:100%;min-height:44px}
+details.sec-d>summary::after{content:"";flex:none;width:9px;height:9px;margin:5px 4px 0 auto;border-right:2.5px solid var(--muted);border-bottom:2.5px solid var(--muted);transform:rotate(45deg)}
+details.sec-d[open]>summary::after{transform:rotate(-135deg)}
+details.sec-d>summary>h2{flex:1;min-width:0}
+details.sec-d:not([open])>summary>h2{margin-bottom:0}
+details.sec-d>summary.sec-head{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:center;min-height:44px;padding-right:28px}
+details.sec-d>summary.sec-head>.chip{grid-column:2;justify-self:start;margin-top:4px}
+details.sec-d>summary.sec-head::after{position:absolute;right:6px;top:12px;margin:0}
+details.sec-d:not([open])>summary.sec-head{margin-bottom:0}
+@media print{details::details-content{content-visibility:visible;display:block}}
+@media print{details.sec-d>summary.sec-head{display:grid!important}details.sec-d>summary::after{display:none}}
 
 /* sections */
 section.sec{margin-top:22px;scroll-margin-top:calc(var(--topbar-h) + 12px)}
@@ -292,7 +306,8 @@ footer ul{padding-left:18px}
   <p class="kicker">Sổ tay ôn phỏng vấn · Frontend</p>
   <h1>Ôn phỏng vấn FE: React hoặc Angular, dự án tài chính</h1>
   <section class="jd-summary" id="jd-summary" aria-labelledby="jd-summary-title">
-    <h2 id="jd-summary-title">Vị trí cần gì (theo brief không chính thức, chưa có JD bằng văn bản).</h2>
+    <details class="sec-d" data-study-section>
+    <summary><h2 id="jd-summary-title">Vị trí cần gì (theo brief không chính thức, chưa có JD bằng văn bản).</h2></summary>
     <p>Dự án trong lĩnh vực tài chính tuyển frontend developer dùng React hoặc Angular. Dự án có backend Node.js, nhưng buổi phỏng vấn tập trung chủ yếu vào frontend.</p>
     <h2>Mục đích ôn tập.</h2>
     <p>Ôn chắc React và Angular ở mức phỏng vấn frontend, nắm đủ Node.js để trả lời câu hỏi phía backend, và chuẩn bị các chủ đề hay gặp ở sản phẩm tài chính như bảo mật, độ chính xác dữ liệu và form phức tạp.</p>
@@ -302,6 +317,7 @@ footer ul{padding-left:18px}
       <h2>Purpose of this page.</h2>
       <p>Prepare React and Angular to frontend-interview depth, know enough Node.js for backend questions, and cover topics common in financial products such as security, data accuracy and complex forms.</p>
     </div>
+    </details>
   </section>
   <p class="lead">Trang này gom những gì anh cần học cho buổi phỏng vấn FE sắp tới: từng khái niệm cụ thể, bẫy hay gặp, so sánh với Vue/Nuxt mà anh đang làm hằng ngày, code mẫu ngắn, câu tự kiểm tra có đáp án và checklist 6 ngày. Dự án tuyển FE biết React hoặc Angular, có một phần backend Node.js, nhưng anh phỏng vấn chủ yếu ở mảng FE.</p>
   <div class="callout warn"><span class="lbl">Về khách hàng cuối</span>Tin đồn là dự án làm cho Fiducian bên Úc, hiện chưa được xác nhận. Fiducian Group (ASX: FID) là tập đoàn quản lý tài sản, không phải ngân hàng. Vì vậy trang ôn theo dạng cổng tài chính và wealth management nói chung, không giả định stack của họ.</div>
@@ -322,7 +338,8 @@ footer ul{padding-left:18px}
 </details>
 
 <section class="sec" id="cach-dung">
-  <div class="sec-head"><span class="num">0</span><h2>Cách dùng trang này</h2></div>
+<details class="sec-d" data-study-section>
+  <summary class="sec-head"><span class="num">0</span><h2>Cách dùng trang này</h2></summary>
   <div class="card">
     <ul>
       <li>Mỗi mục học có nhãn ưu tiên. Nếu ít thời gian, học hết P0 trước, rồi tới P1. P2 chỉ cần nói được ở mức khái niệm.</li>
@@ -333,10 +350,12 @@ footer ul{padding-left:18px}
     </ul>
     <div class="callout"><span class="lbl">Nguyên tắc trả lời</span>Chỉ kể những gì anh thật sự đã làm. Với React, nói thật mức độ hiện tại và cho thấy anh hiểu nguyên lý, như vậy đáng tin hơn là tự nhận đã làm React nhiều năm.</div>
   </div>
+</details>
 </section>
 
 <section class="sec" id="boi-canh">
-  <div class="sec-head"><span class="num">1</span><h2>Bối cảnh: Fiducian và dự án</h2></div>
+<details class="sec-d" data-study-section>
+  <summary class="sec-head"><span class="num">1</span><h2>Bối cảnh: Fiducian và dự án</h2></summary>
   <div class="card">
     <div class="grid2">
       <div class="mini">
@@ -373,10 +392,12 @@ footer ul{padding-left:18px}
       <li>Node.js: đủ để nói về REST API, xác thực, event loop và validation.</li>
     </ul>
   </div>
+</details>
 </section>
 
 <section class="sec" id="react">
-  <div class="sec-head"><span class="num">2</span><h2>React cốt lõi so với Vue</h2><span class="chip p0">P0 · Học trước</span></div>
+<details class="sec-d" data-study-section>
+  <summary class="sec-head"><span class="num">2</span><h2>React cốt lõi so với Vue</h2><span class="chip p0">P0 · Học trước</span></summary>
   <div class="card">
     <p>Đây là phần dễ bị hỏi sâu nhất nếu dự án dùng React. Mục tiêu: giải thích được React khác Vue ở mô hình cập nhật, và chỉ ra các bẫy mà người quen Vue hay mắc.</p>
   </div>
@@ -597,10 +618,12 @@ const deferredQ = useDeferredValue(q);
       </div>
     </div>
   </details>
+</details>
 </section>
 
 <section class="sec" id="state">
-  <div class="sec-head"><span class="num">3</span><h2>State, TanStack Query và form</h2><span class="chip p0">P0 · Học trước</span></div>
+<details class="sec-d" data-study-section>
+  <summary class="sec-head"><span class="num">3</span><h2>State, TanStack Query và form</h2><span class="chip p0">P0 · Học trước</span></summary>
 
   <details class="topic" id="state-layers" open>
     <summary>3.1 Đặt dữ liệu ở đâu: các tầng state <span class="chip p0">P0</span><span class="chev" aria-hidden="true"></span></summary>
@@ -740,10 +763,12 @@ type Allocation = z.infer&lt;typeof allocationSchema&gt;;</code></pre></div>
       </div>
     </div>
   </details>
+</details>
 </section>
 
 <section class="sec" id="perf-test">
-  <div class="sec-head"><span class="num">4</span><h2>Performance và testing</h2><span class="chip p1">P1 · Nên vững</span></div>
+<details class="sec-d" data-study-section>
+  <summary class="sec-head"><span class="num">4</span><h2>Performance và testing</h2><span class="chip p1">P1 · Nên vững</span></summary>
 
   <details class="topic" id="perf">
     <summary>4.1 Performance trong React <span class="chip p1">P1</span><span class="chev" aria-hidden="true"></span></summary>
@@ -810,10 +835,12 @@ test('shows an error with a retry button', async () =&gt; {
       </div>
     </div>
   </details>
+</details>
 </section>
 
 <section class="sec" id="jsts">
-  <div class="sec-head"><span class="num">5</span><h2>JavaScript và TypeScript</h2><span class="chip p0">P0 · Học trước</span></div>
+<details class="sec-d" data-study-section>
+  <summary class="sec-head"><span class="num">5</span><h2>JavaScript và TypeScript</h2><span class="chip p0">P0 · Học trước</span></summary>
   <div class="card"><p>Phần này không phụ thuộc framework, nên chắc chắn dùng được dù dự án chọn React hay Angular. TypeScript là điểm mạnh của anh, hãy dùng nó để ghi điểm.</p></div>
 
   <details class="topic" id="js" open>
@@ -903,10 +930,12 @@ interface ApiResponse&lt;T&gt; {
       </div>
     </div>
   </details>
+</details>
 </section>
 
 <section class="sec" id="finance">
-  <div class="sec-head"><span class="num">6</span><h2>FE đặc thù tài chính và wealth management</h2><span class="chip p0">P0 · Học trước</span></div>
+<details class="sec-d" data-study-section>
+  <summary class="sec-head"><span class="num">6</span><h2>FE đặc thù tài chính và wealth management</h2><span class="chip p0">P0 · Học trước</span></summary>
   <div class="card"><p>Đây là phần giúp anh khác biệt với ứng viên FE thông thường. Cổng đầu tư thường có số dư, danh mục, phân bổ tài sản, lịch sử giao dịch, sao kê và form nghiệp vụ. Mỗi màn đều có yêu cầu riêng về độ chính xác, bảo mật và khả năng tiếp cận.</p></div>
 
   <details class="topic" id="money" open>
@@ -1062,10 +1091,12 @@ async function fetchWithAuth(input: RequestInfo, init?: RequestInit) {
       </div>
     </div>
   </details>
+</details>
 </section>
 
 <section class="sec" id="angular">
-  <div class="sec-head"><span class="num">7</span><h2>Angular: nắm khung qua Vue và NestJS</h2><span class="chip p2">P2 · Biết khung là đủ</span></div>
+<details class="sec-d" data-study-section>
+  <summary class="sec-head"><span class="num">7</span><h2>Angular: nắm khung qua Vue và NestJS</h2><span class="chip p2">P2 · Biết khung là đủ</span></summary>
   <div class="card">
     <p>Nếu dự án dùng Angular, anh cần nói được các khái niệm chính và nối chúng với thứ đã biết. Không cần học sâu cả React lẫn Angular. Nếu được biết trước dự án dùng gì, dồn thời gian vào framework đó.</p>
     <div class="vnote"><span class="tag">Cầu nối</span><p>NestJS lấy cảm hứng từ Angular: module, provider, dependency injection, decorator, guard và interceptor. Nếu anh đã làm NestJS, anh đã quen mô hình này từ phía backend.</p></div>
@@ -1145,10 +1176,12 @@ export class BalanceComponent {
       </div>
     </div>
   </details>
+</details>
 </section>
 
 <section class="sec" id="node">
-  <div class="sec-head"><span class="num">8</span><h2>Node.js backend: phần phụ</h2><span class="chip p2">P2 · Biết khung là đủ</span></div>
+<details class="sec-d" data-study-section>
+  <summary class="sec-head"><span class="num">8</span><h2>Node.js backend: phần phụ</h2><span class="chip p2">P2 · Biết khung là đủ</span></summary>
   <details class="topic" id="node-core">
     <summary>8.1 Những ý cần nói được <span class="chip p2">P2</span><span class="chev" aria-hidden="true"></span></summary>
     <div class="body">
@@ -1180,10 +1213,12 @@ export class BalanceComponent {
       </div>
     </div>
   </details>
+</details>
 </section>
 
 <section class="sec" id="system">
-  <div class="sec-head"><span class="num">9</span><h2>System design cho FE senior</h2><span class="chip p1">P1 · Nên vững</span></div>
+<details class="sec-d" data-study-section>
+  <summary class="sec-head"><span class="num">9</span><h2>System design cho FE senior</h2><span class="chip p1">P1 · Nên vững</span></summary>
   <details class="topic" id="sd-framework" open>
     <summary>9.1 Khung trả lời 6 bước <span class="chip p1">P1</span><span class="chev" aria-hidden="true"></span></summary>
     <div class="body">
@@ -1239,10 +1274,12 @@ export class BalanceComponent {
       </div>
     </div>
   </details>
+</details>
 </section>
 
 <section class="sec" id="so-sanh">
-  <div class="sec-head"><span class="num">10</span><h2>Bảng so sánh Vue/Nuxt, React, Angular</h2></div>
+<details class="sec-d" data-study-section>
+  <summary class="sec-head"><span class="num">10</span><h2>Bảng so sánh Vue/Nuxt, React, Angular</h2></summary>
   <div class="card">
     <div class="tw stack"><table class="cmp">
       <thead><tr><th>Khái niệm</th><th>Vue / Nuxt</th><th>React</th><th>Angular</th></tr></thead>
@@ -1264,10 +1301,12 @@ export class BalanceComponent {
     </table></div>
     <div class="callout"><span class="lbl">Những hàng dễ nhầm</span><code>ref()</code> của Vue là <code>useState</code>, không phải <code>useRef</code>. <code>watch</code> không mặc định là <code>useEffect</code>. Context phát lại cho mọi nơi đọc nó, còn <code>provide</code> thì chỉ cập nhật nơi dùng. Pinia không phải nơi giữ danh sách từ server.</div>
   </div>
+</details>
 </section>
 
 <section class="sec" id="cau-hoi">
-  <div class="sec-head"><span class="num">11</span><h2>Câu hỏi phỏng vấn và gợi ý trả lời</h2></div>
+<details class="sec-d" data-study-section>
+  <summary class="sec-head"><span class="num">11</span><h2>Câu hỏi phỏng vấn và gợi ý trả lời</h2></summary>
   <div class="card">
     <p>Tự trả lời thành tiếng, tốt nhất bằng tiếng Anh, trong khoảng 1 đến 2 phút mỗi câu. Sau đó mở đáp án để đối chiếu. Đáp án là gợi ý ý chính, không phải câu học thuộc. Tick <b>Chưa chắc</b> cho câu cần luyện lại.</p>
     <div class="tools">
@@ -1471,10 +1510,12 @@ export class BalanceComponent {
     <details><summary>Xem đáp án</summary><div class="ans"><h5>Gợi ý ý chính</h5><ul><li>Nói về dạng sản phẩm tài chính: dữ liệu chính xác, bảo mật, bảng dữ liệu lớn, accessibility. Nối với thế mạnh FE của anh.</li><li>Nếu nhắc tới khách hàng cuối, nói rõ đó là thông tin anh được nghe, không khẳng định. Không bịa là đã dùng sản phẩm của họ.</li></ul></div></details>
     <div class="mark"><label><input type="checkbox" data-k="qa-32" data-unknown><span>Chưa chắc</span></label></div>
   </div>
+</details>
 </section>
 
 <section class="sec" id="hoi-nguoc">
-  <div class="sec-head"><span class="num">12</span><h2>Câu hỏi ngược lại cho interviewer</h2></div>
+<details class="sec-d" data-study-section>
+  <summary class="sec-head"><span class="num">12</span><h2>Câu hỏi ngược lại cho interviewer</h2></summary>
   <div class="card">
     <p>Chọn 2 hoặc 3 câu phù hợp với diễn biến buổi phỏng vấn. Các câu dưới có bản tiếng Anh để anh dùng luôn.</p>
     <div class="tw stack"><table>
@@ -1491,10 +1532,12 @@ export class BalanceComponent {
       </tbody>
     </table></div>
   </div>
+</details>
 </section>
 
 <section class="sec" id="lo-trinh">
-  <div class="sec-head"><span class="num">13</span><h2>Lộ trình 6 ngày có checklist</h2></div>
+<details class="sec-d" data-study-section>
+  <summary class="sec-head"><span class="num">13</span><h2>Lộ trình 6 ngày có checklist</h2></summary>
   <div class="card">
     <p>Đây là lộ trình đề xuất. Nếu đã biết ngày phỏng vấn, anh co lại hoặc giãn ra cho vừa. Nếu đã biết dự án dùng React hay Angular, dành thêm thời gian cho framework đó. Tick sẽ được lưu trên máy anh.</p>
     <div class="progress-box"><span>Tiến độ:</span><div class="bar"><i data-progress-fill></i></div><span class="pct" data-progress-text>0/0</span></div>
@@ -1523,10 +1566,12 @@ export class BalanceComponent {
     <div class="day-h"><span class="d">6</span><h3>Ngày 6: Angular khung, Node.js, system design, mock interview</h3><span class="cnt" data-day-count></span></div>
     <div class="body"><ul class="checks"><li><label class="chk"><input type="checkbox" data-k="d6-0"><span>Nói được standalone component, @if, @for với track</span></label></li><li><label class="chk"><input type="checkbox" data-k="d6-1"><span>Giải thích DI của Angular qua NestJS</span></label></li><li><label class="chk"><input type="checkbox" data-k="d6-2"><span>So sánh Signals với ref và computed của Vue</span></label></li><li><label class="chk"><input type="checkbox" data-k="d6-3"><span>Giải thích Observable khác Promise, switchMap, mergeMap, exhaustMap</span></label></li><li><label class="chk"><input type="checkbox" data-k="d6-4"><span>Biết OnPush, Reactive Forms, guard, interceptor</span></label></li><li><label class="chk"><input type="checkbox" data-k="d6-5"><span>Giải thích event loop Node, idempotency key, refresh token rotation</span></label></li><li><label class="chk"><input type="checkbox" data-k="d6-6"><span>Trình bày dashboard danh mục theo khung 6 bước</span></label></li><li><label class="chk"><input type="checkbox" data-k="d6-7"><span>Trả lời to bằng tiếng Anh các câu ở mục 11</span></label></li><li><label class="chk"><input type="checkbox" data-k="d6-8"><span>Chuẩn bị phần giới thiệu bản thân 60 đến 90 giây</span></label></li></ul><div class="practice"><b>Thực hành:</b> 60 phút: tự viết một trang ghi chú nối khái niệm Angular với Vue và NestJS. Trình bày miệng thiết kế dashboard danh mục, sau đó làm mock interview với các câu ở mục 11, ưu tiên những câu đã tick Chưa chắc.</div></div>
   </div>
+</details>
 </section>
 
 <section class="sec" id="nguon">
-  <div class="sec-head"><span class="num">14</span><h2>Nguồn</h2></div>
+<details class="sec-d" data-study-section>
+  <summary class="sec-head"><span class="num">14</span><h2>Nguồn</h2></summary>
   <footer class="card">
     <p><b>Bối cảnh Fiducian</b> (đã đối chiếu với báo cáo thường niên 2026):</p>
     <ul>
@@ -1537,6 +1582,7 @@ export class BalanceComponent {
     <p><b>Tài liệu chính thức nên đọc thêm:</b> react.dev (Learn, Escape hatches, Rules of Hooks), tanstack.com/query, angular.dev (Signals, RxJS, DI), typescriptlang.org/docs, developer.mozilla.org (Intl, event loop), W3C WCAG 2.2.</p>
     <p>Các đoạn code và số liệu trong ví dụ chỉ để minh hoạ. Việc khách hàng cuối là Fiducian chưa được xác nhận.</p>
   </footer>
+</details>
 </section>
 
   </main>
@@ -1623,10 +1669,10 @@ document.getElementById('tocMobileList').innerHTML = '<li class=""><a href="#cac
   document.querySelectorAll('.toc-mobile a').forEach(function(a){a.addEventListener('click',function(){var d=a.closest('details');if(d)d.open=false})});
   document.querySelectorAll('a[href^="#"]').forEach(function(a){a.addEventListener('click',function(){if(a.getAttribute('href')===location.hash)openTarget()})});
 
-  // expand / collapse all topics
+  // expand / collapse all sections and topics
   var ex=document.getElementById('expandAll'),co=document.getElementById('collapseAll');
-  if(ex)ex.addEventListener('click',function(){document.querySelectorAll('details.topic').forEach(function(d){d.open=true})});
-  if(co)co.addEventListener('click',function(){document.querySelectorAll('details.topic').forEach(function(d){d.open=false})});
+  if(ex)ex.addEventListener('click',function(){document.querySelectorAll('details[data-study-section], details.topic').forEach(function(d){d.open=true})});
+  if(co)co.addEventListener('click',function(){document.querySelectorAll('details[data-study-section], details.topic').forEach(function(d){d.open=false})});
 
   // TOC highlight
   var links=[].slice.call(document.querySelectorAll('.toc a[href^="#"]'));
