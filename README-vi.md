@@ -38,6 +38,7 @@ Skill cho agent: xem [.agents/skills/](.agents/skills/) (mỗi skill một `SKIL
 - **Nội dung phẳng trên trang ôn tĩnh** — nội dung trong các mục đánh số được nhóm bằng kiểu chữ, khoảng cách và đường kẻ thay cho các khung lồng nhau; khối code, bảng cuộn ngang và các nút bấm và bộ lọc vẫn giữ khung; các quy tắc CSS được kiểm tra bởi `tests/static-page-flat-content.test.ts`.
 - **Ô bảng xếp dọc trên trang ôn tĩnh** — trên màn hình rộng từ 640 px trở xuống, mỗi ô của bảng xếp dọc giữ chữ và code đi liền nhau bên cạnh nhãn cột; các quy tắc CSS được kiểm tra bởi `tests/static-page-flat-content.test.ts`.
 - **Menu trang ôn tập** — `/study-pages` liệt kê các trang ôn tĩnh; mỗi trang có nút Mở.
+- **API bộ ôn tập** — `GET /api/study-pages/<slug>` chỉ trả một bộ ôn tập đã xuất bản cho phiên Interview hợp lệ. Không có phiên thì trả 401, hoặc 503 khi chưa cấu hình mã PIN; bản nháp và slug lạ trả 404. Được kiểm tra bởi `tests/study-pages-api.test.ts`. Chưa có trang nào dùng API này.
 - **Mở mục trên trang ôn tập** — `src/modules/study-pages/utils/study-reveal.util.ts` mở phần đang che một đích, cuộn tới đích theo id, và mở hoặc đóng tất cả mục ôn; mục đóng/mở dùng chung gọi nó, trên hai trang FDE qua khối tóm tắt vị trí; được kiểm tra bằng `tests/study-collapsible.test.ts`.
 - **Mục đóng/mở dùng chung của trang ôn tập** — `src/modules/study-pages/components/StudyCollapsibleSection/StudyCollapsibleSection.vue` là mục đóng/mở dùng thẻ sẵn có của trình duyệt, đóng sẵn, tự mở khi có liên kết tới nó hoặc vào bên trong, và có quy tắc in cho nội dung đang đóng; hai trang FDE dùng qua khối tóm tắt vị trí; được kiểm tra bằng `tests/study-collapsible.test.ts`.
 - **Ánh xạ nội dung ôn FDE** — `src/modules/fde/utils/fde-study-view.util.ts` chuyển một mục FDE sang thẻ hỏi đáp dùng chung và một kết quả tìm kiếm sang đoạn trích dùng chung; chưa màn nào dùng; được kiểm tra bằng `tests/fde-study-view.test.ts`.
@@ -102,6 +103,7 @@ Giáo trình backend là chủ đề Infrastructure thứ 23 tại `/docs/vi/bac
 | `GET` | `/api/practice/progress` | đọc public (Blob `practice-progress.json`) |
 | `PUT` / `POST` | `/api/practice/progress` | phiên edit |
 | `GET` | `/api/interview/questions` | phiên interview |
+| `GET` | `/api/study-pages/:slug` | phiên interview (chỉ bộ đã xuất bản) |
 | `POST` | `/api/auth/interview` | body `{ passcode }` → cookie HttpOnly |
 | `POST` | `/api/auth/edit` | body `{ passcode }` → cookie HttpOnly |
 | `GET` | `/api/auth/session` | báo scope interview + edit |
@@ -114,7 +116,7 @@ Giáo trình backend là chủ đề Infrastructure thứ 23 tại `/docs/vi/bac
 
 Cookie HttpOnly, 12 giờ. **`INTERVIEW_PASSCODE` ≠ `EDIT_PASSCODE`** — một PIN không mở cả hai.
 
-- Cookie interview mở `GET /api/interview/questions`
+- Cookie interview mở `GET /api/interview/questions` và `GET /api/study-pages/<slug>`
 - Cookie edit mở ghi tiến độ plan
 - Tuỳ chọn `PROGRESS_WRITE_TOKEN` / `x-edit-token` để ghi progress
 - Secret HMAC: `INTERVIEW_TOKEN_SECRET`, `EDIT_TOKEN_SECRET`
@@ -204,7 +206,7 @@ Không để giá trị secret trong git. Copy `.env.example` rồi điền loca
 | `CONTENT_REPO_REF` | tuỳ chọn | Git ref để kéo (mặc định `main`) |
 | `CONTENT_REPO_OWNER` / `CONTENT_REPO_NAME` | tuỳ chọn | Đổi toạ độ data repo |
 | `CONTENT_LOCAL_PATH` | local | Checkout hoặc export data repo; bỏ qua GitHub |
-| `INTERVIEW_PASSCODE` | Vercel + local | PIN 6 số cho Q&A |
+| `INTERVIEW_PASSCODE` | Vercel + local | PIN 6 số cho Q&A và bộ ôn tập; dùng `EDIT_PASSCODE` khi chưa đặt |
 | `EDIT_PASSCODE` | Vercel + local | PIN 6 số sửa plan (phải khác) |
 | `INTERVIEW_TOKEN_SECRET` / `EDIT_TOKEN_SECRET` | tuỳ chọn | Secret HMAC cho session token |
 | `PROGRESS_WRITE_TOKEN` | tuỳ chọn | Auth ghi progress thay thế |

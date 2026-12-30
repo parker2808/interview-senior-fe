@@ -87,6 +87,7 @@
 - Branch feat/study-pack-schema / slice 2a-schema: schema/study-pack.schema.json holds the closed study-pack field list and rejects unknown fields, proved by tests/study-pack-schema.test.ts. No types or validator yet. No merge in this pass.
 - Branch feat/hub-study-pages-card / slice 1c: hub card study-pages links to /study-pages and hub.studyPagesTitle, hub.studyPagesDesc, and hub.studyPagesCta exist in en.json and vi.json, proved by tests/hub-study-pages-card.test.ts. No merge in this pass.
 - Branch feat/study-pages-menu / slice 1b: /study-pages renders StudyPagesMenu.vue with static entries only, Open links at least 44 px, proved by tests/study-pages-menu-view.test.ts. No merge in this pass.
+- Branch feat/study-pack-detail-api / slice PIN 3a: GET /api/study-pages/<slug> serves a published study pack only to a valid interview session, proved by tests/study-pages-api.test.ts. No page calls it and no real pack exists. No merge in this pass.
 - Branch feat/study-pages-menu-locales / slice 1b-locales: studyPages title, open, empty, and vietnameseOnly keys exist in en.json and vi.json, proved by tests/study-pages-menu-locales.test.ts. No merge in this pass.
 - Branch feat/shared-chrome-contrast / slice 1d-contrast: LocaleToggle active pair is bg-accent-soft text-accent-ink, and --ink-faint is #5f726a light / #8aa399 dark, proved by tests/shared-chrome-contrast.test.ts. No merge in this pass.
 - JD modules fall back to FDE when the index is missing. Edit-mode Delete and Restore controls hand off to the bot: without an action-token issuer, they show a copyable owner command and a plain bot-chat link if configured. Only a verified edit session can list archived modules and deadlines; active lists and search hide them. The web never mutates module data. Bot action deep links, owner-scoped action-token issuance and comparison remain unimplemented; the existing `jd_` token is for job review only.
@@ -105,6 +106,7 @@
 - (uncertain) anything not confirmed by Parker is listed here before acting on it.
 
 ## 9. Changelog
+- 2026-12-30: Slice PIN 3a — added the session-gated study pack detail API and its tests; README EN/VI, the study-pages core spec and this context updated. No merge in this pass.
 - 2026-12-30: Slice FDE-6 — moved both FDE views onto the study shell and added the closed role summary; test, READMEs and this context updated. No merge in this pass.
 - 2026-12-30: Slice C4 — added the study shell, the role summary and their test; READMEs and this context updated. No merge in this pass.
 - 2026-12-30: Slice FDE-5 — added the FDE role summary strings, builder and tests/fde-jd-summary.test.ts; README EN/VI and this context updated. No merge in this pass.

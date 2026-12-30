@@ -66,6 +66,14 @@ slots: meta, actions
 - The pack question card comes from C5.
 - 2c-pub also rejects a published pack without a first `jd-summary` section holding a key point, and reserves slug `fde` at any status.
 
+## Pack detail API
+
+- `GET /api/study-pages/<slug>` returns one study pack, read from `study-packs/<slug>/pack.json`.
+- It needs a valid interview session, sent as a Bearer token or as the interview session cookie.
+- Only a pack listed as `published` in `study-packs/index.json` is returned. The pack file must also be `published` and carry the same slug.
+- 200 returns the pack. 401 means no valid session. 404 means a draft, unknown or malformed slug. 503 means no valid passcode is configured. 500 means a pack could not be read.
+- Every response carries `Cache-Control: private, no-store`.
+
 ## Plan
 
 1. C0 spec, then C1 markdown move, C2 types and boundary test, C3 summary labels, C4 shell and summary, C5 Q&A card, F1 FDE adapter. None waits for 2c-pub.
@@ -76,3 +84,4 @@ slots: meta, actions
 6. Renderer slices after PIN 4a: mapping needs C2, layout C4, section C3 and C4, question card C5.
 7. S0, any time: a vi then en summary on the static page. Its placement is governed by the S0 slice brief.
 8. No pack is published before 2c-pub is merged.
+9. PIN slices run in this order: 3a (the pack detail API), 3b, 3c, 4a, 4a-locales, 4b, 5c. No real pack is added before 4b.
