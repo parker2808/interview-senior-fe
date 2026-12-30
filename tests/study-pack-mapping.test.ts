@@ -157,3 +157,31 @@ describe('study pack mapping', () => {
     expect(pack).toStrictEqual(secondPack())
   })
 })
+
+describe('study pack view wiring', () => {
+  const template = () => readFileSync('src/modules/study-pages/views/StudyPackView.vue', 'utf8').split('<template>\n')[1]!
+
+  it('renders the role summary with its anchor before the lessons', () => {
+    expect(template()).toContain('<StudyJdSummary v-if="content.summary" id="jd-summary"')
+    expect(template().indexOf('<StudyJdSummary')).toBeLessThan(template().indexOf('<StudyCollapsibleSection'))
+    expect(template().indexOf('<StudyJdSummary')).toBeLessThan(template().indexOf('<StudySection '))
+  })
+
+  it('draws each lesson with StudySection inside the collapsible section', () => {
+    expect(template()).toMatch(/<StudyCollapsibleSection\n\s+v-for[\s\S]*<StudySection :section="section" \/>\n\s+<\/StudyCollapsibleSection>/)
+  })
+
+  it('binds lesson text as markup only through the safe renderer, with no second section heading', () => {
+    const lesson = readFileSync('src/modules/study-pages/components/StudySection/StudySection.vue', 'utf8')
+    expect(lesson.match(/v-html\s*=\s*"[^"]*"/g)).toEqual(['v-html="renderFdeDetail(block.text)"'])
+    expect(lesson).not.toMatch(/BlockRenderer|marked|innerHTML|<h[12][\s>]/)
+    // Body colour and size, sizes of headings written in pack text, and the frame of a code block.
+    const frame = ['rounded-[10px]', 'border ', 'border-line', 'bg-[var(--code-bg)]', 'p-3', 'text-[var(--code-fg)]', 'scroll-mt-16']
+    for (const rule of frame) expect(lesson).toContain(`[&_pre]:${rule}`)
+    expect(lesson).toContain('text-base leading-relaxed text-ink ')
+    expect(lesson).toContain('print:[&_pre]:bg-transparent print:[&_pre]:text-ink')
+    for (const rule of ['[&_h1]:text-base', '[&_h2]:text-base', '[&_h3]:text-base', '[&_h4]:text-base', '[&_:is(h1,h2,h3,h4,h5,h6)]:font-bold']) {
+      expect(lesson).toContain(rule)
+    }
+  })
+})
