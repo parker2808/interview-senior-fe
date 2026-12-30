@@ -37,6 +37,7 @@ Skill cho agent: xem [.agents/skills/](.agents/skills/) (mỗi skill một `SKIL
 - **Nội dung phẳng trên trang ôn tĩnh** — nội dung trong các mục đánh số được nhóm bằng kiểu chữ, khoảng cách và đường kẻ thay cho các khung lồng nhau; khối code, bảng cuộn ngang và các nút bấm và bộ lọc vẫn giữ khung; các quy tắc CSS được kiểm tra bởi `tests/static-page-flat-content.test.ts`.
 - **Ô bảng xếp dọc trên trang ôn tĩnh** — trên màn hình rộng từ 640 px trở xuống, mỗi ô của bảng xếp dọc giữ chữ và code đi liền nhau bên cạnh nhãn cột; các quy tắc CSS được kiểm tra bởi `tests/static-page-flat-content.test.ts`.
 - **Menu trang ôn tập** — `/study-pages` liệt kê các trang ôn tĩnh; mỗi trang có nút Mở.
+- **Mở mục trên trang ôn tập** — `src/modules/study-pages/utils/study-reveal.util.ts` mở phần đang che một đích, cuộn tới đích theo id, và mở hoặc đóng tất cả mục ôn; chưa màn nào dùng; được kiểm tra bằng `tests/study-collapsible.test.ts`.
 - **i18n** — `vi` / `en`, không prefix URL; cookie locale
 - **Theme** sáng / tối
 
