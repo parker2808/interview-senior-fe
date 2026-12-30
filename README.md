@@ -35,7 +35,7 @@ Agent skills: see [.agents/skills/](.agents/skills/) (`SKILL.md` per skill).
 - **Study pages hub card** — the hub card `study-pages` is the only entry to `/study-pages`.
 - **Study pack schema** — `schema/study-pack.schema.json` lists the closed study-pack fields and sets `additionalProperties: false`.
 - **Study pack types** — `src/modules/study-pages/types/entities/study-pack.type.ts` exports `StudyPack`, `StudySection`, and `StudyPackIndex`; `tests/study-pack-schema.test.ts` checks type field names against the schema.
-- **Study pack validator** — `scripts/lib/study-pack-validate.mjs` rejects unknown fields, missing `en`/`vi`, other schema violations, and source links that are not `https://` or under `/docs/`; checked by `tests/study-pack-validate.test.ts`, which also passes the fixture `tests/fixtures/study-packs/valid-shape/pack.json` and fails copies of it with a missing `en`/`vi` or an unsafe link scheme. Its `findStaleKnowledgeBaseRefs` export rejects a knowledge-base ref whose document or heading does not exist, matching the heading's `id.en`. It also rejects the reserved slug `fde` and a published pack whose first section is not `jd-summary` with at least one key point. A published pack also needs learning content beyond `jd-summary` (another section, a shared topic ref or a knowledge-base ref). Duplicate section, shared-topic and checklist ids are rejected. `validateStudyTopic` checks a shared topic block, and `findStudyPackSetErrors` rejects a duplicate pack slug, a duplicate shared topic, and stale shared-topic refs, related pages and `/docs/` links. `scripts/validate-study-packs.mjs [contentDir]` runs these checks over a content folder and, when they all pass, writes `study-packs/index.json`; each pack is one `study-packs/<slug>/pack.json`. No build hook runs it yet.
+- **Study pack validator** — `scripts/lib/study-pack-validate.mjs` rejects unknown fields, missing `en`/`vi`, other schema violations, and source links that are not `https://` or under `/docs/`; checked by `tests/study-pack-validate.test.ts`, which also passes the fixture `tests/fixtures/study-packs/valid-shape/pack.json` and fails copies of it with a missing `en`/`vi` or an unsafe link scheme. Its `findStaleKnowledgeBaseRefs` export rejects a knowledge-base ref whose document or heading does not exist, matching the heading's `id.en`. It also rejects the reserved slug `fde` and a published pack whose first section is not `jd-summary` with at least one key point. A published pack also needs learning content beyond `jd-summary` (another section, a shared topic ref or a knowledge-base ref). Duplicate section, shared-topic and checklist ids are rejected. `validateStudyTopic` checks a shared topic block, and `findStudyPackSetErrors` rejects a duplicate pack slug, a duplicate shared topic, and stale shared-topic refs, related pages and `/docs/` links. `scripts/validate-study-packs.mjs [contentDir]` runs these checks over a content folder and, when they all pass, writes `study-packs/index.json`; each pack is one `study-packs/<slug>/pack.json`. `predev` and `prebuild` run it, so any error stops them; content with no `study-packs/` folder still builds.
 - **Study pages markdown** — `src/modules/study-pages/utils/study-markdown.util.ts` holds `renderFdeDetail` (safe markdown) and `plainStudyText`; `src/modules/fde/utils/fde-markdown.util.ts` re-exports `renderFdeDetail`; checked by `tests/fde-markdown.test.ts`.
 - **Study pages core boundary** — `src/modules/study-pages/types/entities/study-view.type.ts` holds the shared view types; `tests/study-core-boundary.test.ts` rejects fetch helpers, imports from `modules/fde`, `modules/jd` or `modules/interview-qa`, and `fde.` / `jd.` locale keys in the core `components`, `utils` and `types` folders.
 - **Study pages summary labels** — `studyPages.roleNeeds` and `studyPages.pagePurpose` in `en.json` and `vi.json` are the role summary headings; checked by `tests/study-core-locales.test.ts`.
@@ -81,7 +81,7 @@ type Localized<T = string> = { en: T; vi: T }
 
 Docs are `{ sections: { id, title, blocks }[] }`. Block types: `heading`, `paragraph`, `list`, `callout`, `code`, `table`, `senior-answer`, `key-takeaways`, `markdown`, `thematic-break`.
 
-Build (`predev` / `prebuild`) runs `scripts/pull-data.mjs` → `.data/content`, then Nitro copies that tree into server assets. The client never imports the JSON files.
+Build (`predev` / `prebuild`) runs `scripts/pull-data.mjs` → `.data/content`, then `scripts/validate-study-packs.mjs` checks the study packs and writes their index, then Nitro copies that tree into server assets. The client never imports the JSON files.
 
 The backend learning guide adds the 23rd data-only catalog topic in Infrastructure at `/docs/en/backend-learning` and `/docs/vi/backend-learning`. It contains eight connected EN/VI core chapters and optional operations, with existing nested heading TOC and full-text search via `/api/knowledge-base/docs/:slug`. Chapter 5 distinguishes observed disposable local Prisma/MySQL lab output from production behavior. Pull the paired content PR #65 before app PR #43 is published; neither PR is ready for independent merge or deploy. The 30-day frontend plan and app-side backend services are unchanged.
 
@@ -193,8 +193,8 @@ CONTENT_REPO_TOKEN=… npm run dev
 
 | Script | What it does |
 |---|---|
-| `npm run dev` | `data:pull` then `nuxt dev` |
-| `npm run build` | `data:pull` then `nuxt build` (Vercel preset) |
+| `npm run dev` | `data:pull`, study pack check, then `nuxt dev` |
+| `npm run build` | `data:pull`, study pack check, then `nuxt build` (Vercel preset) |
 | `npm run data:pull` | Copy `CONTENT_LOCAL_PATH` or download the data repo → `.data/content` |
 | `npm run data:export` | Rebuild JSON from markdown sources (maintainer / seed) |
 | `npm run data:validate` | Schema-check Localized JSON |
@@ -222,7 +222,7 @@ No secret values belong in git. Copy `.env.example` and fill locally / on Vercel
 1. Edit JSON in **`<private-content-repo>`**.
 2. PR CI validates Localized JSON.
 3. Merge to `main` → Action `POST`s the Vercel deploy hook.
-4. Vercel build runs `data:pull` with `CONTENT_REPO_TOKEN`, copies content into Nitro, deploys.
+4. Vercel build runs `data:pull` with `CONTENT_REPO_TOKEN`, checks the study packs, copies content into Nitro, deploys.
 
 App repo pushes also rebuild on Vercel. Content is **not** in this repo.
 

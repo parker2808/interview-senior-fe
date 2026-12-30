@@ -153,4 +153,14 @@ describe('study-pack-index', () => {
     expect(r.stderr.trim()).toBe('study pack validation failed: content directory not found')
     expect(existsSync(missing)).toBe(false)
   })
+
+  const hook = 'node scripts/pull-data.mjs && node scripts/validate-study-packs.mjs'
+  it('W1 predev hook', () => {
+    const pkg = JSON.parse(readFileSync(path.join(repo, 'package.json'), 'utf8'))
+    expect(pkg.scripts.predev).toBe(hook)
+  })
+  it('W2 prebuild hook', () => {
+    const pkg = JSON.parse(readFileSync(path.join(repo, 'package.json'), 'utf8'))
+    expect(pkg.scripts.prebuild).toBe(hook)
+  })
 })
