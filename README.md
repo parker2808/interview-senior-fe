@@ -40,6 +40,7 @@ Agent skills: see [.agents/skills/](.agents/skills/) (`SKILL.md` per skill).
 - **Study pages core boundary** — `src/modules/study-pages/types/entities/study-view.type.ts` holds the shared view types; `tests/study-core-boundary.test.ts` rejects fetch helpers, imports from `modules/fde`, `modules/jd` or `modules/interview-qa`, and `fde.` / `jd.` locale keys in the core `components`, `utils` and `types` folders.
 - **Study pages summary labels** — `studyPages.roleNeeds` and `studyPages.pagePurpose` in `en.json` and `vi.json` are the role summary headings; checked by `tests/study-core-locales.test.ts`.
 - **Fiducian FE interview study** — static bilingual prep page at `/page/fiducian-fe-interview.html` (served from `public/page/`; no Vue route); a vi/en role summary from an informal brief sits under the page title
+- **Static page script for closed sections** — the static study page opens a closed topic when a search matches inside it, keeps a working page on a malformed address fragment, ignores hidden targets for the contents highlight and keeps the filter control in place; checked by `tests/static-page-collapse.test.ts`.
 - **i18n** — `vi` / `en`, no URL prefix; locale cookie
 - **Light / dark** theme
 - **Shared chrome touch targets** — AppTopBar home, ThemeToggle, LocaleToggle, and BackLink use at least 44 px targets (`h-11` / `w-11` / `min-w-11`)

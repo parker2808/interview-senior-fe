@@ -92,7 +92,7 @@
 - (uncertain) anything not confirmed by Parker is listed here before acting on it.
 
 ## 9. Changelog
-- 2026-12-30: Slice K2a — prepared the static study page script for closed sections; test and this context updated. No merge in this pass.
+- 2026-12-30: Slice K2a — prepared the static study page script for closed sections; README EN/VI, test and this context updated. No merge in this pass.
 - 2026-12-30: Slice 2d-b — wired the study-pack check into predev and prebuild; READMEs and this context updated. No merge in this pass.
 - 2026-12-30: FDE deep link fix — the first hash reveal waits for mount; test, README, lessons and this context updated. No merge in this pass.
 - 2026-12-30: Slice 2d-a — added the study-pack check script and its tests; README and this context updated. No merge in this pass.
