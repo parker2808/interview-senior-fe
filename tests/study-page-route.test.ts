@@ -93,7 +93,7 @@ let data: Vue.Ref<ReturnType<typeof becomes>>, study: ReturnType<typeof standIn>
 let root: Node, body: Node, unmount: (() => void) | undefined
 let locale: Vue.Ref<string>, asked: string[], reload: ReturnType<typeof vi.fn>
 let hash: string, status: number[], payload: { remove: ReturnType<typeof vi.fn> }, held: Record<string, unknown>
-let translate: (key: string) => string
+let translate: (key: string) => string, lockScroll: ReturnType<typeof vi.fn>
 const WORDS = Object.fromEntries(['en', 'vi'].map((code) => [code, JSON.parse(readFileSync(`i18n/locales/${code}.json`, 'utf8'))]))
 const word = (code: string, key: string): string | undefined => key.split('.').reduce((node: any, part) => node?.[part], WORDS[code])
 
@@ -136,7 +136,8 @@ beforeEach(() => {
   locale = Vue.ref('en'); asked = []; reload = vi.fn(); hash = ''; status = []; payload = { remove: vi.fn() }
   held = { 'study-pack:alpha': PACK(), other: 1 }
   translate = (key) => key
-  const classList = { toggle() {}, remove() {} }
+  lockScroll = vi.fn()
+  const classList = { toggle: lockScroll, remove() {} }
   const globals = {
     __server__: false,
     ref: Vue.ref, computed: Vue.computed, watch: Vue.watch, onMounted: Vue.onMounted, onBeforeUnmount: Vue.onBeforeUnmount,
@@ -161,8 +162,13 @@ describe('study page screen', () => {
     await open('locked')
     expect(asked).toEqual(['alpha'])
     expect(byTag('SHELL')[0]!.props).toMatchObject({ title: 'studyPages.title', 'back-to': '/study-pages', 'back-label': 'studyPages.title' })
-    expect([byId('study-gate-title')?.text.trim(), byTag('H1'), byTag('DETAILS')]).toEqual(['studyPages.pinTitle', [], []])
+    const heading = byId('study-gate-title')
+    const words = heading?.all().map((node) => node.text.trim()).join('')
+    expect([heading?.tagName, words, byTag('DETAILS')]).toEqual(['H1', 'studyPages.pinTitle', []])
     expect(text('P')).toContain('studyPages.pinHint')
+    // Part of the page under the top bar: not moved to `body`, not a dialog, scrolling not locked.
+    const dialogs = nodes().filter((node) => node.props.role === 'dialog' || node.props['aria-modal'])
+    expect([root.all().filter((node) => node.tagName === 'FORM').length, dialogs, lockScroll.mock.calls]).toEqual([1, [], []])
     byTag('INPUT')[0]!.props.onInput({ target: { value: '123456' } })
     byTag('FORM')[0]!.props.onSubmit({ preventDefault() {} })
     expect(study.submitPasscode).toHaveBeenCalledWith('123456')
@@ -170,6 +176,23 @@ describe('study page screen', () => {
     study.unlocking.value = true
     await settle()
     expect([text('P').includes('studyPages.wrongCode'), byTag('INPUT')[0]!.props.disabled]).toEqual([true, true])
+  })
+
+  it('puts focus in a PIN field that is part of the page each time it arrives, not in a modal one', async () => {
+    const focusCalls = () => byTag('INPUT')[0]!.focus.mock.calls.length
+    await open('locked')
+    expect(focusCalls()).toBe(1)
+    await become('expired')
+    await become('locked')
+    expect(focusCalls()).toBe(1) // the new field
+    unmount!()
+    root = new Node('ROOT'); body = new Node('BODY')
+    const app = renderer(body).createApp(load(GATE), { open: true, unlocking: false, error: '' })
+    app.config.globalProperties.$t = (key: string) => key
+    app.mount(root)
+    unmount = () => app.unmount()
+    await settle()
+    expect(focusCalls()).toBe(0)
   })
 
   it('shows the pack title and one closed section each, in the chosen language', async () => {
@@ -356,6 +379,7 @@ describe('study page route', () => {
       const out = await visit(jar)
       expect([out.includes('id="study-gate-title"'), out.includes(MARK), status, sent])
         .toEqual([true, false, [], ['/api/study-pages/alpha']])
+      expect(out).not.toMatch(/role="dialog"|aria-modal/)
     }
     expect((await visit(session())).includes(MARK)).toBe(true)
   })

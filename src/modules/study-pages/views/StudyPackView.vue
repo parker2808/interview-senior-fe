@@ -59,6 +59,7 @@ const BUTTON =
   <StudyShell :title="t('studyPages.title')" back-to="/study-pages" :back-label="t('studyPages.title')">
     <main class="mx-auto max-w-hub px-4 py-5 sm:px-6 sm:py-8">
       <InterviewPinGate
+        inline
         :open="state === 'locked'"
         title-id="study-gate-title"
         :title="t('studyPages.pinTitle')"
