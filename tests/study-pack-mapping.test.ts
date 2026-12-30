@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { StudyPack } from '@/modules/study-pages/types/entities/study-pack.type'
 import {
   buildStudyJdSummary,
+  buildStudyQaItems,
   buildStudySections,
 } from '@/modules/study-pages/utils/study-pack-mapping.util'
 import { validateStudyPack } from '../scripts/lib/study-pack-validate.mjs'
@@ -89,6 +90,25 @@ describe('study pack mapping', () => {
     expect(buildStudySections(pack, 'en').map((view) => view.id)).toEqual(['fog-signals', 'jd-summary'])
   })
 
+  it('makes question items numbered from 1', () => {
+    expect(buildStudyQaItems(secondPack())).toStrictEqual([
+      {
+        id: 'iq_1',
+        question: both('Why trim the wick?'),
+        shortAnswer: both('For a clean flame'),
+        keyPoints: [],
+        detail: both('A long wick **smokes** the lens'),
+      },
+      {
+        id: 'iq_2',
+        question: both('Who logs the fog?'),
+        shortAnswer: both('The keeper on watch'),
+        keyPoints: [],
+        detail: both('Each entry has the `hour`'),
+      },
+    ])
+  })
+
   it('gives every absent section list and text as empty, and leaves an absent priority out', () => {
     const bare = { id: 'bare', title: both('Bare') }
     expect(buildStudySections(packOf({ sections: [bare] }), 'en')).toStrictEqual([
@@ -120,12 +140,20 @@ describe('study pack mapping', () => {
     const pack = packOf({ sections: [] })
     expect(buildStudySections(pack, 'en')).toEqual([])
     expect(buildStudyJdSummary(pack)).toBeUndefined()
+    expect(buildStudyQaItems(pack)).toEqual([])
+  })
+
+  it('gives every absent question text as empty', () => {
+    expect(buildStudyQaItems(packOf({ interviewQuestions: [{}] }))).toStrictEqual([
+      { id: 'iq_1', question: EMPTY, shortAnswer: EMPTY, keyPoints: [], detail: EMPTY },
+    ])
   })
 
   it('leaves the pack as it was', () => {
     const pack = secondPack()
     buildStudySections(pack, 'en')
     buildStudyJdSummary(pack)
+    buildStudyQaItems(pack)
     expect(pack).toStrictEqual(secondPack())
   })
 })
