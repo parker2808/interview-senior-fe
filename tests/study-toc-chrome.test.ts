@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import ts from 'typescript'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as Vue from 'vue'
 import { compileScript, parse } from 'vue/compiler-sfc'
 import * as reveal from '@/modules/study-pages/utils/study-reveal.util'
@@ -14,6 +14,11 @@ const FILE = 'src/modules/study-pages/components/StudyToc/StudyToc.vue'
 const host = (tag: string, text = ''): any => Vue.markRaw({
   tag, text, props: {} as Record<string, any>, children: [] as any[], parent: null as any, focused: 0,
   focus() { this.focused += 1 },
+  scrollTop: 0, clientHeight: 0,
+  querySelector(this: any, selector: string): any {
+    expect(selector).toBe('[aria-current="true"]')
+    return this.children.flatMap(walk).find((node: any) => node.props['aria-current'] === 'true') ?? null
+  },
   contains(other: unknown): boolean { return other === this || this.children.some((child) => child.contains(other)) },
 })
 const detach = (child: any) => child.parent?.children.splice(child.parent.children.indexOf(child), 1)
@@ -46,8 +51,9 @@ function load(messages: object): Vue.Component {
     throw new Error(`unexpected import ${name}`)
   }
   const module = { exports: {} as { default: Vue.Component } }
-  // `ref`, `computed` and `useI18n` are the names Nuxt auto-imports.
-  new Function('require', 'module', 'exports', 'ref', 'computed', 'useI18n', code)(need, module, module.exports, Vue.ref, Vue.computed, () => ({ t }))
+  // These are the names Nuxt auto-imports.
+  const auto = { ref: Vue.ref, computed: Vue.computed, watch: Vue.watch, onMounted: Vue.onMounted, onBeforeUnmount: Vue.onBeforeUnmount, useI18n: () => ({ t }) }
+  new Function('require', 'module', 'exports', ...Object.keys(auto), code)(need, module, module.exports, ...Object.values(auto))
   return module.exports.default
 }
 
@@ -64,7 +70,8 @@ function mount(list = items(), messages: object = english) {
   const selected: string[] = []
   const root = host('root')
   const view = load(messages)
-  renderer.createApp({ render: () => Vue.h(view, { items: state.items, onSelect: (id: string) => selected.push(id) }) }).mount(root)
+  const app = renderer.createApp({ render: () => Vue.h(view, { items: state.items, onSelect: (id: string) => selected.push(id) }) })
+  app.mount(root)
   const all = (tag: string) => walk(root).filter((node) => node.tag === tag)
   const one = (tag: string) => all(tag)[0]
   const isOpen = (): boolean => one('button').props['aria-expanded']
@@ -73,6 +80,7 @@ function mount(list = items(), messages: object = english) {
     await Vue.nextTick()
   }
   const press = () => fire('button', 'onClick')
+  const unmount = () => app.unmount()
   // Returns how often the browser's own action was cancelled.
   const click = async (index: number, extra: object = {}) => {
     const event = { button: 0, metaKey: false, ctrlKey: false, shiftKey: false, altKey: false, preventDefault: vi.fn(), ...extra }
@@ -80,7 +88,7 @@ function mount(list = items(), messages: object = english) {
     await Vue.nextTick()
     return event.preventDefault.mock.calls.length
   }
-  return { state, selected, all, one, isOpen, fire, press, click }
+  return { state, selected, all, one, isOpen, fire, press, click, unmount }
 }
 
 // A closed study section with this id, on a fake document.
@@ -88,11 +96,20 @@ function page(id: string) {
   const outer = { tagName: 'DETAILS', open: false, parentElement: null }
   const inner = { tagName: 'DETAILS', open: false, hasAttribute: (name: string) => name === 'data-study-section' }
   const section = { tagName: 'SECTION', parentElement: outer, children: [inner], scrollIntoView: vi.fn(), focus: vi.fn() }
-  vi.stubGlobal('document', { getElementById: (asked: string) => (asked === id ? section : null) })
+  vi.stubGlobal('document', { ...globalThis.document, getElementById: (asked: string) => (asked === id ? section : null) })
   return { outer, inner, section }
 }
 
+let heard: Map<string, unknown>
+
 describe('study contents list', () => {
+  beforeEach(() => {
+    heard = new Map()
+    vi.stubGlobal('document', {
+      addEventListener: (name: string, run: unknown) => heard.set(name, run),
+      removeEventListener: (name: string, run: unknown) => { if (heard.get(name) === run) heard.delete(name) },
+    })
+  })
   afterEach(() => vi.unstubAllGlobals())
 
   it('is a named navigation of real anchors, with only the current one marked', () => {
@@ -142,6 +159,8 @@ describe('study contents list', () => {
   it('keeps its open phone list short, and what takes focus after it clear of the bar', () => {
     const view = mount()
     expect([view.one('nav').props['data-study-toc'], classes(view.one('ul')).includes('max-h-[55dvh]')]).toEqual(['', true])
+    // The side list starts under the page title, so before any scroll it must still end on screen.
+    expect(classes(view.one('ul'))).toContain('md:max-h-[calc(100dvh-var(--app-header-h)-8rem)]')
     const css = parse(readFileSync(join(process.cwd(), FILE), 'utf8')).descriptor.styles.map((style) => style.content).join()
     expect(css.replace(/\/\*.*?\*\//g, '').replace(/\s+/g, ' ').trim()).toBe(
       '@media not all and (min-width: 768px) { [data-study-toc] ~ * :is(summary, a, button, input) { scroll-margin-top: 4rem; } }')
@@ -187,7 +206,50 @@ describe('study contents list', () => {
     await key('Enter')
     expect(view.isOpen()).toBe(true)
     await key('Escape')
-    expect([view.isOpen(), view.one('button').focused]).toEqual([false, 1])
+    // Once by the press, once by Escape.
+    expect([view.isOpen(), view.one('button').focused]).toEqual([false, 2])
+  })
+
+  it('focuses the pressed button, which not every browser does, so Escape is heard', async () => {
+    const view = mount()
+    const focus = vi.fn()
+    await view.fire('button', 'onClick', { currentTarget: { focus } })
+    expect([focus.mock.calls, view.isOpen()]).toEqual([[[{ preventScroll: true }]], true])
+  })
+
+  it('closes on a press outside it, not inside, and stops listening when it goes', async () => {
+    const view = mount()
+    const down = async (target: unknown) => {
+      ;(heard.get('pointerdown') as (event: object) => void)({ target })
+      await Vue.nextTick()
+    }
+    await view.press()
+    await down(view.all('a')[0])
+    await down(view.one('ul'))
+    expect(view.isOpen()).toBe(true)
+    await down(host('main'))
+    expect(view.isOpen()).toBe(false)
+    view.unmount()
+    expect([...heard.keys()]).toEqual([])
+  })
+
+  it('brings the current entry into the list view on opening and on change, and moves nothing else', async () => {
+    const view = mount(items('none'))
+    const list = view.one('ul')
+    // Entries 100 apart in a list that shows 100 of it.
+    view.all('a').forEach((link, index) => Object.assign(link, { offsetTop: index * 100, offsetHeight: 44 }))
+    list.clientHeight = 100
+    const mark = async (id: string) => {
+      view.state.items.forEach((item) => (item.current = item.id === id))
+      await Vue.nextTick()
+      return list.scrollTop
+    }
+    expect([await mark('closing_sources'), await mark('closing_sources'), await mark('part-one')]).toEqual([172, 172, -28])
+    list.scrollTop = 90
+    expect(await mark('part-two')).toBe(90) // already in view
+    list.scrollTop = 0
+    await view.press()
+    expect(list.scrollTop).toBe(72) // opening, with the current entry below
   })
 
   it('closes when the focus moves out of it, and not on a focus change that could be a tap', async () => {

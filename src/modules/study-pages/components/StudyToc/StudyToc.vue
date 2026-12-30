@@ -15,6 +15,36 @@ const LIST_ID = 'study_toc_list'
 const open = ref(false)
 const toggle = ref<HTMLButtonElement | null>(null)
 const current = computed(() => props.items.find((item) => item.current))
+const nav = ref<HTMLElement | null>(null)
+const list = ref<HTMLUListElement | null>(null)
+
+// Scrolls the list alone, never the page, and only when the current entry is out of its view.
+function showCurrent() {
+  const box = list.value
+  const entry = box?.querySelector<HTMLElement>('[aria-current="true"]')
+  if (!box || !entry) return
+  const top = entry.offsetTop
+  if (top >= box.scrollTop && top + entry.offsetHeight <= box.scrollTop + box.clientHeight) return
+  box.scrollTop = top - (box.clientHeight - entry.offsetHeight) / 2
+}
+// After the update, when an opened list has its size.
+watch([open, () => current.value?.id], showCurrent, { flush: 'post' })
+
+// Not every browser focuses a clicked button, and Escape is heard only from inside.
+function press(event: MouseEvent) {
+  ;(event.currentTarget as HTMLElement).focus({ preventScroll: true })
+  open.value = !open.value
+}
+
+// A press on the page closes the list. One inside it is left alone, so a tap on a link lands.
+function outside(event: PointerEvent) {
+  if (open.value && !nav.value?.contains(event.target as Node)) open.value = false
+}
+onMounted(() => {
+  document.addEventListener('pointerdown', outside)
+  showCurrent()
+})
+onBeforeUnmount(() => document.removeEventListener('pointerdown', outside))
 
 function choose(event: MouseEvent, id: string) {
   // A modified or secondary click opens the link the browser's way.
@@ -44,6 +74,7 @@ function leave(event: FocusEvent) {
 <template>
   <nav
     v-if="items.length"
+    ref="nav"
     data-study-toc
     :aria-label="t('studyPages.toc')"
     class="sticky top-[var(--app-header-h)] z-20 md:top-[calc(var(--app-header-h)+1rem)] md:self-start print:hidden"
@@ -56,7 +87,7 @@ function leave(event: FocusEvent) {
       :aria-expanded="open"
       :aria-controls="LIST_ID"
       class="flex min-h-11 w-full items-center gap-3 rounded-lg border border-line bg-surface-elevated px-3 py-2 text-left text-sm font-semibold text-ink md:hidden"
-      @click="open = !open"
+      @click="press"
     >
       <span class="line-clamp-2 min-w-0 flex-1 break-words">{{ current ? `${t('studyPages.currentSection')}: ${current.title}` : t('studyPages.toc') }}</span>
       <!-- There is no label for closing: `aria-expanded` says it, and this one goes. -->
@@ -65,8 +96,9 @@ function leave(event: FocusEvent) {
     </button>
     <ul
       :id="LIST_ID"
+      ref="list"
       :class="open ? 'block' : 'hidden'"
-      class="absolute inset-x-0 top-full max-h-[55dvh] overflow-y-auto overscroll-contain rounded-lg border border-line bg-surface-elevated p-1 shadow-lg md:static md:block md:max-h-[calc(100dvh-var(--app-header-h)-2rem)] md:shadow-none"
+      class="absolute inset-x-0 top-full max-h-[55dvh] overflow-y-auto overscroll-contain rounded-lg border border-line bg-surface-elevated p-1 shadow-lg md:static md:block md:max-h-[calc(100dvh-var(--app-header-h)-8rem)] md:shadow-none"
     >
       <li v-for="item in items" :key="item.id">
         <a

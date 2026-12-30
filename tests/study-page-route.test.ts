@@ -60,6 +60,9 @@ class Node {
   open = false
   scrollIntoView = vi.fn()
   focus = vi.fn()
+  top = 0
+  getBoundingClientRect() { return { top: this.top } }
+  querySelector() { return null }
   constructor(public tagName: string, public text = '') {}
   hasAttribute(name: string) { return name in this.props }
   contains(other: Node | null): boolean { return !!other && (other === this || this.contains(other.parentElement)) }
@@ -109,6 +112,16 @@ function standIn() {
     unlocking: Vue.ref(false), unlockError: Vue.ref(''), submitPasscode: vi.fn(), askPin: vi.fn(),
   }
 }
+// Each observer the view makes, so a case can report what is on screen.
+class Watcher {
+  seen: Node[] = []
+  disconnect = vi.fn()
+  constructor(public report: (entries: object[]) => void, public options: { rootMargin?: string } = {}) { watchers.push(this) }
+  observe(node: Node) { this.seen.push(node) }
+}
+let watchers: Watcher[]
+let screen: { innerHeight: number; scrollY: number; location: object; addEventListener: unknown; removeEventListener: unknown }
+let onResize: Set<unknown>
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0))
 const nodes = () => [...root.all(), ...body.all()]
 const byTag = (tag: string) => nodes().filter((node) => node.tagName === tag)
@@ -145,6 +158,12 @@ beforeEach(() => {
   lockScroll = vi.fn()
   router = { push: vi.fn(), replace: vi.fn() }; query = {}
   const classList = { toggle: lockScroll, remove() {} }
+  watchers = []; onResize = new Set()
+  screen = {
+    innerHeight: 800, scrollY: 0, location: { reload },
+    addEventListener: (name: string, run: unknown) => { if (name === 'resize') onResize.add(run) },
+    removeEventListener: (name: string, run: unknown) => { if (name === 'resize') onResize.delete(run) },
+  }
   const globals = {
     __server__: false,
     ref: Vue.ref, computed: Vue.computed, watch: Vue.watch, onMounted: Vue.onMounted, onBeforeUnmount: Vue.onBeforeUnmount,
@@ -154,9 +173,12 @@ beforeEach(() => {
       if (event.api) event.status = code // the pack API's answer
       else status.push(code) // the page's own answer
     },
-    window: { location: { reload } },
+    window: screen,
+    IntersectionObserver: Watcher,
+    getComputedStyle: () => ({ scrollMarginTop: '113px', scrollPaddingTop: '49px' }),
     document: {
       documentElement: { classList }, body: { classList },
+      addEventListener() {}, removeEventListener() {},
       getElementById: (id: string) => (id === '__NUXT_DATA__' ? payload : byId(id) ?? null),
     },
   }
@@ -376,6 +398,80 @@ describe('study page contents', () => {
     hash = '#closing_sources'
     await openWithClosingLists()
     expect([current(), focused(), router.replace.mock.calls]).toEqual([['#one'], [], []])
+  })
+})
+
+describe('study page current section', () => {
+  const current = () => byTag('A').filter((a) => a.props['aria-current']).map((a) => a.props.href)
+  const live = () => watchers.filter((watcher) => !watcher.disconnect.mock.calls.length)
+  const atLine = () => live()[0]!
+  const see = async (...seen: [string, boolean][]) => {
+    atLine().report(seen.map(([id, isIntersecting]) => ({ target: { id }, isIntersecting })))
+    await settle()
+    return current()[0]
+  }
+  const atEnd = async (isIntersecting: boolean, scrollY: number) => {
+    screen.scrollY = scrollY
+    live()[1]!.report([{ isIntersecting }])
+    await settle()
+    return current()[0]
+  }
+
+  it('watches the listed sections down to a line under where a chosen one lands, and the end of the page', async () => {
+    await open('ready')
+    expect(live().length).toBe(2)
+    expect(atLine().seen.map((node) => node.props.id)).toEqual(['one', 'two'])
+    // 113 + 49 + 16 = 178 px from the top of an 800 px window.
+    expect(atLine().options.rootMargin).toBe('0px 0px -622px 0px')
+    const [marker] = live()[1]!.seen
+    const elements = marker!.parentElement!.children.filter((node) => !node.tagName.startsWith('#'))
+    expect([marker!.props['aria-hidden'], elements.map((node) => node.props.id ?? 'end')]).toEqual(['true', ['one', 'two', 'end']])
+    screen.innerHeight = 150
+    ;[...onResize].forEach((run) => (run as () => void)())
+    expect([live().length, atLine().options.rootMargin, watchers.length]).toEqual([2, '0px 0px 0px 0px', 4])
+  })
+
+  it('marks the last section that reaches the line, and the first when none does', async () => {
+    await open('ready')
+    expect([await see(['two', true], ['one', true]), await see(['two', false]), await see(['two', true]),
+      await see(['one', false], ['two', false])]).toEqual(['#two', '#one', '#two', '#one'])
+    expect(router.replace).not.toHaveBeenCalled()
+  })
+
+  it('marks the last section at the end of a scrolled page, not of one that has not scrolled', async () => {
+    await open('ready')
+    await see(['one', true])
+    expect([await atEnd(true, 0), await atEnd(true, 40), await atEnd(false, 40)]).toEqual(['#one', '#two', '#one'])
+  })
+
+  it.each([['chosen in the list', 24], ['named by the address', -24]])('keeps a section %s until it moves 24 px on screen', async (how, moved) => {
+    hash = how === 'named by the address' ? '#two' : ''
+    await open('ready')
+    if (!hash) {
+      byId('two')!.top = 0
+      byTag('A')[1]!.props.onClick({ button: 0, preventDefault: vi.fn() })
+      await settle()
+    }
+    expect(await see(['one', true])).toBe('#two')
+    byId('two')!.top = moved - Math.sign(moved)
+    expect(await see(['one', true])).toBe('#two')
+    byId('two')!.top = moved
+    expect(await see(['one', true])).toBe('#one')
+    byId('two')!.top = 0
+    expect(await see(['two', true])).toBe('#two') // released: back at its old place, it does not hold again
+    expect(await see(['two', false])).toBe('#one')
+  })
+
+  it('stops watching when the pack leaves the screen or the page goes, and starts again with the pack', async () => {
+    await open('ready')
+    await become('ready')
+    expect(watchers.length).toBe(2) // the same sections again
+    await become('expired')
+    expect([live(), watchers.length]).toEqual([[], 2])
+    await become('ready')
+    expect([live().length, onResize.size]).toEqual([2, 1])
+    unmount!(); unmount = undefined
+    expect([live(), onResize.size]).toEqual([[], 0])
   })
 })
 
