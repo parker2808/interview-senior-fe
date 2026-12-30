@@ -6,6 +6,8 @@ const props = defineProps<{
   /** Optional texts for a screen other than Interview Q&A; empty keeps the Interview text. */
   title?: string
   hint?: string
+  /** Heading id; empty keeps the Interview one. */
+  titleId?: string
 }>()
 
 const emit = defineEmits<{
@@ -53,13 +55,13 @@ function onSubmit(e: Event) {
       class="fixed inset-0 z-50 flex items-center justify-center bg-ink/45 p-4"
       role="dialog"
       aria-modal="true"
-      aria-labelledby="interview-gate-title"
+      :aria-labelledby="titleId || 'interview-gate-title'"
     >
       <form
         class="w-full max-w-md rounded-2xl border border-line bg-surface-elevated p-5 shadow-xl sm:p-6"
         @submit="onSubmit"
       >
-        <h2 id="interview-gate-title" class="text-xl font-bold">
+        <h2 :id="titleId || 'interview-gate-title'" class="text-xl font-bold">
           {{ title || $t('interview.pinTitle') }}
         </h2>
         <p class="mt-2 text-sm text-ink-muted">

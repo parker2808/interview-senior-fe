@@ -169,13 +169,16 @@ describe('InterviewPinGate text', () => {
     app.config.globalProperties.$t = (key: string) => key
     const context: { teleports?: Record<string, string> } = {}
     await renderToString(app, context)
-    return [/<h2[^>]*>(.*?)<\/h2>/s, /<\/h2><p[^>]*>(.*?)<\/p>/s]
+    return [/<h2[^>]*>(.*?)<\/h2>/s, /<\/h2><p[^>]*>(.*?)<\/p>/s, /aria-labelledby="([^"]*)"/, /<h2 id="([^"]*)"/]
       .map((pattern) => context.teleports!.body.match(pattern)![1].trim())
   }
+  const heading = ['interview-gate-title', 'interview-gate-title']
 
-  it('keeps the Interview texts by default and takes optional ones', async () => {
-    expect(await gate({})).toEqual(['interview.pinTitle', 'interview.pinHint'])
-    expect(await gate({ title: '', hint: '' })).toEqual(['interview.pinTitle', 'interview.pinHint'])
-    expect(await gate({ title: 'Fictional title', hint: 'Fictional hint' })).toEqual(['Fictional title', 'Fictional hint'])
+  it('keeps the Interview texts and heading id by default and takes optional ones', async () => {
+    const defaults = ['interview.pinTitle', 'interview.pinHint', ...heading]
+    expect(await gate({})).toEqual(defaults)
+    expect(await gate({ title: '', hint: '', titleId: '' })).toEqual(defaults)
+    expect(await gate({ title: 'Fictional title', hint: 'Fictional hint' })).toEqual(['Fictional title', 'Fictional hint', ...heading])
+    expect((await gate({ titleId: 'fictional-id' })).slice(2)).toEqual(['fictional-id', 'fictional-id'])
   })
 })
