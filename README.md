@@ -44,6 +44,7 @@ Agent skills: see [.agents/skills/](.agents/skills/) (`SKILL.md` per skill).
 - **Study pages collapsible section** — `src/modules/study-pages/components/StudyCollapsibleSection/StudyCollapsibleSection.vue` is a native open and close section that starts closed, opens for a link to it or into it, and has a print rule for closed content; the FDE pages use it through the role summary; checked by `tests/study-collapsible.test.ts`.
 - **Study pages summary labels** — `studyPages.roleNeeds` and `studyPages.pagePurpose` in `en.json` and `vi.json` are the role summary headings; checked by `tests/study-core-locales.test.ts`.
 - **Study pack API** — `GET /api/study-pages/<slug>` returns one published study pack only to a valid interview session. Without one it answers 401, or 503 when the PIN is not configured; drafts and unknown slugs answer 404. Checked by `tests/study-pages-api.test.ts`. No page uses it yet.
+- **Study pack list API** — `GET /api/study-pages` needs no session and returns menu fields for published study packs only: slug, title, description, topic tags, order and `locked`. Pack content stays behind `GET /api/study-pages/<slug>`. Checked by `tests/study-pages-list-api.test.ts`. No page uses it yet.
 - **Study pages shell and role summary** — `src/modules/study-pages/components/StudyShell/StudyShell.vue` is the top bar with language and theme controls, `components/StudyJdSummary/StudyJdSummary.vue` is the flat role summary that starts closed, and `utils/study-class.util.ts` holds its heading classes; the two FDE pages use them; checked by `tests/study-core-shell.test.ts`.
 - **FDE study view mapping** — `src/modules/fde/utils/fde-study-view.util.ts` maps an FDE entry to the shared Q&A item and a search hit to the shared snippet; no view uses it yet; checked by `tests/fde-study-view.test.ts`.
 - **Study pages Q&A card** — `src/modules/study-pages/components/InterviewQuestion/InterviewQuestion.vue` is the shared question card with a labelled reveal, safe markdown and an optional search snippet; no view uses it yet; checked by `tests/study-qa-card.test.ts`.
@@ -118,6 +119,7 @@ The backend learning guide adds the 23rd data-only catalog topic in Infrastructu
 | static | `/page/fe-interview.html` | `public/page/` at site root |
 | `PUT` / `POST` | `/api/practice/progress` | edit session |
 | `GET` | `/api/interview/questions` | interview session |
+| `GET` | `/api/study-pages` | public (menu fields of published packs only) |
 | `GET` | `/api/study-pages/:slug` | interview session (published packs only) |
 | `GET` | `/api/fde` | public (404 until optional FDE data exists) |
 | `GET` | `/api/fde/available` | public |

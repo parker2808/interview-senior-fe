@@ -74,6 +74,14 @@ slots: meta, actions
 - 200 returns the pack. 401 means no valid session. 404 means a draft, unknown or malformed slug. 503 means no valid passcode is configured. 500 means a pack could not be read.
 - Every response carries `Cache-Control: private, no-store`.
 
+## Pack list API
+
+- `GET /api/study-pages` returns one menu item for each row listed as `published` in `study-packs/index.json`, in index order.
+- It needs no session and no configured passcode. It reads only the index.
+- An item holds `slug`, `title`, `description`, `topicTags`, `order` and `locked`, which is always `true`.
+- 200 returns the items, or an empty list when there is no index. 500 means the index could not be read.
+- Every response carries `Cache-Control: private, no-store`.
+
 ## Plan
 
 1. C0 spec, then C1 markdown move, C2 types and boundary test, C3 summary labels, C4 shell and summary, C5 Q&A card, F1 FDE adapter. None waits for 2c-pub.
