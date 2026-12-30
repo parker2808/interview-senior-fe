@@ -4,6 +4,7 @@ import {
   readPublishedStudyPack,
   studyPinConfigured,
 } from '../../utils/studyPacks'
+import { resolveStudyRefs } from '../../utils/studyRefs'
 
 function apiError(event: Parameters<typeof setResponseStatus>[0], statusCode: number, statusMessage: string, code?: string) {
   setResponseStatus(event, statusCode, statusMessage)
@@ -29,7 +30,7 @@ export default defineEventHandler(async (event) => {
     if (!pack) {
       return apiError(event, 404, 'Study page not found')
     }
-    return pack
+    return await resolveStudyRefs(pack)
   } catch {
     return apiError(event, 500, 'Study page unavailable')
   }
