@@ -52,6 +52,7 @@
 
 ## 8. Open items / status
 
+- Branch feat/fde-study-view / slice F1: added src/modules/fde/utils/fde-study-view.util.ts, proved by tests/fde-study-view.test.ts. No view uses it yet. No merge in this pass.
 - Branch feat/study-qa-card / slice C5: added the shared InterviewQuestion card, proved by tests/study-qa-card.test.ts. No view uses it yet; not browser-checked. No merge in this pass.
 - Branch feat/study-collapsible-section / slice K1b: added the shared collapsible study section, which starts closed, checked by tests/study-collapsible.test.ts. No view uses it yet. Nothing checked on an iPhone. No merge in this pass.
 - Branch feat/study-reveal-util / slice K1a: added the study section reveal util, checked by tests/study-collapsible.test.ts. No view uses it yet. No merge in this pass.
@@ -101,6 +102,7 @@
 - (uncertain) anything not confirmed by Parker is listed here before acting on it.
 
 ## 9. Changelog
+- 2026-12-30: Slice F1 — added the FDE study view adapter and its tests; README and this context updated. No merge in this pass.
 - 2026-12-30: Slice C5 — added the shared study Q&A card and its test; README and this context updated. No merge in this pass.
 - 2026-12-30: Slice K1b — added the collapsible study section and its tests; READMEs and this context updated. No merge in this pass.
 - 2026-12-30: Slice K1a — added the study section reveal util and its test; READMEs and this context updated. No merge in this pass.

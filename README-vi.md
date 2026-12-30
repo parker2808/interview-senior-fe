@@ -39,6 +39,7 @@ Skill cho agent: xem [.agents/skills/](.agents/skills/) (mỗi skill một `SKIL
 - **Menu trang ôn tập** — `/study-pages` liệt kê các trang ôn tĩnh; mỗi trang có nút Mở.
 - **Mở mục trên trang ôn tập** — `src/modules/study-pages/utils/study-reveal.util.ts` mở phần đang che một đích, cuộn tới đích theo id, và mở hoặc đóng tất cả mục ôn; chưa màn nào dùng; được kiểm tra bằng `tests/study-collapsible.test.ts`.
 - **Mục đóng/mở dùng chung của trang ôn tập** — `src/modules/study-pages/components/StudyCollapsibleSection/StudyCollapsibleSection.vue` là mục đóng/mở dùng thẻ sẵn có của trình duyệt, đóng sẵn, tự mở khi có liên kết tới nó hoặc vào bên trong, và có quy tắc in cho nội dung đang đóng; chưa màn nào dùng; được kiểm tra bằng `tests/study-collapsible.test.ts`.
+- **Ánh xạ nội dung ôn FDE** — `src/modules/fde/utils/fde-study-view.util.ts` chuyển một mục FDE sang thẻ hỏi đáp dùng chung và một kết quả tìm kiếm sang đoạn trích dùng chung; chưa màn nào dùng; được kiểm tra bằng `tests/fde-study-view.test.ts`.
 - **Thẻ hỏi đáp của trang ôn tập** — `src/modules/study-pages/components/InterviewQuestion/InterviewQuestion.vue` là thẻ câu hỏi dùng chung, có nút mở đáp án, markdown an toàn và đoạn trích tìm kiếm tuỳ chọn; chưa màn nào dùng; được kiểm tra bằng `tests/study-qa-card.test.ts`.
 - **i18n** — `vi` / `en`, không prefix URL; cookie locale
 - **Theme** sáng / tối
