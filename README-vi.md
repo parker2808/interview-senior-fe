@@ -39,6 +39,7 @@ Skill cho agent: xem [.agents/skills/](.agents/skills/) (mỗi skill một `SKIL
 - **Ô bảng xếp dọc trên trang ôn tĩnh** — trên màn hình rộng từ 640 px trở xuống, mỗi ô của bảng xếp dọc giữ chữ và code đi liền nhau bên cạnh nhãn cột; các quy tắc CSS được kiểm tra bởi `tests/static-page-flat-content.test.ts`.
 - **Menu trang ôn tập** — `/study-pages` liệt kê các trang ôn tĩnh; mỗi trang có nút Mở.
 - **API bộ ôn tập** — `GET /api/study-pages/<slug>` chỉ trả một bộ ôn tập đã xuất bản cho phiên Interview hợp lệ. Không có phiên thì trả 401, hoặc 503 khi chưa cấu hình mã PIN; bản nháp và slug lạ trả 404. Được kiểm tra bởi `tests/study-pages-api.test.ts`. Chưa có trang nào dùng API này.
+- **API danh sách bộ ôn tập** — `GET /api/study-pages` không cần phiên đăng nhập và chỉ trả các trường cho menu của những bộ ôn tập đã xuất bản: slug, tiêu đề, mô tả, thẻ chủ đề, thứ tự và `locked`. Nội dung bộ vẫn nằm sau `GET /api/study-pages/<slug>`. Được kiểm tra bởi `tests/study-pages-list-api.test.ts`. Chưa có trang nào dùng API này.
 - **Mở mục trên trang ôn tập** — `src/modules/study-pages/utils/study-reveal.util.ts` mở phần đang che một đích, cuộn tới đích theo id, và mở hoặc đóng tất cả mục ôn; mục đóng/mở dùng chung gọi nó, trên hai trang FDE qua khối tóm tắt vị trí; được kiểm tra bằng `tests/study-collapsible.test.ts`.
 - **Mục đóng/mở dùng chung của trang ôn tập** — `src/modules/study-pages/components/StudyCollapsibleSection/StudyCollapsibleSection.vue` là mục đóng/mở dùng thẻ sẵn có của trình duyệt, đóng sẵn, tự mở khi có liên kết tới nó hoặc vào bên trong, và có quy tắc in cho nội dung đang đóng; hai trang FDE dùng qua khối tóm tắt vị trí; được kiểm tra bằng `tests/study-collapsible.test.ts`.
 - **Ánh xạ nội dung ôn FDE** — `src/modules/fde/utils/fde-study-view.util.ts` chuyển một mục FDE sang thẻ hỏi đáp dùng chung và một kết quả tìm kiếm sang đoạn trích dùng chung; chưa màn nào dùng; được kiểm tra bằng `tests/fde-study-view.test.ts`.
@@ -103,6 +104,7 @@ Giáo trình backend là chủ đề Infrastructure thứ 23 tại `/docs/vi/bac
 | `GET` | `/api/practice/progress` | đọc public (Blob `practice-progress.json`) |
 | `PUT` / `POST` | `/api/practice/progress` | phiên edit |
 | `GET` | `/api/interview/questions` | phiên interview |
+| `GET` | `/api/study-pages` | public (chỉ trường menu của bộ đã xuất bản) |
 | `GET` | `/api/study-pages/:slug` | phiên interview (chỉ bộ đã xuất bản) |
 | `POST` | `/api/auth/interview` | body `{ passcode }` → cookie HttpOnly |
 | `POST` | `/api/auth/edit` | body `{ passcode }` → cookie HttpOnly |
