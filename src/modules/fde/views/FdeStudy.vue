@@ -1,13 +1,17 @@
 <script setup lang="ts">
-import AppTopBar from '@/modules/core/components/AppTopBar/AppTopBar.vue'
-import LocaleToggle from '@/modules/core/components/LocaleToggle/LocaleToggle.vue'
-import ThemeToggle from '@/modules/core/components/ThemeToggle/ThemeToggle.vue'
+import StudyJdSummary from '@/modules/study-pages/components/StudyJdSummary/StudyJdSummary.vue'
+import StudyShell from '@/modules/study-pages/components/StudyShell/StudyShell.vue'
+import { buildFdeJdSummary } from '@/modules/fde/utils/fde-jd-summary.util'
+import type { LocaleCode } from '@/modules/content/types'
 import { buildFdeIndex, searchFde, snippetHtml } from '@/modules/fde/utils/fde-search.util'
 import { renderFdeDetail } from '@/modules/fde/utils/fde-markdown.util'
 import { shouldClearFdeSearch } from '@/modules/fde/utils/fde-keyboard.util'
 import type { FdeContent, FdeEntry, FdeLocalized } from '@/modules/fde/types/entities/fde-content.type'
 
 const { t, locale } = useI18n()
+const jdModel = computed(() => buildFdeJdSummary((key) => t(key)))
+const jdLangs = computed<LocaleCode[]>(() => [locale.value === 'en' ? 'en' : 'vi'])
+const jdLabels = computed(() => ({ role: t('studyPages.roleNeeds'), purpose: t('studyPages.pagePurpose') }))
 const { data, error, status } = await useAsyncData('fde-content', () => $fetch<FdeContent>('/api/fde'))
 const route = useRoute()
 const searchRef = ref<HTMLInputElement | null>(null)
@@ -81,14 +85,7 @@ function requirement(entry: FdeEntry): string {
 </script>
 
 <template>
-  <div class="min-h-screen pb-20">
-    <AppTopBar :title="t('fde.title')" lock-visible>
-      <template #actions>
-        <LocaleToggle />
-        <ThemeToggle />
-      </template>
-    </AppTopBar>
-
+  <StudyShell class="min-h-screen pb-20" :title="t('fde.title')">
     <main class="mx-auto max-w-4xl px-3 pt-6 sm:px-6">
       <div class="flex items-start justify-between gap-3">
         <div>
@@ -98,6 +95,8 @@ function requirement(entry: FdeEntry): string {
         </div>
         <NuxtLink to="/study-pages/fde/cheat-sheet" class="shrink-0 rounded-xl bg-accent-soft px-3 py-2 text-sm font-semibold text-accent-ink">{{ t('fde.cheat') }}</NuxtLink>
       </div>
+
+      <StudyJdSummary id="jd-summary" :model="jdModel" :langs="jdLangs" format="plain" :labels="jdLabels" />
 
       <div class="sticky z-20 -mx-3 mt-5 border-y border-line bg-surface-elevated/95 px-3 py-3 shadow-sm backdrop-blur sm:mx-0 sm:rounded-xl sm:border sm:px-4" style="top:var(--app-header-h)">
         <label for="fde-search" class="sr-only">{{ t('fde.search') }}</label>
@@ -157,5 +156,5 @@ function requirement(entry: FdeEntry): string {
       </div>
       <button v-if="results.length > shownCount" type="button" class="mt-6 w-full rounded-xl border border-line bg-surface-elevated py-3 font-semibold text-accent-ink" @click="shownCount += 30">{{ t('fde.loadMore') }}</button>
     </main>
-  </div>
+  </StudyShell>
 </template>
