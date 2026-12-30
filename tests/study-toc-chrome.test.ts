@@ -160,7 +160,7 @@ describe('study contents list', () => {
     const view = mount()
     expect([view.one('nav').props['data-study-toc'], classes(view.one('ul')).includes('max-h-[55dvh]')]).toEqual(['', true])
     // The side list starts under the page title, so before any scroll it must still end on screen.
-    expect(classes(view.one('ul'))).toContain('md:max-h-[calc(100dvh-var(--app-header-h)-8rem)]')
+    expect(classes(view.one('ul'))).toContain('md:max-h-[calc(100dvh-var(--app-header-h)-10rem)]')
     const css = parse(readFileSync(join(process.cwd(), FILE), 'utf8')).descriptor.styles.map((style) => style.content).join()
     expect(css.replace(/\/\*.*?\*\//g, '').replace(/\s+/g, ' ').trim()).toBe(
       '@media not all and (min-width: 768px) { [data-study-toc] ~ * :is(summary, a, button, input) { scroll-margin-top: 4rem; } }')
