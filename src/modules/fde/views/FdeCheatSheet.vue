@@ -21,7 +21,7 @@ const plain = (value: string) => value.replace(/\*\*|`/g, '')
 <template>
   <StudyShell class="min-h-screen pb-12" :title="t('fde.cheat')" back-to="/study-pages/fde" :back-label="t('fde.back')">
     <main class="mx-auto max-w-3xl px-4 pt-3 sm:px-6">
-      <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center justify-between gap-2 pb-1">
         <div>
           <p class="text-xs font-bold uppercase tracking-widest text-accent-ink">{{ t('fde.eyebrow') }}</p>
           <h1 class="text-xl font-bold text-ink">{{ t('fde.cheat') }}</h1>
