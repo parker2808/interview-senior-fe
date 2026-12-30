@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "slug": "zz-lock-canary",
+  "title": { "en": "zqopen canary pack title", "vi": "zqopen tên bộ kiểm tra" },
+  "description": { "en": "zqopen canary pack description", "vi": "zqopen mô tả bộ kiểm tra" },
+  "topicTags": [{ "en": "zqopen canary tag", "vi": "zqopen thẻ kiểm tra" }],
+  "addedDate": "2026-12-30",
+  "order": 999,
+  "status": "published",
+  "sections": [
+    {
+      "id": "jd-summary", "priority": "P0",
+      "title": { "en": "zqleak-pub role title", "vi": "zqleak-pub tiêu đề vai trò" },
+      "summary": { "en": "zqleak-pub role summary", "vi": "zqleak-pub tóm tắt vai trò" },
+      "explanation": { "en": "zqleak-pub role notes", "vi": "zqleak-pub ghi chú vai trò" },
+      "keyPoints": [{ "en": "zqleak-pub role point", "vi": "zqleak-pub yêu cầu" }],
+      "codeExamples": [], "commonMistakes": [], "selfCheck": []
+    },
+    {
+      "id": "zz-lock-learn", "priority": "P1",
+      "title": { "en": "zqleak-pub lesson title", "vi": "zqleak-pub tên bài" },
+      "summary": { "en": "zqleak-pub lesson summary", "vi": "zqleak-pub tóm tắt bài" },
+      "explanation": { "en": "zqleak-pub lesson **bold** notes", "vi": "zqleak-pub giải thích **đậm**" },
+      "keyPoints": [{ "en": "zqleak-pub lesson point", "vi": "zqleak-pub ý chính" }],
+      "codeExamples": [{ "lang": "ts", "code": { "en": "const a = '<zqleak-pub code>'", "vi": "const a = '<zqleak-pub mã>'" } }],
+      "tables": [{ "headers": [{ "en": "zqleak-pub head", "vi": "zqleak-pub cột" }], "rows": [[{ "en": "zqleak-pub cell", "vi": "zqleak-pub ô" }]] }],
+      "diagrams": [{ "en": "zqleak-pub diagram", "vi": "zqleak-pub sơ đồ" }],
+      "commonMistakes": [{ "en": "zqleak-pub mistake", "vi": "zqleak-pub lỗi" }],
+      "selfCheck": [{ "question": { "en": "zqleak-pub check", "vi": "zqleak-pub tự hỏi" }, "answer": { "en": "zqleak-pub reply", "vi": "zqleak-pub tự đáp" } }]
+    }
+  ],
+  "knowledgeBaseRefs": [],
+  "sharedTopicRefs": ["zz-lock-topic"],
+  "interviewQuestions": [
+    {
+      "question": { "en": "zqleak-pub question", "vi": "zqleak-pub câu hỏi" },
+      "shortAnswer": { "en": "zqleak-pub short answer", "vi": "zqleak-pub đáp ngắn" },
+      "detailedAnswer": { "en": "zqleak-pub long \"answer\" & more", "vi": "zqleak-pub đáp \"dài\" & thêm" }
+    }
+  ],
+  "questionsToAsk": [{ "en": "zqleak-pub ask back", "vi": "zqleak-pub hỏi lại" }],
+  "checklist": [{ "id": "zz-lock-item", "text": { "en": "zqleak-pub to do", "vi": "zqleak-pub việc cần làm" } }],
+  "sources": [{ "title": { "en": "zqleak-pub source", "vi": "zqleak-pub nguồn" }, "url": "https://example.com/zqleak-pub-source" }]
+}
