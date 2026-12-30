@@ -155,22 +155,29 @@ describe('shared PIN session', () => {
   })
 })
 
+/** The real gate as the server renders it: `page` where it sits, `over` what it moves to `body`. */
+async function renderGate(props: Record<string, unknown>, client = false) {
+  const { descriptor } = parse(readFileSync(GATE, 'utf8'))
+  const { content } = compileScript(descriptor, { id: 'gate', inlineTemplate: true })
+  const code = ts.transpileModule(content.replaceAll('import.meta.client', String(client)), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+  }).outputText
+  const module = { exports: {} as { default: Vue.Component } }
+  new Function('require', 'module', 'exports', 'ref', 'watch', 'onBeforeUnmount', code)(
+    () => Vue, module, module.exports, Vue.ref, Vue.watch, Vue.onBeforeUnmount)
+  const app = Vue.createSSRApp(module.exports.default, { open: true, unlocking: false, error: '', ...props })
+  app.config.globalProperties.$t = (key: string) => key
+  const context: { teleports?: Record<string, string> } = {}
+  const page = (await renderToString(app, context)).replaceAll('&amp;', '&')
+  return { page, over: (context.teleports?.body ?? '').replaceAll('&amp;', '&') }
+}
+const tag = (html: string, pattern: RegExp) => html.match(pattern)![0]
+
 describe('InterviewPinGate text', () => {
   async function gate(props: Record<string, string>) {
-    const { descriptor } = parse(readFileSync(GATE, 'utf8'))
-    const { content } = compileScript(descriptor, { id: 'gate', inlineTemplate: true })
-    const code = ts.transpileModule(content.replaceAll('import.meta.client', 'false'), {
-      compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
-    }).outputText
-    const module = { exports: {} as { default: Vue.Component } }
-    new Function('require', 'module', 'exports', 'ref', 'watch', 'onBeforeUnmount', code)(
-      () => Vue, module, module.exports, Vue.ref, Vue.watch, Vue.onBeforeUnmount)
-    const app = Vue.createSSRApp(module.exports.default, { open: true, unlocking: false, error: '', ...props })
-    app.config.globalProperties.$t = (key: string) => key
-    const context: { teleports?: Record<string, string> } = {}
-    await renderToString(app, context)
+    const { over } = await renderGate(props)
     return [/<h2[^>]*>(.*?)<\/h2>/s, /<\/h2><p[^>]*>(.*?)<\/p>/s, /aria-labelledby="([^"]*)"/, /<h2 id="([^"]*)"/]
-      .map((pattern) => context.teleports!.body.match(pattern)![1].trim())
+      .map((pattern) => over.match(pattern)![1].trim())
   }
   const heading = ['interview-gate-title', 'interview-gate-title']
 
@@ -180,5 +187,40 @@ describe('InterviewPinGate text', () => {
     expect(await gate({ title: '', hint: '', titleId: '' })).toEqual(defaults)
     expect(await gate({ title: 'Fictional title', hint: 'Fictional hint' })).toEqual(['Fictional title', 'Fictional hint', ...heading])
     expect((await gate({ titleId: 'fictional-id' })).slice(2)).toEqual(['fictional-id', 'fictional-id'])
+  })
+})
+
+describe('InterviewPinGate placement', () => {
+  const DARK = '[[data-theme=dark]_&]:text-red-400'
+  const alert = (html: string) => tag(html, /<p[^>]*role="alert"[^>]*>/)
+
+  it('is a modal dialog over the window by default, with the colours it had', async () => {
+    const { page, over } = await renderGate({ error: 'fictional' })
+    expect(page).not.toContain('<form')
+    expect(tag(over, /<div[^>]*>/)).toBe('<div class="fixed inset-0 z-50 flex items-center justify-center bg-ink/45 p-4" role="dialog" aria-modal="true" aria-labelledby="interview-gate-title">')
+    expect(tag(over, /<form[^>]*>/)).not.toContain('aria-labelledby')
+    expect(over).toContain('<h2 id="interview-gate-title"')
+    expect(alert(over)).toContain('class="mt-2 text-sm text-red-700"')
+  })
+
+  it('is part of the page when inline: no dialog, a page heading that names the form', async () => {
+    const { page, over } = await renderGate({ error: 'fictional', inline: true, titleId: 'fictional-id' })
+    expect(over).not.toContain('<form')
+    expect(page).not.toMatch(/role="dialog"|aria-modal|fixed|z-50|<h2/)
+    expect(tag(page, /<div[^>]*>/)).toBe('<div class="flex justify-center">')
+    expect(tag(page, /<form[^>]*>/)).toContain('aria-labelledby="fictional-id"')
+    expect(page).toContain('<h1 id="fictional-id"')
+    expect(alert(page)).toContain(`class="mt-2 text-sm text-red-700 ${DARK}"`)
+  })
+
+  it('locks page scrolling only as a modal', async () => {
+    const toggle = vi.fn()
+    const classList = { toggle, remove() {} }
+    vi.stubGlobal('document', { documentElement: { classList }, body: { classList } })
+    await renderGate({}, true)
+    expect(toggle.mock.calls).toEqual([['overflow-hidden', true], ['overflow-hidden', true]])
+    toggle.mockClear()
+    await renderGate({ inline: true }, true)
+    expect(toggle).not.toHaveBeenCalled()
   })
 })
