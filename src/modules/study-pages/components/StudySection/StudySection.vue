@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import KeyPoints from '@/modules/study-pages/components/KeyPoints/KeyPoints.vue'
 import type { StudySectionView } from '@/modules/study-pages/types/entities/study-section-view.type'
 import { STUDY_BLOCK_HEADING_CLASS } from '@/modules/study-pages/utils/study-class.util'
 import { renderFdeDetail } from '@/modules/study-pages/utils/study-markdown.util'
@@ -24,5 +25,9 @@ const blocks = computed(() => [
     <h3 :class="STUDY_BLOCK_HEADING_CLASS">{{ block.label }}</h3>
     <!-- Pack text reaches the page as markup only through this renderer, which prints raw HTML as text. -->
     <div :class="MARKDOWN_CLASS" v-html="renderFdeDetail(block.text)" />
+  </div>
+  <div v-if="section.keyPoints.length" class="mt-6 first:mt-4">
+    <h3 :class="STUDY_BLOCK_HEADING_CLASS">{{ t('studyPages.keyPoints') }}</h3>
+    <div :class="MARKDOWN_CLASS"><KeyPoints :items="section.keyPoints" /></div>
   </div>
 </template>
