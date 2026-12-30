@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -44,6 +44,15 @@ const SHORTCUT_KEYS = [
   { key: 'k', ctrlKey: false, metaKey: true },
 ]
 
+const STATUS = 301
+
+const REDIRECTS = [
+  { source: '/fde', destination: '/study-pages/fde', statusCode: STATUS },
+  { source: '/fde/', destination: '/study-pages/fde', statusCode: STATUS },
+  { source: '/fde/cheat-sheet', destination: '/study-pages/fde/cheat-sheet', statusCode: STATUS },
+  { source: '/fde/cheat-sheet/', destination: '/study-pages/fde/cheat-sheet', statusCode: STATUS },
+]
+
 function read(path: string): string {
   return readFileSync(join(process.cwd(), path), 'utf8')
 }
@@ -61,6 +70,12 @@ function wrapper(view: string, title: string): string {
     '</template>',
     '',
   ].join('\n')
+}
+
+function oldRouteLiterals(dir: string): string[] {
+  return readdirSync(join(process.cwd(), dir), { recursive: true, encoding: 'utf8' })
+    .filter((name) => /\.(ts|vue)$/.test(name))
+    .flatMap((name) => (read(`${dir}/${name}`).match(/['"`]\/fde(?![\w-])/g) ?? []).map(() => `${dir}/${name}`))
 }
 
 async function pressShortcuts(path: string) {
@@ -93,8 +108,8 @@ describe('fde route move', () => {
     expect(read(newPath)).toBe(wrapper(view, title))
   })
 
-  it.each(PAGES)('$oldId old route page is unchanged', ({ oldPath, view, title }) => {
-    expect(read(oldPath)).toBe(wrapper(view, title))
+  it.each(PAGES)('$oldId old route page is removed', ({ oldPath }) => {
+    expect(existsSync(join(process.cwd(), oldPath))).toBe(false)
   })
 
   it.each(VIEWS)('$id view links only to the new routes', ({ path, links }) => {
@@ -110,5 +125,15 @@ describe('fde route move', () => {
       prevented: times,
       stored: Array(times).fill(['jd-focus-search', '1']),
     })
+  })
+
+  it('V1 vercel.json redirects exactly the four old addresses and has no other routing key', () => {
+    const config = JSON.parse(read('vercel.json'))
+    expect(Object.keys(config)).toEqual(['$schema', 'framework', 'installCommand', 'buildCommand', 'redirects'])
+    expect(config.redirects).toEqual(REDIRECTS)
+  })
+
+  it('K1 the only /fde literal left in src, pages and plugins is the shortcut skip', () => {
+    expect(['src', 'pages', 'plugins'].flatMap(oldRouteLiterals)).toEqual(['plugins/jd-search-shortcut.client.ts'])
   })
 })
