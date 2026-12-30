@@ -257,6 +257,39 @@ label.chk input:checked + span{color:var(--muted);text-decoration:line-through;t
 .mini>:last-child{margin-bottom:0}
 footer{margin-top:28px;color:var(--muted);font-size:14px}
 footer ul{padding-left:18px}
+/* flat content inside sections */
+section.sec .card{background:none;border:0;border-radius:0;box-shadow:none;padding:0}
+section.sec .card + .card{margin-top:24px}
+section.sec .grid2{gap:24px}
+section.sec .mini{background:none;border:0;border-radius:0;padding:0}
+section.sec .callout{background:none;border:0;border-radius:0;padding:0;margin:16px 0}
+section.sec .callout .lbl{color:var(--accent)}
+section.sec .callout.warn .lbl{color:var(--p0)}
+section.sec .callout.bad .lbl{color:var(--bad)}
+section.sec .callout.ok .lbl{color:var(--ok)}
+section.sec .vnote{display:block;background:none;border-radius:0;padding:0;margin:16px 0}
+section.sec .vnote .tag{display:block;background:none;border-radius:0;padding:0;margin:0 0 2px;color:var(--accent);font-size:15px;font-weight:700}
+section.sec details.topic{background:none;border:0;border-top:2px solid var(--border-strong);border-radius:0;box-shadow:none;margin-top:16px}
+section.sec details.topic>summary{position:relative;padding:12px 32px 12px 0;border-radius:0;font-size:18px;line-height:1.4}
+section.sec details.topic[open]>summary{border-bottom:0;border-radius:0}
+section.sec details.topic>summary .chev{position:absolute;right:6px;top:21px;margin:0}
+section.sec details.topic>summary:active{opacity:.6}
+section.sec details.topic>.body{padding:0 0 8px}
+section.sec .quiz{background:none;border:0;border-top:1px solid var(--border);border-radius:0;padding:16px 0 0;margin:16px 0 0}
+section.sec .quiz .ans{border-left:0;padding:4px 0 0}
+section.sec .mark label{background:none;border:0;border-radius:0;padding:4px 0}
+section.sec .day{background:none;border:0;border-top:2px solid var(--border-strong);border-radius:0;box-shadow:none;margin-top:24px;overflow:visible}
+section.sec .day-h{background:none;border:0;padding:12px 0 4px}
+section.sec .day .body{padding:0}
+section.sec label.chk{padding-left:0;padding-right:0}
+section.sec .day .practice{background:none;border:0;border-radius:0;margin:8px 0 0;padding:0}
+section.sec .tw.stack{border:0;border-radius:0}
+section.sec .tw.stack th{background:none;border-bottom:2px solid var(--border-strong)}
+section.sec .tw.stack th:first-child,section.sec .tw.stack td:first-child{padding-left:0}
+@media (max-width:640px){
+  section.sec .tw.stack tr{background:none;border:0;border-top:1px solid var(--border);border-radius:0;margin:0;padding:8px 0}
+  section.sec .tw.stack td{border:0;padding:3px 0}
+}
 @media print{
   .topbar,.toc,.toc-mobile,.tools,.copy,.mark,.btn{display:none!important}
   details{display:block}
