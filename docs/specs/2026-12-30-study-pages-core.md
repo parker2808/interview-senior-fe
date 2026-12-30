@@ -50,7 +50,7 @@ export type StudySnippet = {
 // StudyShell.vue: AppTopBar with lock-visible, LocaleToggle, ThemeToggle
 props: { title: string; backTo?: string; backLabel?: string }
 slots: default
-// StudyJdSummary.vue: root <section :id="id" tabindex="-1">
+// StudyJdSummary.vue: root is StudyCollapsibleSection; passes id, sets no tabindex, starts closed (2026-12-30-study-collapsible-sections.md)
 props: { id: string; model: StudyJdSummaryModel; langs: LocaleCode[]; format: StudyTextFormat; labels: { role: string; purpose: string } }
 // InterviewQuestion.vue: root <article :id="item.id">
 props: { item: StudyQaItem; langs: LocaleCode[]; open: boolean; shortFormat: StudyTextFormat; labels: { show: string; hide: string }; snippet?: StudySnippet }
