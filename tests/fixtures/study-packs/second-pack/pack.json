@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "slug": "second-pack",
+  "title": {"en": "Lighthouse keeping basics", "vi": "Lighthouse keeping basics (vi)"},
+  "description": {"en": "A made-up pack about running a lighthouse", "vi": "A made-up pack about running a lighthouse (vi)"},
+  "topicTags": [{"en": "lighthouse", "vi": "lighthouse (vi)"}],
+  "addedDate": "2026-12-31",
+  "order": 2,
+  "status": "published",
+  "sections": [
+    {
+      "id": "jd-summary",
+      "priority": "P0",
+      "title": {"en": "The keeper's job", "vi": "The keeper's job (vi)"},
+      "summary": {"en": "Keep the lamp lit all night", "vi": "Keep the lamp lit all night (vi)"},
+      "explanation": {"en": "The keeper **trims** the wick", "vi": "The keeper **trims** the wick (vi)"},
+      "keyPoints": [{"en": "Climb the tower at dusk", "vi": "Climb the tower at dusk (vi)"}, {"en": "Stay awake", "vi": "Stay awake (vi)"}],
+      "codeExamples": [],
+      "commonMistakes": [],
+      "selfCheck": []
+    },
+    {
+      "id": "fog-signals",
+      "priority": "P2",
+      "title": {"en": "Fog signals", "vi": "Fog signals (vi)"},
+      "summary": {"en": "Sound the horn in fog", "vi": "Sound the horn in fog (vi)"},
+      "explanation": {"en": "Listen for `ships` nearby", "vi": "Listen for `ships` nearby (vi)"},
+      "keyPoints": [{"en": "One long blast", "vi": "One long blast (vi)"}, {"en": "Then wait two minutes", "vi": "Then wait two minutes (vi)"}],
+      "codeExamples": [{"lang": "ts", "code": {"en": "const blasts = 1", "vi": "const blasts = 1 (vi)"}}, {"lang": "sh", "code": {"en": "echo blast", "vi": "echo blast (vi)"}}],
+      "tables": [{"headers": [{"en": "Weather", "vi": "Weather (vi)"}, {"en": "Signal", "vi": "Signal (vi)"}], "rows": [[{"en": "Fog", "vi": "Fog (vi)"}, {"en": "Horn", "vi": "Horn (vi)"}], [{"en": "Clear", "vi": "Clear (vi)"}, {"en": "None", "vi": "None (vi)"}]]}, {"headers": [{"en": "Hour", "vi": "Hour (vi)"}], "rows": [[{"en": "Midnight", "vi": "Midnight (vi)"}]]}],
+      "diagrams": [{"en": "lamp -> lens -> sea", "vi": "lamp -> lens -> sea (vi)"}, {"en": "horn -> ship", "vi": "horn -> ship (vi)"}],
+      "commonMistakes": [{"en": "Leaving the horn off", "vi": "Leaving the horn off (vi)"}, {"en": "Sounding it at noon", "vi": "Sounding it at noon (vi)"}],
+      "selfCheck": [{"question": {"en": "When does the horn sound?", "vi": "When does the horn sound? (vi)"}, "answer": {"en": "Only in fog", "vi": "Only in fog (vi)"}}, {"question": {"en": "How long is the wait?", "vi": "How long is the wait? (vi)"}, "answer": {"en": "Two minutes", "vi": "Two minutes (vi)"}}]
+    },
+    {
+      "id": "anchor-watch",
+      "priority": "P1",
+      "title": {"en": "Anchor watch", "vi": "Anchor watch (vi)"},
+      "summary": {"en": "Check the anchor hourly", "vi": "Check the anchor hourly (vi)"},
+      "explanation": {"en": "Note the bearing", "vi": "Note the bearing (vi)"},
+      "keyPoints": [],
+      "codeExamples": [],
+      "commonMistakes": [],
+      "selfCheck": []
+    }
+  ],
+  "interviewQuestions": [
+    {"question": {"en": "Why trim the wick?", "vi": "Why trim the wick? (vi)"}, "shortAnswer": {"en": "For a clean flame", "vi": "For a clean flame (vi)"}, "detailedAnswer": {"en": "A long wick **smokes** the lens", "vi": "A long wick **smokes** the lens (vi)"}},
+    {"question": {"en": "Who logs the fog?", "vi": "Who logs the fog? (vi)"}, "shortAnswer": {"en": "The keeper on watch", "vi": "The keeper on watch (vi)"}, "detailedAnswer": {"en": "Each entry has the `hour`", "vi": "Each entry has the `hour` (vi)"}}
+  ],
+  "knowledgeBaseRefs": [],
+  "sharedTopicRefs": [],
+  "questionsToAsk": [],
+  "checklist": [],
+  "sources": []
+}
