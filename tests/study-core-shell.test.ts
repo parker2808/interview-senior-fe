@@ -1,313 +1,186 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
-import { compileScript, compileTemplate, parse } from 'vue/compiler-sfc'
+import * as Vue from 'vue'
+import { compileScript, parse } from 'vue/compiler-sfc'
+import { renderToString } from 'vue/server-renderer'
+import * as markdown from '@/modules/study-pages/utils/study-markdown.util'
+import * as reveal from '@/modules/study-pages/utils/study-reveal.util'
 
-const SHELL = 'src/modules/study-pages/components/StudyShell/StudyShell.vue'
-const SUMMARY = 'src/modules/study-pages/components/StudyJdSummary/StudyJdSummary.vue'
-const UTIL = 'src/modules/study-pages/utils/study-class.util.ts'
-const K1 = 'src/modules/study-pages/components/StudyCollapsibleSection/StudyCollapsibleSection.vue'
+// Server renders the real components; the children they place are small stand-ins.
+const COMPONENTS = 'src/modules/study-pages/components'
+const SHELL = `${COMPONENTS}/StudyShell/StudyShell.vue`
+const SUMMARY = `${COMPONENTS}/StudyJdSummary/StudyJdSummary.vue`
+const K1 = `${COMPONENTS}/StudyCollapsibleSection/StudyCollapsibleSection.vue`
+const UTIL = '@/modules/study-pages/utils/study-class.util'
+const read = (file: string) => readFileSync(join(process.cwd(), file), 'utf8')
+let page = 'en'
 
-type AttrMap = Record<string, string>
-
-interface CollectedElement {
-  tag: string
-  attrs: AttrMap
-  ancestors: CollectedElement[]
-  texts: string[]
-}
-
-const ELEMENT = 1
-const ATTRIBUTE = 6
-const DIRECTIVE = 7
-const INTERPOLATION = 5
-
-function attrValue(prop: { type: number; name?: string; rawName?: string; value?: { content: string }; exp?: { loc: { source: string } } }): [string, string] {
-  if (prop.type === ATTRIBUTE) return [prop.name!, prop.value?.content ?? '']
-  if (prop.type === DIRECTIVE) return [prop.rawName!, prop.exp?.loc.source ?? '']
-  return ['', '']
-}
-
-type AstNode = {
-  type: number
-  tag?: string
-  props?: unknown[]
-  children?: unknown[]
-  content?: { loc: { source: string } }
-}
-
-function walkAst(ast: AstNode, ancestors: CollectedElement[], out: CollectedElement[]) {
-  if (ast.type === ELEMENT && ast.tag) {
-    const attrs: AttrMap = {}
-    for (const prop of (ast.props ?? []) as { type: number; name?: string; rawName?: string; value?: { content: string }; exp?: { loc: { source: string } } }[]) {
-      const [key, value] = attrValue(prop)
-      if (key) attrs[key] = value
-    }
-    const texts: string[] = []
-    for (const child of (ast.children ?? []) as AstNode[]) {
-      if (child.type === INTERPOLATION && child.content?.loc?.source) texts.push(child.content.loc.source)
-    }
-    const current: CollectedElement = { tag: ast.tag, attrs, ancestors: [...ancestors], texts }
-    out.push(current)
-    ancestors = [...ancestors, current]
-    for (const child of (ast.children ?? []) as AstNode[]) {
-      if (child.type !== INTERPOLATION) walkAst(child, ancestors, out)
-    }
-    return
+async function load(file: string, modules: Record<string, unknown>): Promise<Vue.Component> {
+  const { descriptor, errors } = parse(read(file), { filename: file })
+  expect(errors).toEqual([])
+  const script = compileScript(descriptor, { id: 'c4', inlineTemplate: true }).content
+  const options = { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }
+  // The names Nuxt auto-imports.
+  const auto = {
+    ref: Vue.ref,
+    watch: Vue.watch,
+    onMounted: Vue.onMounted,
+    computed: Vue.computed,
+    useRoute: () => ({ hash: '' }),
+    useI18n: () => ({ locale: Vue.ref(page) }),
   }
-  for (const child of (ast.children ?? []) as AstNode[]) walkAst(child, ancestors, out)
-}
-
-function collectElements(ast: AstNode): CollectedElement[] {
-  const out: CollectedElement[] = []
-  walkAst(ast, [], out)
-  return out
-}
-
-function loadVue(file: string, id: string) {
-  const filename = join(process.cwd(), file)
-  const source = readFileSync(filename, 'utf8')
-  const { descriptor, errors: parseErrors } = parse(source, { filename })
-  expect(parseErrors).toEqual([])
-  const script = compileScript(descriptor, { id })
-  const template = descriptor.template!.content
-  const compiled = compileTemplate({
-    source: template,
-    filename,
-    id,
-    compilerOptions: { bindingMetadata: script.bindings },
-  })
-  const elements = collectElements(descriptor.template!.ast!)
-  return { source, script, template, compiled, elements }
-}
-
-const BOX = /^(border|bg-|shadow|rounded|ring|outline|p-|px-|py-|pt-|pb-)/
-
-function stripVariantPrefix(token: string): string {
-  let depth = 0
-  let lastColon = -1
-  for (let i = 0; i < token.length; i++) {
-    const ch = token[i]
-    if (ch === '[') depth++
-    else if (ch === ']') depth--
-    else if (ch === ':' && depth === 0) lastColon = i
+  const need = (name: string) => {
+    if (name === 'vue') return Vue
+    if (name in modules) return modules[name]
+    throw new Error(`unexpected import ${name}`)
   }
-  let base = lastColon >= 0 ? token.slice(lastColon + 1) : token
-  if (base.startsWith('!')) base = base.slice(1)
-  return base
+  const module = { exports: {} as { default: Vue.Component } }
+  const code = ts.transpileModule(script, options).outputText
+  const run = new Function('require', 'module', 'exports', ...Object.keys(auto), code)
+  run(need, module, module.exports, ...Object.values(auto))
+  return module.exports.default
 }
 
-function quotedStringsInClassExpr(expr: string): string[] {
-  const out: string[] = []
-  for (const match of expr.matchAll(/'([^']*)'|"([^"]*)"/g)) out.push(match[1] ?? match[2] ?? '')
-  return out
+async function html(view: Vue.Component, props: Record<string, unknown>, slot?: () => Vue.VNode) {
+  const app = Vue.createSSRApp({ render: () => Vue.h(view, props, slot && { default: slot }) })
+  return (await renderToString(app)).replace(/<!--.*?-->/g, '')
 }
 
-function classTokensFromElement(el: CollectedElement): string[] {
-  const tokens: string[] = []
-  if (el.attrs.class) tokens.push(...el.attrs.class.split(/\s+/).filter(Boolean))
-  const dynamic = el.attrs[':class']
-  if (dynamic) {
-    for (const chunk of quotedStringsInClassExpr(dynamic)) tokens.push(...chunk.split(/\s+/).filter(Boolean))
-  }
-  return tokens
+// A stand-in keeps the attributes it is given and renders one slot.
+const component = (value: unknown) => ({ __esModule: true, default: value })
+const stub = (tag: string, slot = 'default') => component({
+  render(this: Vue.ComponentPublicInstance) {
+    return Vue.h(tag, this.$slots[slot]?.())
+  },
+})
+
+const shellModules = {
+  '@/modules/core/components/AppTopBar/AppTopBar.vue': stub('top-bar', 'actions'),
+  '@/modules/core/components/LocaleToggle/LocaleToggle.vue': stub('toggle-locale'),
+  '@/modules/core/components/ThemeToggle/ThemeToggle.vue': stub('toggle-theme'),
+}
+const shell = async () => html(await load(SHELL, shellModules), { title: 'T', backTo: '/x', backLabel: 'B' }, () => Vue.h('p', 'body'))
+
+const summaryModules = async (section?: Vue.Component) => ({
+  '@/modules/study-pages/components/StudyCollapsibleSection/StudyCollapsibleSection.vue': section ? component(section) : stub('study-section'),
+  [UTIL]: { STUDY_BLOCK_HEADING_CLASS: 'H' },
+  '@/modules/study-pages/utils/study-markdown.util': markdown,
+})
+
+const passage = (name: string) => ({ en: `**${name}** <i>en</i>`, vi: `**${name}** <i>vi</i>` })
+const ROLE = passage('Role')
+const NEED = passage('Need')
+const AIM = passage('Aim')
+const FULL = { role: ROLE, requirements: [NEED], purpose: AIM }
+const NONE = { requirements: [], purpose: AIM }
+
+async function summary(model: object, format = 'markdown', section?: Vue.Component) {
+  const props = { id: 'fit', model, format, langs: ['en', 'vi'], labels: { role: 'R <x>', purpose: 'P <x>' } }
+  return html(await load(SUMMARY, await summaryModules(section)), props)
 }
 
-function assertNoBoxClasses(elements: CollectedElement[], extraClassLiterals: string[] = []) {
-  const allTokens = [...elements.flatMap(classTokensFromElement), ...extraClassLiterals.flatMap((s) => s.split(/\s+/).filter(Boolean))]
-  const offenders = allTokens.filter((token) => BOX.test(stripVariantPrefix(token)))
-  expect(offenders).toEqual([])
-}
+// Expected markup, without class attributes.
+const group = (lang: string, body: string) => `<div${lang === 'en' ? '' : ` lang="${lang}"`}>${body}</div>`
+const heading = (lang: string, label: string) => `<h2${lang === 'en' ? '' : ' lang="en"'}>${label} &lt;x&gt;</h2>`
+const rich = (name: string, lang: string) => `<div><p><strong>${name}</strong> &lt;i&gt;${lang}&lt;/i&gt;</p>\n</div>`
+const flat = (name: string, lang: string) => `${name} &lt;i&gt;${lang}&lt;/i&gt;`
+const bare = (out: string) => out.replace(/^<study-section[^>]*>|<\/study-section>$/g, '').replace(/ class="[^"]*"/g, '')
+const both = (body: (lang: string) => string) => group('en', body('en')) + group('vi', body('vi'))
 
-describe('study shell and role summary source', () => {
-  it('S1 compiles (shell)', () => {
-    const { compiled } = loadVue(SHELL, 'shell')
-    expect(compiled.errors).toEqual([])
+const none = (body: typeof rich) => both((lang) => (lang === 'en' ? '' : heading(lang, 'P')) + body('Aim', lang))
+
+describe('study shell and role summary', () => {
+  it.each([['S1', SHELL], ['J1', SUMMARY]])('%s compiles', async (_, file) => {
+    await load(file, { ...shellModules, ...(await summaryModules()) })
   })
 
-  it('S2 shell tree', () => {
-    const { script, elements } = loadVue(SHELL, 'shell')
-    const roots = elements.filter((el) => el.ancestors.length === 0)
-    expect(roots).toHaveLength(1)
-    expect(roots[0]!.tag).toBe('div')
-    expect(Object.keys(roots[0]!.attrs)).toEqual([])
+  it('S2 places the locked top bar, both toggles and the slot after the bar', async () => {
+    expect(await shell()).toBe('<div><top-bar title="T" lock-visible back-to="/x" back-label="B"><toggle-locale></toggle-locale><toggle-theme></toggle-theme></top-bar><p>body</p></div>')
+  })
 
-    const topBars = elements.filter((el) => el.tag === 'AppTopBar')
-    expect(topBars).toHaveLength(1)
-    expect(topBars[0]!.attrs).toEqual({
-      ':title': 'title',
-      'lock-visible': '',
-      ':back-to': 'backTo',
-      ':back-label': 'backLabel',
-    })
-
-    for (const tag of ['LocaleToggle', 'ThemeToggle'] as const) {
-      const toggles = elements.filter((el) => el.tag === tag)
-      expect(toggles).toHaveLength(1)
-      expect(toggles[0]!.ancestors.some((a) => a.tag === 'template' && a.attrs['#actions'] !== undefined)).toBe(true)
+  it('J2 roots in the shared section and passes no open flag', async () => {
+    for (const [model, title] of [[FULL, 'R'], [NONE, 'P']] as const) {
+      const out = await summary(model)
+      expect(out.match(/^<study-section[^>]*>/)?.[0]).toBe(`<study-section id="fit" class="mt-4 mb-8" title="${title} &lt;x&gt;" title-class="H">`)
+      expect(out.endsWith('</study-section>')).toBe(true)
+      expect(out).not.toMatch(/tabindex| open|default-?open/)
     }
-
-    const slots = elements.filter((el) => el.tag === 'slot' && !el.attrs.name)
-    expect(slots).toHaveLength(1)
-    expect(slots[0]!.ancestors.some((a) => a.tag === 'AppTopBar')).toBe(false)
-
-    const scriptSource = script.content
-    expect(scriptSource).toContain("import AppTopBar from '@/modules/core/components/AppTopBar/AppTopBar.vue'")
-    expect(scriptSource).toContain("import LocaleToggle from '@/modules/core/components/LocaleToggle/LocaleToggle.vue'")
-    expect(scriptSource).toContain("import ThemeToggle from '@/modules/core/components/ThemeToggle/ThemeToggle.vue'")
   })
 
-  it('J1 compiles (summary)', () => {
-    const { compiled } = loadVue(SUMMARY, 'summary')
-    expect(compiled.errors).toEqual([])
+  it('J4 renders every markdown passage through the safe renderer', async () => {
+    expect(read(SUMMARY).match(/v-html\s*=\s*(["']).*?\1|innerHTML|inner-html/g)).toEqual([
+      'v-html="renderFdeDetail(model.role[lang])"',
+      'v-html="renderFdeDetail(item[lang])"',
+      'v-html="renderFdeDetail(model.purpose[lang])"',
+    ])
+    expect(bare(await summary(FULL))).toBe(both((lang) =>
+      (lang === 'en' ? '' : heading(lang, 'R')) + rich('Role', lang) + `<ul><li>${rich('Need', lang)}</li></ul>` + heading(lang, 'P') + rich('Aim', lang)))
   })
 
-  it('J2 root and closed', () => {
-    const { script, elements } = loadVue(SUMMARY, 'summary')
-    const roots = elements.filter((el) => el.ancestors.length === 0)
-    expect(roots).toHaveLength(1)
-    expect(roots[0]!.tag).toBe('StudyCollapsibleSection')
-    const keys = Object.keys(roots[0]!.attrs).sort()
-    expect(keys).toEqual([':id', ':title', ':title-class', 'class'])
-    expect(roots[0]!.attrs[':id']).toBe('id')
-    expect(roots[0]!.attrs[':title']).toBe('hasRole ? labels.role : labels.purpose')
-    expect(roots[0]!.attrs[':title-class']).toBe('STUDY_BLOCK_HEADING_CLASS')
-    expect(roots[0]!.attrs.class).toBe('mt-4 mb-8')
-
-    const forbidden = /tabindex|default-?open|^:?open$|^v-bind$/i
-    for (const el of elements) {
-      for (const key of Object.keys(el.attrs)) expect(key).not.toMatch(forbidden)
-    }
-    expect(script.content).not.toMatch(/defaultOpen/)
+  it('J5 hides what is empty and always shows the purpose', async () => {
+    expect(bare(await summary({ ...FULL, requirements: [] }))).toBe(both((lang) =>
+      (lang === 'en' ? '' : heading(lang, 'R')) + rich('Role', lang) + heading(lang, 'P') + rich('Aim', lang)))
+    expect(bare(await summary({ requirements: [NEED], purpose: AIM }))).toBe(both((lang) =>
+      (lang === 'en' ? '' : heading(lang, 'R')) + `<ul><li>${rich('Need', lang)}</li></ul>` + heading(lang, 'P') + rich('Aim', lang)))
+    expect(bare(await summary(NONE))).toBe(none(rich))
   })
 
-  it('J3 imports', () => {
-    const { script } = loadVue(SUMMARY, 'summary')
-    const scriptSource = script.content
-    expect(scriptSource).toContain(
-      "import StudyCollapsibleSection from '@/modules/study-pages/components/StudyCollapsibleSection/StudyCollapsibleSection.vue'",
-    )
-    expect(scriptSource).toContain("import { STUDY_BLOCK_HEADING_CLASS } from '@/modules/study-pages/utils/study-class.util'")
-    expect(scriptSource).toContain("import { plainStudyText, renderFdeDetail } from '@/modules/study-pages/utils/study-markdown.util'")
+  it('J6 styles each heading with the shared constant and the page language', async () => {
+    const headings = async (model: object) => (await summary(model)).match(/<h2[^>]*>/g)
+    expect(await headings(FULL)).toEqual(['<h2 class="mt-4 H">', '<h2 class="H" lang="en">', '<h2 class="mt-4 H" lang="en">'])
+    expect(await headings(NONE)).toEqual(['<h2 class="H" lang="en">'])
   })
 
-  it('J4 v-html', () => {
-    const { elements } = loadVue(SUMMARY, 'summary')
-    const vHtmlValues = elements
-      .map((el) => el.attrs['v-html'])
-      .filter(Boolean)
-      .sort()
-    expect(vHtmlValues).toEqual(
-      ['renderFdeDetail(item[lang])', 'renderFdeDetail(model.purpose[lang])', 'renderFdeDetail(model.role[lang])'].sort(),
-    )
-    const allKeys = elements.flatMap((el) => Object.keys(el.attrs))
-    expect(allKeys.some((k) => k.includes('innerHTML') || k.includes('inner-html'))).toBe(false)
+  it('J7 tags and tones the language groups', async () => {
+    const groups = (await summary(FULL)).match(/<div[^>]*text-base[^>]*>/g)
+    expect(groups).toEqual([
+      '<div class="text-base leading-[1.6] text-ink">',
+      '<div lang="vi" class="text-base leading-[1.6] mt-8 text-ink-muted">',
+    ])
   })
 
-  it('J5 empty rules', () => {
-    const { script, elements } = loadVue(SUMMARY, 'summary')
-    const ul = elements.filter((el) => el.tag === 'ul')
-    expect(ul).toHaveLength(1)
-    expect(ul[0]!.attrs['v-if']).toBe('model.requirements.length')
-
-    const roleTemplates = elements.filter((el) => el.tag === 'template' && el.attrs['v-if'] === 'model.role')
-    expect(roleTemplates).toHaveLength(1)
-
-    expect(script.content).toContain('const hasRole = computed(() => Boolean(props.model.role) || props.model.requirements.length > 0)')
-
-    const purposeMarkdown = elements.filter((el) => el.attrs['v-html'] === 'renderFdeDetail(model.purpose[lang])')
-    expect(purposeMarkdown).toHaveLength(1)
-    const purposePlain = elements.filter((el) => el.tag === 'p' && el.texts.includes('plainStudyText(model.purpose[lang])'))
-    expect(purposePlain).toHaveLength(1)
-
-    for (const el of [...purposeMarkdown, ...purposePlain]) {
-      expect(el.ancestors.some((a) => a.attrs['v-if'] || a.attrs['v-else-if'])).toBe(false)
-    }
-    expect(purposeMarkdown[0]!.attrs['v-if']).toBe("format === 'markdown'")
-    expect(purposePlain[0]!.attrs['v-else']).toBe('')
+  it('J13 tags a first group that is not in the page language', async () => {
+    page = 'vi'
+    const out = await summary(FULL).finally(() => (page = 'en'))
+    expect(out.match(/<(h2|div[^>]*text-base)[^>]*>/g)).toEqual([
+      '<div lang="en" class="text-base leading-[1.6] text-ink">',
+      '<h2 class="mt-4 H" lang="vi">',
+      '<div class="text-base leading-[1.6] mt-8 text-ink-muted">',
+      '<h2 class="H">',
+      '<h2 class="mt-4 H">',
+    ])
   })
 
-  it('J6 headings', () => {
-    const { template, elements } = loadVue(SUMMARY, 'summary')
-    const h2s = elements.filter((el) => el.tag === 'h2')
-    expect(h2s).toHaveLength(3)
-    for (const h2 of h2s) {
-      expect(h2.attrs[':class']).toBe('STUDY_BLOCK_HEADING_CLASS')
-      expect(h2.attrs[':lang']).toBe('lang === locale ? undefined : locale')
-    }
-    expect(h2s[0]!.attrs['v-if']).toBe('index')
-    expect(h2s[1]!.attrs['v-if']).toBeUndefined()
-    expect(h2s[1]!.attrs['v-else-if']).toBeUndefined()
-    expect(h2s[2]!.attrs['v-else-if']).toBe('index')
-
-    expect((template.match(/\{\{\s*labels\.role\s*\}\}/g) ?? []).length).toBe(1)
-    expect((template.match(/\{\{\s*labels\.purpose\s*\}\}/g) ?? []).length).toBe(2)
+  it('J8 adds no box class', async () => {
+    const out = [await shell(), await summary(FULL), await summary(FULL, 'plain'), await summary(NONE)].join('')
+    const tokens = [...out.matchAll(/ class="([^"]*)"/g)].flatMap((match) => match[1]!.split(/\s+/))
+    const base = (token: string) => token.replace(/\[[^\]]*\]/g, '[]').replace(/^.*:/, '').replace(/^!/, '')
+    expect(tokens.filter((token) => /^(border|bg-|shadow|rounded|ring|outline|p-|px-|py-|pt-|pb-)/.test(base(token)))).toEqual([])
   })
 
-  it('J7 groups', () => {
-    const { elements } = loadVue(SUMMARY, 'summary')
-    const groups = elements.filter((el) => el.attrs['v-for'] === '(lang, index) in langs')
-    expect(groups).toHaveLength(1)
-    expect(groups[0]!.attrs[':lang']).toBe('lang === locale ? undefined : lang')
-    expect(groups[0]!.attrs[':class']).toBe("index ? 'mt-8 text-ink-muted' : 'text-ink'")
+  it('J9 keeps the heading classes in one constant', async () => {
+    const util: Record<string, unknown> = await import(UTIL)
+    expect(util.STUDY_BLOCK_HEADING_CLASS).toBe('text-[17px] leading-[1.4] font-bold text-accent-ink')
+    expect(read(SUMMARY)).not.toContain('text-[17px]')
   })
 
-  it('J8 no box', () => {
-    const shellEls = loadVue(SHELL, 'shell').elements
-    assertNoBoxClasses(shellEls)
-
-    const { source, elements } = loadVue(SUMMARY, 'summary')
-    const markdownMatch = source.match(/const MARKDOWN_CLASS = '([^']*)'/)
-    expect(markdownMatch).toBeTruthy()
-    assertNoBoxClasses(elements, [markdownMatch![1]!])
+  it('J10 takes every label from props', () => {
+    expect(read(SUMMARY)).not.toMatch(/\$t\(|\bt\(/)
+    expect(read(SUMMARY).split('\n').filter((line) => line.includes('useI18n'))).toEqual(['const { locale } = useI18n()'])
   })
 
-  it('J9 constant', () => {
-    const util = readFileSync(join(process.cwd(), UTIL), 'utf8')
-    expect(util).toContain("export const STUDY_BLOCK_HEADING_CLASS = 'text-[17px] leading-[1.4] font-bold text-accent-ink'")
-    const { source } = loadVue(SUMMARY, 'summary')
-    expect(source).not.toContain('text-[17px]')
+  it('J11 prints every passage in plain format', async () => {
+    expect(bare(await summary(FULL, 'plain'))).toBe(both((lang) =>
+      (lang === 'en' ? '' : heading(lang, 'R')) + `<p>${flat('Role', lang)}</p><ul><li>${flat('Need', lang)}</li></ul>` + heading(lang, 'P') + `<p>${flat('Aim', lang)}</p>`))
+    expect(bare(await summary(NONE, 'plain'))).toBe(none((name, lang) => `<p>${flat(name, lang)}</p>`))
   })
 
-  it('J10 labels', () => {
-    const { source, script } = loadVue(SUMMARY, 'summary')
-    expect(source).not.toMatch(/\$t\(|\bt\(/)
-    const i18nLines = script.content.split('\n').filter((line) => line.includes('useI18n'))
-    expect(i18nLines).toEqual(['const { locale } = useI18n()'])
-  })
-
-  it('J11 plain branches', () => {
-    const { elements } = loadVue(SUMMARY, 'summary')
-
-    const onceInTexts = (needle: string, tag: string, attr: string, attrVal?: string) => {
-      const hits = elements.filter((el) => el.tag === tag && el.texts.includes(needle) && (attrVal === undefined ? el.attrs[attr] !== undefined : el.attrs[attr] === attrVal))
-      expect(hits).toHaveLength(1)
-    }
-
-    onceInTexts('plainStudyText(model.role[lang])', 'p', 'v-else', '')
-    onceInTexts('plainStudyText(item[lang])', 'template', 'v-else', '')
-    onceInTexts('plainStudyText(model.purpose[lang])', 'p', 'v-else', '')
-
-    const lis = elements.filter((el) => el.tag === 'li' && el.attrs['v-for'] === '(item, itemIndex) in model.requirements')
-    expect(lis).toHaveLength(1)
-
-    const hasRoleTemplates = elements.filter((el) => el.tag === 'template' && el.attrs['v-if'] === 'hasRole')
-    expect(hasRoleTemplates).toHaveLength(1)
-
-    const markdownDivs = elements.filter((el) => el.tag === 'div' && el.attrs['v-if'] === "format === 'markdown'" && el.attrs['v-html'])
-    expect(markdownDivs).toHaveLength(3)
-  })
-
-  it('J12 shared default', () => {
-    const filename = join(process.cwd(), K1)
-    const source = readFileSync(filename, 'utf8')
-    const { descriptor, errors } = parse(source, { filename })
-    expect(errors).toEqual([])
-    const script = compileScript(descriptor, { id: 'k1' }).content
-    const match = script.match(/defaultOpen:\s*\{[^}]*\}/)
-    expect(match).toBeTruthy()
-    expect(match![0]).toMatch(/default:\s*false/)
-    expect(match![0]).not.toMatch(/default:\s*true/)
-    expect(script).not.toContain('mergeDefaults')
+  it('J12 is closed with the real shared section', async () => {
+    const section = await load(K1, { '@/modules/study-pages/utils/study-reveal.util': reveal })
+    const out = await summary(FULL, 'markdown', section)
+    expect(out).toMatch(/<details data-study-section/)
+    expect(out).not.toMatch(/<details[^>]* open/)
   })
 })
