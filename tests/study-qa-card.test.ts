@@ -1,7 +1,12 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import ts from 'typescript'
+import { describe, expect, it, vi } from 'vitest'
+import * as Vue from 'vue'
 import { compileScript, compileTemplate, parse } from 'vue/compiler-sfc'
+import { renderToString } from 'vue/server-renderer'
+import * as searchText from '@/modules/knowledge-base/utils/search-text.util'
+import * as markdown from '@/modules/study-pages/utils/study-markdown.util'
 
 const FILE = 'src/modules/study-pages/components/InterviewQuestion/InterviewQuestion.vue'
 
@@ -74,7 +79,8 @@ describe('InterviewQuestion card source', () => {
     expect(roots).toHaveLength(1)
     expect(roots[0]!.tag).toBe('article')
     expect(roots[0]!.attrs[':id']).toBe('item.id')
-    expect(roots[0]!.attrs.class).not.toContain('scroll-mt')
+    expect(roots[0]!.attrs.class).toBeUndefined()
+    expect(roots[0]!.attrs[':class']).toBe('look.root')
   })
 
   it('Q3 reveal', () => {
@@ -121,10 +127,11 @@ describe('InterviewQuestion card source', () => {
 
   it('Q6 question', () => {
     const { script, template, elements } = load()
-    const h2 = elements.filter((el) => el.tag === 'h2')
-    expect(h2).toHaveLength(1)
-    expect(h2[0]!.attrs[':lang']).toBe('questionLang()')
-    expect(h2[0]!.attrs['v-html']).toBeUndefined()
+    const heading = elements.filter((el) => el.tag === 'component')
+    expect(heading).toHaveLength(1)
+    expect(heading[0]!.attrs[':is']).toBe('look.heading')
+    expect(heading[0]!.attrs[':lang']).toBe('questionLang()')
+    expect(heading[0]!.attrs['v-html']).toBeUndefined()
     expect(template).toContain('{{ item.question[questionLang()] }}')
     expect(script.content).toContain("return props.langs.includes('vi') ? 'vi' : 'en'")
   })
@@ -171,5 +178,55 @@ describe('InterviewQuestion card source', () => {
   it('Q11 labels', () => {
     const file = readFileSync(join(process.cwd(), FILE), 'utf8')
     expect(file).not.toMatch(/useI18n|\$t\(|\bt\(/)
+  })
+})
+
+// The card as the server draws it, with its answer open. All text is made up.
+async function drawn(shortFormat: 'plain' | 'markdown', variant?: 'card' | 'flat') {
+  const script = compileScript(parse(readFileSync(FILE, 'utf8')).descriptor, { id: FILE, inlineTemplate: true }).content
+  const options = { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }
+  const module = { exports: {} as { default: Vue.Component } }
+  const modules: Record<string, unknown> = { vue: Vue, '@/modules/knowledge-base/utils/search-text.util': searchText, '@/modules/study-pages/utils/study-markdown.util': markdown }
+  new Function('require', 'module', 'exports', ts.transpileModule(script, options).outputText)((name: string) => modules[name], module, module.exports)
+  vi.stubGlobal('computed', Vue.computed)
+  const both = (text: string) => ({ en: text, vi: text })
+  const item = { id: 'iq_1', question: both('Which kite?'), shortAnswer: both('The red one.'), keyPoints: [both('Fold it first.')], detail: both('Its paper is thin.') }
+  const app = Vue.createSSRApp(module.exports.default, { item, langs: ['en'], open: true, shortFormat, labels: { show: 'Show', hide: 'Hide' }, variant })
+  const html = (await renderToString(app)).replaceAll('&amp;', '&').replaceAll('&gt;', '>')
+  vi.unstubAllGlobals()
+  return [...html.matchAll(/<([a-z0-9]+)\b[^<]*?\sclass="([^"]*)"/g)].map(([, tag, classes]) => `${tag} ${classes}`)
+}
+
+const BUTTON = 'button mt-4 min-h-11 rounded-lg border border-line px-3 py-2 text-sm font-semibold text-accent-ink hover:bg-accent-soft'
+const HEAD = ['div flex flex-wrap items-start justify-between gap-2', 'div min-w-0 flex-1']
+const PROSE = 'div prose-doc min-w-0 max-w-full break-words'
+const POINTS = 'ul mt-3 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-ink-muted sm:text-base'
+// Pack markdown in the flat look: headings no larger than the body and not underlined, no rule line, no quote stripe.
+const FLAT = [
+  '[&>:first-child]:mt-0 [&_h1]:text-base [&_h2]:text-base [&_h3]:text-base [&_h4]:text-base [&_:is(h1,h2,h3,h4,h5,h6)]:font-bold',
+  '[&_h2]:border-0 [&_h2]:pb-0 [&_hr]:border-0 [&_blockquote]:border-0 [&_blockquote]:pl-4 [&_blockquote]:text-ink',
+].join(' ')
+
+describe('InterviewQuestion looks', () => {
+  const SHORT = 'text-base font-semibold leading-relaxed text-ink sm:text-lg'
+  const card = (short: string, points: string[]) => [
+    'article rounded-2xl border border-line bg-surface-elevated p-4 shadow-sm sm:p-6', ...HEAD,
+    'h2 text-lg font-bold leading-snug text-ink sm:text-xl', 'div mt-4', `${short} ${SHORT}`, POINTS, ...points,
+    BUTTON, 'div mt-3 border-t border-line pt-3', 'div mb-4', `${PROSE} text-sm leading-7 text-ink sm:text-base`,
+  ]
+
+  it('is the boxed card, unchanged, when no look is named or card is', async () => {
+    expect(await drawn('plain')).toEqual(card('p', []))
+    expect(await drawn('markdown')).toEqual(card(PROSE, [PROSE]))
+    expect(await drawn('markdown', 'card')).toEqual(card(PROSE, [PROSE]))
+  })
+
+  it('is flat under a divider when asked: an h3, no text above 16 px and no line or stripe from pack text', async () => {
+    expect(await drawn('markdown', 'flat')).toEqual([
+      'article border-t border-line pt-4', ...HEAD,
+      'h3 text-base font-bold leading-snug text-ink', 'div mt-1.5', `${PROSE} text-base leading-relaxed text-ink ${FLAT}`,
+      POINTS, `${PROSE} ${FLAT}`,
+      BUTTON, 'div mt-2', 'div mb-4 last:mb-0', `${PROSE} text-base leading-relaxed text-ink ${FLAT}`,
+    ])
   })
 })
