@@ -6,7 +6,7 @@ A study pack is content only. `schema/study-pack.schema.json` and `scripts/lib/s
 
 - Write every pack, draft included, as if anyone could read it.
 - No client, employer or candidate names. No real job description or CV text. No secrets.
-- For a published pack, the slug, title, description and `topicTags` are returned by `GET /api/study-pages` without a PIN; they are not drawn on the pack page.
+- For a published pack, the slug, title, description and `topicTags` are returned by `GET /api/study-pages` without a PIN. `description` and `topicTags` are not drawn on the pack page.
 - Section and checklist ids can appear in the address bar or browser storage: write them like public slugs.
 
 ## Where the files go
@@ -89,7 +89,8 @@ Pack and section fields (each `en`/`vi` pair must be non-blank unless noted):
 | --- | --- | --- |
 | `schemaVersion` | yes | `1`; not shown |
 | `slug` | yes | `^[a-z0-9]+(?:-[a-z0-9]+)*$`, folder name, not `fde`; URL and checklist key |
-| `title`, `description` | yes | `en`/`vi`; list API when published, not on the pack page |
+| `title` | yes | `en`/`vi`; pack page heading; list API when published |
+| `description` | yes | `en`/`vi`; list API when published, not on the pack page |
 | `topicTags` | yes | may be `[]`; list API when published, not on the pack page |
 | `addedDate` | yes | `YYYY-MM-DD`; not shown |
 | `order` | yes | integer; sorts list API |
