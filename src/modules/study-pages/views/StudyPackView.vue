@@ -234,6 +234,7 @@ const BUTTON = `mt-4 ${CONTROL}`
                 :langs="content.langs"
                 :open="openAnswers.includes(item.id)"
                 short-format="markdown"
+                variant="flat"
                 :labels="content.answerLabels"
                 class="mt-4 break-words [&_.prose-doc>:last-child]:mb-0"
                 :class="CARD_PRINT"
