@@ -2,7 +2,15 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const KEYS = ['title', 'open', 'empty', 'vietnameseOnly'] as const
+const KEYS = [
+  'title',
+  'open',
+  'empty',
+  'vietnameseOnly',
+  'locked',
+  'listLoading',
+  'listError',
+] as const
 
 const CLOSED: Record<'en' | 'vi', Record<(typeof KEYS)[number], string>> = {
   en: {
@@ -10,12 +18,18 @@ const CLOSED: Record<'en' | 'vi', Record<(typeof KEYS)[number], string>> = {
     open: 'Open',
     empty: 'No study pages yet',
     vietnameseOnly: 'Vietnamese only',
+    locked: 'Locked',
+    listLoading: 'Loading the list…',
+    listError: 'Could not load the list.',
   },
   vi: {
     title: 'Trang ôn tập',
     open: 'Mở',
     empty: 'Chưa có trang ôn tập nào',
     vietnameseOnly: 'Chỉ có tiếng Việt',
+    locked: 'Đã khóa',
+    listLoading: 'Đang tải danh sách…',
+    listError: 'Không tải được danh sách.',
   },
 }
 
