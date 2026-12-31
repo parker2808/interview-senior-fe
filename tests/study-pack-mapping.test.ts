@@ -204,4 +204,8 @@ describe('study pack view wiring', () => {
     // No frame and no heading of its own: StudySection gives both the heading and the look.
     expect(list).not.toMatch(/BlockRenderer|marked|innerHTML|<h[1-6][\s>]|border|bg-|rounded|shadow|ring-|outline/)
   })
+
+  it('draws a code example in a box that scrolls sideways', () => {
+    expect(readFileSync('src/modules/study-pages/components/CodeExample/CodeExample.vue', 'utf8')).toContain('overflow-x-auto')
+  })
 })
