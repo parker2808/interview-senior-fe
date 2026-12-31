@@ -52,6 +52,7 @@
 
 ## 8. Open items / status
 
+- Branch feat/study-pack-closing-model / slice 5a2-close-a: study-pack-mapping.util.ts also gives the questions to ask, checklist and sources of a study pack, and links a source only for an https: address or a path under /docs/, checked by tests/study-pack-mapping.test.ts. No page uses it yet. No merge in this pass.
 - Branch feat/study-pack-interview-questions / slice 5a2-qa: the study pack page shows the interview questions of a pack in a closed block after the lessons, listed in the contents only when the pack has any; each detailed answer is in the page only while open. Checked by tests/study-page-route.test.ts and tests/study-pack-mapping.test.ts. Nothing links to the page yet. No merge in this pass.
 - Branch feat/study-pack-self-check-in-lesson / slice 5a1-self (lesson): the study pack page asks the self-check questions of a lesson after its common mistakes, each answer hidden until a press, checked by tests/study-self-check.test.ts and tests/study-page-route.test.ts. Nothing links to the page and no real pack exists. Nothing checked on a phone. No merge in this pass.
 - Branch feat/study-pack-self-check / slice 5a1-self (component): SelfCheck draws one self-check question of a study pack with its answer hidden until a press, checked by tests/study-self-check.test.ts. No page uses it yet. No merge in this pass.
@@ -136,6 +137,7 @@
 - (uncertain) anything not confirmed by Parker is listed here before acting on it.
 
 ## 9. Changelog
+- 2026-12-31: Slice 5a2-close-a — closing lists view model and source link rule; util, type, test, README EN/VI and this context updated. No merge in this pass.
 - 2026-12-31: Slice 5a2-qa — StudyPackView draws interview questions with the InterviewQuestion card; view, two tests, README EN/VI and this context updated. No merge in this pass.
 - 2026-12-31: Slice 5a1-self (lesson) — StudySection shows self-check questions with SelfCheck; component, three tests, README EN/VI and this context updated. No merge in this pass.
 - 2026-12-31: Slice 5a1-self (component) — added SelfCheck; component, test, README EN/VI and this context updated. No merge in this pass.
