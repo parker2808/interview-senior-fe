@@ -203,7 +203,7 @@ describe('study pack closing lists', () => {
   const REFUSED = [
     'javascript:alert(1)', 'JavaScript:alert(1)', ' javascript:alert(1)', 'java\tscript:alert(1)', 'javascript://example.com/%0Aalert(1)',
     '&#106;avascript:alert(1)', 'data:text/html,<script>alert(1)</script>', 'vbscript:msgbox(1)', 'file:///etc/hosts',
-    'blob:https://example.com/1', 'mailto:a@example.com', 'tel:+10000000000', 'http://example.com/docs/x', 'HTTPS://example.com',
+    'blob:https://example.com/1', 'mailto:a@example.com', 'tel:123', 'http://example.com/docs/x', 'HTTPS://example.com',
     'https:example.com', 'https:/example.com', '//example.com', '//example.com/docs/x', '/\\example.com', 'https://',
     'https://[', 'https://user:word@example.com', 'https://user@example.com', ' https://example.com', 'https://exa mple.com',
     'https://example.com/a\nb', 'https://example.com\\@example.org', 'https://example.com/\u0000', 'https://example.com/\u007f',
