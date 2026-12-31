@@ -25,6 +25,7 @@ const POINTS = 'src/modules/study-pages/components/KeyPoints/KeyPoints.vue'
 const MISTAKES = 'src/modules/study-pages/components/CommonMistakes/CommonMistakes.vue'
 const TABLE = 'src/modules/study-pages/components/StudyTable/StudyTable.vue'
 const CODE = 'src/modules/study-pages/components/CodeExample/CodeExample.vue'
+const CHECK = 'src/modules/study-pages/components/SelfCheck/SelfCheck.vue'
 const vue = (component: unknown) => ({ __esModule: true, default: component })
 
 /** `import.meta` cannot run here, so the two flags become the `__server__` global. */
@@ -68,6 +69,8 @@ function loadView(loader: unknown) {
         vue(load(MISTAKES, { '@/modules/study-pages/utils/study-markdown.util': markdown })),
       '@/modules/study-pages/components/StudyTable/StudyTable.vue': vue(load(TABLE)),
       '@/modules/study-pages/components/CodeExample/CodeExample.vue': vue(load(CODE)),
+      '@/modules/study-pages/components/SelfCheck/SelfCheck.vue':
+        vue(load(CHECK, { '@/modules/study-pages/utils/study-markdown.util': markdown })),
     })),
     '@/modules/study-pages/components/StudyShell/StudyShell.vue': vue(shell),
     '@/modules/study-pages/components/StudyToc/StudyToc.vue':
@@ -651,6 +654,39 @@ describe('study page lessons', () => {
     expect([byTag('PRE'), byTag('CODE')]).toEqual([[], []])
   })
 
+  it('asks each self-check question after the mistakes, shows an answer only while it is open, and forgets it with the pack', async () => {
+    const check = (question: string, answer: string) => ({ question: localized(question), answer: localized(answer) })
+    const selfCheck = [check('Which **kite**?', 'The **red** one'), check('Which reel?', 'The `old` one')]
+    packed = () => ({ ...PACK(), sections: [{ id: 'quiz', title: localized('Quiz'), commonMistakes: [localized('Only mistake')], selfCheck }] })
+    await open('ready')
+    const section = () => byId('quiz')!.all()
+    const headings = () => section().filter((node) => node.tagName === 'H3').map((node) => node.text)
+    const buttons = () => section().filter((node) => node.tagName === 'BUTTON')
+    const answers = () => markup().filter((html) => html.includes(' one'))
+    const press = async (index: number) => { buttons()[index]!.props.onClick(); await settle() }
+    expect(headings()).toEqual(['studyPages.commonMistakes', 'studyPages.selfCheck'])
+    // The question is text, as the pack wrote it, and no answer is in the page yet.
+    expect([text('P'), buttons().map((node) => node.text), answers()])
+      .toEqual([['Which **kite**?', 'Which reel?'], ['studyPages.showAnswer', 'studyPages.showAnswer'], []])
+    const [mistakes, asked] = headings().map((label) => {
+      const block = section().find((node) => node.text === label)!.parentElement!
+      return { block, body: block.children.filter((node) => !node.tagName.startsWith('#'))[1]! }
+    })
+    // The same gaps and the same look of pack text as the block above, with a gap between the questions.
+    expect([asked!.block.props.class, asked!.body.props.class]).toEqual([mistakes!.block.props.class, mistakes!.body.props.class])
+    expect(asked!.body.children.find((node) => node.tagName === 'DIV')!.props.class).toBe('[&>*+*]:mt-4')
+    await press(0)
+    expect([buttons().map((node) => node.text), answers()])
+      .toEqual([['studyPages.hideAnswer', 'studyPages.showAnswer'], ['<p>The <strong>red</strong> one</p>\n']])
+    locale.value = 'vi'
+    await settle()
+    expect([text('P'), answers()]).toEqual([['Which **kite**? (vi)', 'Which reel? (vi)'], ['<p>The <strong>red</strong> one (vi)</p>\n']])
+    await become('expired')
+    expect([byTag('P').filter((node) => node.text.startsWith('Which')), answers()]).toEqual([[], []])
+    await become('ready')
+    expect([buttons().map((node) => node.text), answers()]).toEqual([['studyPages.showAnswer', 'studyPages.showAnswer'], []])
+  })
+
   it('shows each list under its own heading, and only when it has items', async () => {
     packed = () => ({ ...PACK(), sections: [
       { id: 'points', title: localized('Points'), keyPoints: [localized('Only point')] },
@@ -688,6 +724,7 @@ describe('study page lessons', () => {
 describe('study page route', () => {
   const PIN = '123456'
   const MARK = 'FICTIONAL-PACK-TEXT'
+  const REPLY = 'FICTIONAL-ANSWER'
   // Made-up attempts to get an element, a handler or a link out of pack text.
   const HOSTILE = [
     '<img src=x onerror=alert(1)>', '<script>alert(2)</script>', '<a href="javascript:alert(3)">a</a>',
@@ -732,6 +769,7 @@ describe('study page route', () => {
           id, priority: written, title: localized(written), summary: localized(written), explanation: localized(written), keyPoints: [localized(written)], commonMistakes: [localized(written)],
           tables: [{ headers: [localized(written)], rows: [[localized(written)]] }], diagrams: [localized(written)],
           codeExamples: [{ lang: written, code: localized(written) }],
+          selfCheck: [{ question: localized(written), answer: localized(`${REPLY} ${written}`) }],
         })) }) }),
       defineEventHandler: (handler: unknown) => handler,
       getRouterParam: (event: { slug: string }) => event.slug,
@@ -790,6 +828,16 @@ describe('study page route', () => {
     expect(mistakes).toContain('&lt;img src=z onerror=alert(11)&gt;')
     // So were the table, the diagram and the code example.
     for (const cell of ['th', 'td', 'pre', 'code']) expect(rendered).toMatch(new RegExp(`<${cell} [^>]*>[^<]*&lt;img src=z onerror=alert\\(11\\)&gt;`))
+    // So was the self-check question, as text.
+    expect(rendered.split('studyPages.selfCheck</h3>')[1]).toContain('&lt;img src=z onerror=alert(11)&gt;')
+  })
+
+  it('leaves every self-check answer out of the page as drawn, and sends it only with a session', async () => {
+    expect(await visit()).not.toContain(REPLY)
+    // The data sent for the browser to start from holds the whole pack. The view removes it once it is mounted.
+    expect(await visit(session())).toContain(REPLY)
+    expect(rendered).toContain('studyPages.showAnswer')
+    expect(rendered).not.toContain(REPLY)
   })
 
   it('answers 404 after a session for an unknown, draft or malformed slug, and shows the gate without one', async () => {
