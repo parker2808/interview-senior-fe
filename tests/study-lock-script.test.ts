@@ -1,5 +1,5 @@
 import { fork, spawnSync } from 'node:child_process'
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterAll, describe, expect, it } from 'vitest'
@@ -13,6 +13,39 @@ const LABEL = 'What the role needs', NAME = 'useStorageAsyncLoader', LISTED = 'D
 const NEXT = 'Dòng mới chỉ có trong bản nháp tiếp theo'
 // Also in the bundle and not pack text: another file's sentence, a published title, a long id and a short word.
 const OPEN = [PUBLIC, 'Tiêu đề công khai của bộ', 'a-long-section-identifier', 'Ngắn gọn', LABEL, NAME]
+// Changes to the real checklist storage file: what to replace, with what, and what the check must then say about it.
+const STORE = 'src/modules/study-pages/utils/study-checklist-storage.util.ts'
+const WRITE = 'localStorage.setItem(PREFIX + slug, JSON.stringify({ v: 1, checked }))', READ = 'const checked = checkedIn('
+const ODD = 'stores something other than the ticked probe id', MORE = 'uses localStorage for more than', SHAPE = 'does not export exactly'
+const after = (code: string, says: string) => [WRITE, `${WRITE}, ${code}`, says]
+const refused = (code: string) => ['if (!isSlug(slug)) return false', `if (!isSlug(slug)) { ${code}; return false }`, ODD]
+const PLANTS: Record<string, string[]> = {
+  'keeping any tick': [WRITE, WRITE.replace('checked }', 'checked: ticked }'), ODD],
+  'keying by any text': ['if (!isSlug(slug)) return false', '', ODD],
+  'taking any text as an item id': ['ids.filter((id) => isSlug(id) && ticked', 'ids.filter((id) => ticked', ODD],
+  'storing a text it is asked to read as a slug': ['if (!isSlug(slug)) return []', "if (!isSlug(slug)) { localStorage.setItem('zz', slug); return [] }", ODD],
+  'storing ticks while removing the entry': ['localStorage.removeItem(PREFIX + slug)', "localStorage.setItem('zz', ticked.join())", ODD],
+  'storing ids while reading': [READ, `localStorage.setItem('zz', ids.join())\n    ${READ}`, ODD],
+  'storing an argument too many when saving': after("arguments[3] && localStorage.setItem('zz', arguments[3])", ODD),
+  'storing an argument too many when reading': [READ, `if (arguments[2]) localStorage.setItem('zz', arguments[2])\n    ${READ}`, ODD],
+  'storing a later pack text only': refused("if (slug.includes('dùng chung')) localStorage.setItem('zz', slug)"),
+  'storing only once an entry is there': refused("if (slug.includes('câu này') && localStorage.getItem(PREFIX + 'zz-probe')) localStorage.setItem('zz', slug)"),
+  'writing from a timer': after("setTimeout(() => localStorage.setItem('zz', 'x'), 20)", ODD),
+  'writing from a microtask': after("queueMicrotask(() => localStorage.setItem('zz', 'x'))", ODD),
+  'assigning a property': after("localStorage['zz' + slug] = ticked.join()", MORE),
+  'defining a property': after("Object.defineProperty(localStorage, 'zz', { value: 'x' })", MORE),
+  'deleting a property': after('delete localStorage.zz', MORE),
+  'calling another storage method': after('localStorage.clear()', MORE),
+  'exporting one function more': ['const PREFIX', 'export const keep = (text: string) => text\nconst PREFIX', SHAPE],
+  'taking a fourth parameter': ['ticked: readonly string[]): boolean', 'ticked: readonly string[], more: string): boolean', SHAPE],
+  'writing nothing': [WRITE, 'void checked', 'stored nothing in the probe'],
+  'ending the process': ['const PREFIX', 'process.exit(0)\nconst PREFIX', 'did not let the probe finish'],
+  'ending with a failure': ['const PREFIX', 'process.on("exit", () => { process.exitCode = 1 })\nconst PREFIX', 'did not let the probe finish'],
+  'any edit at all': ['const PREFIX', '// changed\nconst PREFIX', 'not the reviewed checklist storage file'],
+}
+for (const name of 'window self top parent frames document Storage sessionStorage caches indexedDB cookieStore navigator history location addEventListener requestIdleCallback requestAnimationFrame'.split(' ')) {
+  PLANTS[`reading ${name}`] = after(`void (globalThis as any).${name}`, `reads ${name}`)
+}
 const made: string[] = []
 afterAll(() => made.forEach((dir) => rmSync(dir, { recursive: true, force: true })))
 
@@ -57,7 +90,7 @@ export default function (req, res) {
 }
 `
 
-function check(leak: string) {
+function check(leak: string, [from, to] = ['', '']) {
   const root = mkdtempSync(path.join(tmpdir(), 'study-lock-test-'))
   made.push(root)
   const put = (file: string, text: string) => {
@@ -77,6 +110,12 @@ function check(leak: string) {
   if (leak === 'twin' || leak === 'nextline') pack('real-next', 'draft', SECRET, NEXT)
   if (leak === 'storage') put('src/modules/study-pages/keep.ts', 'localStorage.setItem("pack", body)')
   if (leak === 'route') put('pages/x/[weird].vue', '')
+  if (leak.startsWith('store')) {
+    const source = readFileSync(STORE, 'utf8')
+    if (!source.includes(from)) throw new Error(`nothing to change: ${from}`)
+    put(leak === 'store-moved' ? 'pages/study-pages/study-checklist-storage.util.ts' : STORE, source.replace(from, () => to))
+    if (leak === 'store-neighbour') put('src/modules/study-pages/utils/keep.ts', 'sessionStorage.setItem("pack", body)')
+  }
   put('i18n/locales/en.json', JSON.stringify({ roleNeeds: LABEL }))
   const extra = { label: LABEL, name: `\`${NAME}\``, listed: `> 1. - ${LISTED}` }[leak]
   put('.data/content/knowledge-base/index.json', JSON.stringify({ docs: [{ slug: 'kb-one' }], note: PUBLIC }))
@@ -103,6 +142,18 @@ describe('study lock check', { timeout: 30_000 }, () => {
     const { status, out } = check(leak)
     expect(out).toContain('study lock: PASS')
     expect(status).toBe(0)
+  })
+
+  it('passes with the reviewed checklist storage file, the one study file that may use browser storage', () => {
+    const { status, out } = check('store')
+    expect(out).toContain('study lock: PASS')
+    expect(status).toBe(0)
+  })
+
+  it.each(Object.entries(PLANTS))('fails on checklist storage %s', (_, [from, to, says]) => {
+    const { status, out } = check('store', [from!, to!])
+    expect(out).toContain(`${STORE}: ${says}`)
+    expect(status).toBe(1)
   })
 
   it('stops its server when the run that started it is gone', async () => {
@@ -149,6 +200,8 @@ describe('study lock check', { timeout: 30_000 }, () => {
     ['shared topic text', 'topic', 'static/data/topic.txt holds pack text'],
     ['compressed file', 'packed', 'a compressed public file cannot be checked'],
     ['browser storage', 'storage', 'src/modules/study-pages/keep.ts: study page code uses browser storage'],
+    ['the storage file in another folder', 'store-moved', 'pages/study-pages/study-checklist-storage.util.ts: study page code uses browser storage'],
+    ['storage use beside the checklist storage file', 'store-neighbour', 'src/modules/study-pages/utils/keep.ts: study page code uses browser storage'],
     ['pack not served', 'blind', 'this run proves nothing'],
     ['server error', 'crash', 'server error, so it was not checked'],
     ['no client bundle', 'nobundle', 'no client bundle under static/_nuxt'],
