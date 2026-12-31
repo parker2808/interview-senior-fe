@@ -52,6 +52,7 @@
 
 ## 8. Open items / status
 
+- Branch feat/study-pack-diagrams / slice 4d-table (diagrams): the study pack page shows the diagrams of a lesson as preformatted text under the explanation, and long code lines wrap in print, checked by tests/study-page-route.test.ts and tests/study-pack-mapping.test.ts. Nothing links to the page and no real pack exists. Nothing checked on a phone. No merge in this pass.
 - Branch feat/study-pack-tables / slice 4d-table (tables): the study pack page draws the tables of a lesson under the explanation, each in a box that scrolls sideways, checked by tests/study-table.test.ts and tests/study-page-route.test.ts. Nothing links to the page and no real pack exists. Nothing checked on a phone. No merge in this pass.
 - Branch feat/study-pack-common-mistakes / slice 4d-points (common mistakes): the study pack page lists the common mistakes of a lesson under the key points, through the safe markdown renderer, checked by tests/study-page-route.test.ts and tests/study-pack-mapping.test.ts. Nothing links to the page and no real pack exists. Nothing checked on a phone. No merge in this pass.
 - Branch feat/study-pack-key-points / slice 4d-points (key points): the study pack page lists the key points of a lesson through the safe markdown renderer, checked by tests/study-page-route.test.ts and tests/study-pack-mapping.test.ts. Nothing links to the page and no real pack exists. Nothing checked on a phone. No merge in this pass.
@@ -129,6 +130,7 @@
 - (uncertain) anything not confirmed by Parker is listed here before acting on it.
 
 ## 9. Changelog
+- 2026-12-31: Slice 4d-table (diagrams) — StudySection shows diagrams as preformatted text and wraps code in print; component, two tests, README EN/VI and this context updated. No merge in this pass.
 - 2026-12-31: Slice 4d-table (tables) — added StudyTable and used it in StudySection; two components, two tests, README EN/VI and this context updated. No merge in this pass.
 - 2026-12-31: Slice 4d-points (common mistakes) — added CommonMistakes and used it in StudySection; two components, two tests, README EN/VI and this context updated. No merge in this pass.
 - 2026-12-31: Slice 4d-points (key points) — added KeyPoints and used it in StudySection; two components, two tests, README EN/VI and this context updated. No merge in this pass.
