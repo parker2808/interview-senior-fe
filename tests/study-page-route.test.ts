@@ -612,6 +612,30 @@ describe('study page lessons', () => {
     expect([byTag('TABLE'), cells()]).toEqual([[], []])
   })
 
+  it('shows each diagram as preformatted text under the explanation, after the tables, in the chosen language', async () => {
+    const diagrams = [localized('keel -> hull\n  |  mast'), localized('**as written**')]
+    const tables = [{ headers: [], rows: [[localized('Cell')]] }]
+    packed = () => ({ ...PACK(), sections: [
+      { id: 'full', title: localized('Full'), explanation: localized('Long'), tables, diagrams, keyPoints: [localized('Point')] },
+      { id: 'drawn', title: localized('Drawn'), diagrams: [localized('bow -> stern')] },
+      { id: 'blank', title: localized('Blank'), diagrams: [{ en: '', vi: '' }] },
+    ] })
+    await open('ready')
+    const shown = (id: string) => byId(id)!.all().filter((node) => ['H3', 'TABLE', 'PRE', 'UL'].includes(node.tagName))
+      .map((node) => node.text || node.tagName)
+    expect([shown('full'), shown('drawn'), shown('blank')]).toEqual([
+      ['studyPages.explanation', 'TABLE', 'keel -> hull\n  |  mast', '**as written**', 'studyPages.keyPoints', 'UL'],
+      ['studyPages.explanation', 'bow -> stern'],
+      [],
+    ])
+    expect(byTag('PRE').map((node) => [node.props.tabindex, node.props.innerHTML])).toEqual(Array(3).fill(['0', undefined]))
+    locale.value = 'vi'
+    await settle()
+    expect(shown('drawn')[1]).toBe('bow -> stern (vi)')
+    await become('expired')
+    expect(byTag('PRE')).toEqual([])
+  })
+
   it('shows each list under its own heading, and only when it has items', async () => {
     packed = () => ({ ...PACK(), sections: [
       { id: 'points', title: localized('Points'), keyPoints: [localized('Only point')] },
@@ -691,7 +715,7 @@ describe('study page route', () => {
         ? [{ slug: 'alpha', status: 'published' }, { slug: 'draft', status: 'draft' }]
         : { slug: rel.split('/')[1], status: 'published', title: localized(written), sections: ['jd-summary', 'one'].map((id) => ({
           id, priority: written, title: localized(written), summary: localized(written), explanation: localized(written), keyPoints: [localized(written)], commonMistakes: [localized(written)],
-          tables: [{ headers: [localized(written)], rows: [[localized(written)]] }],
+          tables: [{ headers: [localized(written)], rows: [[localized(written)]] }], diagrams: [localized(written)],
         })) }) }),
       defineEventHandler: (handler: unknown) => handler,
       getRouterParam: (event: { slug: string }) => event.slug,
@@ -748,8 +772,8 @@ describe('study page route', () => {
     const [points, mistakes] = rendered.split('studyPages.keyPoints</h3>')[1]!.split('studyPages.commonMistakes</h3>')
     expect(points).toContain('&lt;img src=z onerror=alert(11)&gt;')
     expect(mistakes).toContain('&lt;img src=z onerror=alert(11)&gt;')
-    // So was the table.
-    for (const cell of ['th', 'td']) expect(rendered).toMatch(new RegExp(`<${cell} [^>]*>[^<]*&lt;img src=z onerror=alert\\(11\\)&gt;`))
+    // So were the table and the diagram.
+    for (const cell of ['th', 'td', 'pre']) expect(rendered).toMatch(new RegExp(`<${cell} [^>]*>[^<]*&lt;img src=z onerror=alert\\(11\\)&gt;`))
   })
 
   it('answers 404 after a session for an unknown, draft or malformed slug, and shows the gate without one', async () => {

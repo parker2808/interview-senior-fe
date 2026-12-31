@@ -181,6 +181,13 @@ describe('study pack view wiring', () => {
     // A long word wraps and cannot widen the column.
     expect(lesson).toContain('min-w-0 break-words text-base leading-relaxed text-ink ')
     expect(lesson).toContain('print:[&_pre]:bg-transparent print:[&_pre]:text-ink')
+    // Paper cannot scroll, so a long line wraps there.
+    expect(lesson).toContain('print:[&_pre]:whitespace-pre-wrap print:[&_pre]:break-words ')
+    // A diagram takes the same look as a code block.
+    expect(lesson).toContain('<div v-if="block.diagrams.length" :class="CODE_CLASS" ')
+    expect(lesson).toContain('tabindex="0" class="max-w-full overflow-x-auto">{{ diagram }}</pre>')
+    // Lists written in pack text, and the lists of points and mistakes, keep their marks and indent.
+    expect(lesson).toContain(' [&_ul]:list-disc [&_ul]:pl-[22px] [&_ol]:list-decimal [&_ol]:pl-[22px] ')
     for (const rule of ['[&_h1]:text-base', '[&_h2]:text-base', '[&_h3]:text-base', '[&_h4]:text-base', '[&_:is(h1,h2,h3,h4,h5,h6)]:font-bold']) {
       expect(lesson).toContain(rule)
     }
