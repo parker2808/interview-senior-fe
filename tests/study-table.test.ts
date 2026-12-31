@@ -41,7 +41,8 @@ const lesson = (parts: object) => render(load(`${DIR}/StudySection/StudySection.
   '@/modules/study-pages/components/CommonMistakes/CommonMistakes.vue': list('CommonMistakes'),
   '@/modules/study-pages/components/StudyTable/StudyTable.vue': vue(load(TABLE)),
   '@/modules/study-pages/components/CodeExample/CodeExample.vue': vue(load(`${DIR}/CodeExample/CodeExample.vue`)),
-}), { section: { summary: '', explanation: '', keyPoints: [], commonMistakes: [], tables: [], diagrams: [], codeExamples: [], ...parts } })
+  '@/modules/study-pages/components/SelfCheck/SelfCheck.vue': vue(load(`${DIR}/SelfCheck/SelfCheck.vue`, { '@/modules/study-pages/utils/study-markdown.util': markdown })),
+}), { section: { summary: '', explanation: '', keyPoints: [], commonMistakes: [], tables: [], diagrams: [], codeExamples: [], selfCheck: [], ...parts } })
 
 /** Each row as the tag and text of its cells. */
 const rowsOf = (html: string) => [...html.matchAll(/<tr[^>]*>(.*?)<\/tr>/g)]

@@ -65,7 +65,8 @@ describe('study pack code in a lesson', () => {
     '@/modules/study-pages/components/CommonMistakes/CommonMistakes.vue': list('CommonMistakes'),
     '@/modules/study-pages/components/StudyTable/StudyTable.vue': vue(load(`${DIR}/StudyTable/StudyTable.vue`)),
     '@/modules/study-pages/components/CodeExample/CodeExample.vue': vue(load(CODE)),
-  }), { section: { summary: '', explanation: '', keyPoints: [], commonMistakes: [], tables: [], diagrams: [], codeExamples: [], ...parts } })
+    '@/modules/study-pages/components/SelfCheck/SelfCheck.vue': vue(load(`${DIR}/SelfCheck/SelfCheck.vue`, { '@/modules/study-pages/utils/study-markdown.util': markdown })),
+  }), { section: { summary: '', explanation: '', keyPoints: [], commonMistakes: [], tables: [], diagrams: [], codeExamples: [], selfCheck: [], ...parts } })
   const code = (text: string) => ({ lang: 'zz-made-up-lang', code: text })
   const table = { headers: ['Head'], rows: [['Cell']] }
   /** The headings, texts, cells, diagrams and examples of a lesson, in page order. */

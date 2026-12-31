@@ -2,6 +2,7 @@
 import CodeExample from '@/modules/study-pages/components/CodeExample/CodeExample.vue'
 import CommonMistakes from '@/modules/study-pages/components/CommonMistakes/CommonMistakes.vue'
 import KeyPoints from '@/modules/study-pages/components/KeyPoints/KeyPoints.vue'
+import SelfCheck from '@/modules/study-pages/components/SelfCheck/SelfCheck.vue'
 import StudyTable from '@/modules/study-pages/components/StudyTable/StudyTable.vue'
 import type { StudySectionView } from '@/modules/study-pages/types/entities/study-section-view.type'
 import { STUDY_BLOCK_HEADING_CLASS } from '@/modules/study-pages/utils/study-class.util'
@@ -48,5 +49,14 @@ const blocks = computed(() => {
   <div v-if="section.commonMistakes.length" class="mt-6 first:mt-4">
     <h3 :class="STUDY_BLOCK_HEADING_CLASS">{{ t('studyPages.commonMistakes') }}</h3>
     <div :class="MARKDOWN_CLASS"><CommonMistakes :items="section.commonMistakes" /></div>
+  </div>
+  <div v-if="section.selfCheck.length" class="mt-6 first:mt-4">
+    <h3 :class="STUDY_BLOCK_HEADING_CLASS">{{ t('studyPages.selfCheck') }}</h3>
+    <!-- The look of pack text is for each answer. The inner box takes the outer margins, so the gap stays between questions. -->
+    <div :class="MARKDOWN_CLASS">
+      <div class="[&>*+*]:mt-4">
+        <SelfCheck v-for="(item, index) in section.selfCheck" :key="index" :question="item.question" :answer="item.answer" />
+      </div>
+    </div>
   </div>
 </template>
