@@ -2,7 +2,7 @@
 import AppTopBar from '@/modules/core/components/AppTopBar/AppTopBar.vue'
 import LocaleToggle from '@/modules/core/components/LocaleToggle/LocaleToggle.vue'
 import ThemeToggle from '@/modules/core/components/ThemeToggle/ThemeToggle.vue'
-import { renderFdeDetail } from '@/modules/fde/utils/fde-markdown.util'
+import { renderFdeDetail } from '@/modules/study-pages/utils/study-markdown.util'
 import { tabEntries, liveKbHref, type JdTab } from '@/modules/jd/utils/jd-tabs.util'
 import type { JdModule } from '@/modules/jd/types/entities/jd-module.type'
 import JdModuleAction from '@/modules/jd/components/JdModuleAction.vue'

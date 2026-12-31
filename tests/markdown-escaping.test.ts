@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { renderFdeDetail } from '../src/modules/fde/utils/fde-markdown.util'
+import { renderFdeDetail } from '../src/modules/study-pages/utils/study-markdown.util'
 
 // Inert element-like text that must always come out encoded.
 const PROBE = '<x-probe/k=1>'
