@@ -52,6 +52,7 @@
 
 ## 8. Open items / status
 
+- Branch feat/study-pack-open-all / slice K4: the study pack page has Open all and Close all for its sections and role summary, checked by tests/study-open-all.test.ts. No merge in this pass.
 - Branch feat/study-checklist-on-page / slice 5b-ui-c: the study pack page shows the checklist as boxes whose ticks stay in this browser, with a reset that can be undone, checked by tests/study-page-route.test.ts and tests/study-checklist-ui.test.ts. No merge in this pass.
 - Branch feat/study-checklist-reset / slice 5b-ui-b: the checklist component asks before a reset in a modal dialog and offers undo, checked by tests/study-checklist-ui.test.ts. No page shows it yet. No merge in this pass.
 - Branch feat/study-checklist-boxes / slice 5b-ui-a: StudyChecklist.vue draws the checklist items of a study pack as boxes and saves the ticked ids through the storage util, checked by tests/study-checklist-ui.test.ts. No page shows it yet. No merge in this pass.
@@ -142,6 +143,7 @@
 - (uncertain) anything not confirmed by Parker is listed here before acting on it.
 
 ## 9. Changelog
+- 2026-12-31: Slice K4 — open all and close all on the study pack page; view, both locale files, test, README EN/VI and this context updated. No merge in this pass.
 - 2026-12-31: Slice 5b-ui-c — study pack page shows the saved checklist; view, two tests, README EN/VI and this context updated. No merge in this pass.
 - 2026-12-31: Slice 5b-ui-b — checklist reset dialog and undo; component, test, README EN/VI and this context updated. No merge in this pass.
 - 2026-12-31: Slice 5b-ui-a — checklist boxes component; component, test, README EN/VI and this context updated. No merge in this pass.

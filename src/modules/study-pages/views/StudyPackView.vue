@@ -11,7 +11,7 @@ import StudyShell from '@/modules/study-pages/components/StudyShell/StudyShell.v
 import StudyToc from '@/modules/study-pages/components/StudyToc/StudyToc.vue'
 import { useStudyPack } from '@/modules/study-pages/composables/use-study-pack.composable'
 import { buildStudyClosing, buildStudyJdSummary, buildStudyQaItems, buildStudySections } from '@/modules/study-pages/utils/study-pack-mapping.util'
-import { revealStudyTarget } from '@/modules/study-pages/utils/study-reveal.util'
+import { revealStudyTarget, setStudySectionsOpen } from '@/modules/study-pages/utils/study-reveal.util'
 import { buildStudyToc, STUDY_CLOSING_IDS } from '@/modules/study-pages/utils/study-toc-model.util'
 
 const props = defineProps<{ slug: string }>()
@@ -75,6 +75,16 @@ function toggleAnswer(id: string) {
 }
 // Paper has nothing to press, cannot scroll a code block and may drop its fill.
 const CARD_PRINT = 'print:[&>button]:hidden print:[&_pre]:whitespace-pre-wrap print:[&_pre_code]:break-words print:[&_pre]:bg-transparent print:[&_pre]:text-ink'
+
+// Study sections and the role summary only: an answer is opened by its own button.
+const main = ref<HTMLElement | null>(null)
+function setAll(event: MouseEvent, open: boolean) {
+  const button = event.currentTarget as HTMLElement
+  const top = button.getBoundingClientRect().top
+  setStudySectionsOpen(main.value!, open)
+  // The summary above the buttons opens or closes too: keep the pressed one where it was.
+  window.scrollBy({ top: button.getBoundingClientRect().top - top, behavior: 'instant' })
+}
 
 // Opens the listed block the URL fragment names, scrolls to it and focuses it.
 watch(
@@ -169,13 +179,14 @@ const MESSAGES = {
 } as const
 const message = computed(() => MESSAGES[state.value as keyof typeof MESSAGES])
 const reload = () => window.location.reload()
-const BUTTON =
-  'mt-4 min-h-11 rounded-lg border border-line bg-surface-elevated px-4 text-sm font-semibold text-accent-ink hover:border-accent'
+const CONTROL =
+  'min-h-11 rounded-lg border border-line bg-surface-elevated px-4 text-sm font-semibold text-accent-ink hover:border-accent'
+const BUTTON = `mt-4 ${CONTROL}`
 </script>
 
 <template>
   <StudyShell :title="t('studyPages.title')" back-to="/study-pages" :back-label="t('studyPages.title')">
-    <main class="mx-auto max-w-hub px-4 py-5 sm:px-6 sm:py-8">
+    <main ref="main" class="mx-auto max-w-hub px-4 py-5 sm:px-6 sm:py-8">
       <InterviewPinGate
         inline
         :open="state === 'locked'"
@@ -189,6 +200,10 @@ const BUTTON =
       <template v-if="content">
         <h1 class="break-words text-2xl font-bold text-ink">{{ content.title }}</h1>
         <StudyJdSummary v-if="content.summary" id="jd-summary" v-bind="content.summary" format="markdown" />
+        <div class="mt-4 flex flex-wrap gap-4 print:hidden">
+          <button type="button" :class="CONTROL" @click="setAll($event, true)">{{ t('studyPages.openAll') }}</button>
+          <button type="button" :class="CONTROL" @click="setAll($event, false)">{{ t('studyPages.closeAll') }}</button>
+        </div>
         <div class="mt-4 md:grid md:grid-cols-[14rem_minmax(0,1fr)] md:items-start md:gap-6 print:block">
           <StudyToc :items="items" @select="choose" />
           <!-- Keep this after the list: that keeps what takes focus here clear of the phone bar. -->
