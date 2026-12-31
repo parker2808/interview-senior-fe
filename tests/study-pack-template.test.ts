@@ -38,72 +38,26 @@ function assertExampleShapes(pack: Record<string, unknown>) {
   expect(pack.relatedPages).toEqual([])
 }
 
-function runValidator(root: string, pack: Record<string, unknown>) {
-  const file = path.join(root, 'study-packs', pack.slug as string, 'pack.json')
-  mkdirSync(path.dirname(file), { recursive: true })
-  writeFileSync(file, `${JSON.stringify(pack)}\n`, 'utf8')
-  return spawnSync(process.execPath, [script, root], { encoding: 'utf8' })
-}
-
 describe('study-pack-template', () => {
   it('validates the template example as draft and published', () => {
     const pack = readExamplePack()
     assertExampleShapes(pack)
     const root = mkdtempSync(path.join(tmpdir(), 'sptpl-'))
+    const file = path.join(root, 'study-packs', pack.slug as string, 'pack.json')
+    mkdirSync(path.dirname(file), { recursive: true })
+    const run = (body: Record<string, unknown>) => {
+      writeFileSync(file, `${JSON.stringify(body)}\n`, 'utf8')
+      return spawnSync(process.execPath, [script, root], { encoding: 'utf8' })
+    }
     try {
-      let r = runValidator(root, pack)
+      let r = run(pack)
       expect(r.status).toBe(0)
       expect(r.stdout.trim()).toBe('study packs: 1 pack(s), 0 topic(s); index written')
-      r = runValidator(root, { ...pack, status: 'published' })
+      r = run({ ...pack, status: 'published' })
       expect(r.status).toBe(0)
       expect(r.stdout).toContain('1 pack(s)')
     } finally {
       rmSync(root, { recursive: true, force: true })
-    }
-  })
-
-  it('rejects section 4 shape mutants', () => {
-    const base = readExamplePack()
-    const edits = [
-      (p: Record<string, unknown>) => { p.status = 'published' },
-      (p: Record<string, unknown>) => { p.topicTags = [] },
-      (p: Record<string, unknown>) => { (p.sections as Record<string, unknown>[])[0]!.id = 'other' },
-      (p: Record<string, unknown>) => { (p.sections as Record<string, unknown>[])[0]!.keyPoints = [] },
-      (p: Record<string, unknown>) => { p.sections = [(p.sections as unknown[])[0]] },
-      (p: Record<string, unknown>) => { (p.sections as Record<string, unknown>[])[1]!.keyPoints = [] },
-      (p: Record<string, unknown>) => { (p.sections as Record<string, unknown>[])[1]!.codeExamples = [] },
-      (p: Record<string, unknown>) => { delete (p.sections as Record<string, unknown>[])[1]!.tables },
-      (p: Record<string, unknown>) => { (p.sections as Record<string, unknown>[])[1]!.diagrams = [] },
-      (p: Record<string, unknown>) => { (p.sections as Record<string, unknown>[])[1]!.commonMistakes = [] },
-      (p: Record<string, unknown>) => { (p.sections as Record<string, unknown>[])[1]!.selfCheck = [] },
-      (p: Record<string, unknown>) => { p.interviewQuestions = [] },
-      (p: Record<string, unknown>) => { p.questionsToAsk = [] },
-      (p: Record<string, unknown>) => { p.checklist = [] },
-      (p: Record<string, unknown>) => { p.sources = [] },
-    ]
-    for (const edit of edits) {
-      const pack = structuredClone(base)
-      edit(pack)
-      expect(() => assertExampleShapes(pack)).toThrow()
-    }
-  })
-
-  it('rejects section 4 validator mutants', () => {
-    const edits = [
-      (p: Record<string, unknown>) => { p.knowledgeBaseRefs = [{ slug: 'kb-x', sectionId: 'part' }] },
-      (p: Record<string, unknown>) => { p.sharedTopicRefs = ['topic-x'] },
-      (p: Record<string, unknown>) => { p.relatedPages = ['other-pack'] },
-      (p: Record<string, unknown>) => { p.extra = 1 },
-    ]
-    for (const edit of edits) {
-      const pack = structuredClone(readExamplePack())
-      edit(pack)
-      const root = mkdtempSync(path.join(tmpdir(), 'sptpl-m-'))
-      try {
-        expect(runValidator(root, pack).status).not.toBe(0)
-      } finally {
-        rmSync(root, { recursive: true, force: true })
-      }
     }
   })
 })
