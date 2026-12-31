@@ -6,7 +6,7 @@ A study pack is content only. `schema/study-pack.schema.json` and `scripts/lib/s
 
 - Write every pack, draft included, as if anyone could read it.
 - No client, employer or candidate names. No real job description or CV text. No secrets.
-- The slug, title, description and `topicTags` of a published pack are returned by `GET /api/study-pages` without a PIN.
+- For a published pack, the slug, title, description and `topicTags` are returned by `GET /api/study-pages` without a PIN; they are not drawn on the pack page.
 - Section and checklist ids can appear in the address bar or browser storage: write them like public slugs.
 
 ## Where the files go
@@ -88,18 +88,18 @@ Pack and section fields (each `en`/`vi` pair must be non-blank unless noted):
 | Field | Req | Rule / shows |
 | --- | --- | --- |
 | `schemaVersion` | yes | `1`; not shown |
-| `slug` | yes | slug pattern, folder name, not `fde`; URL and checklist key |
-| `title`, `description` | yes | published: list API too |
-| `topicTags` | yes | non-empty list; published: list API |
+| `slug` | yes | `^[a-z0-9]+(?:-[a-z0-9]+)*$`, folder name, not `fde`; URL and checklist key |
+| `title`, `description` | yes | `en`/`vi`; list API when published, not on the pack page |
+| `topicTags` | yes | may be `[]`; list API when published, not on the pack page |
 | `addedDate` | yes | `YYYY-MM-DD`; not shown |
 | `order` | yes | integer; sorts list API |
 | `status` | yes | `draft` (not served) or `published` |
 | `sections` | yes | unique `id`; see below |
 | `knowledgeBaseRefs` | yes | may be `[]`; checked, not drawn |
 | `sharedTopicRefs` | yes | may be `[]`; topics after pack sections |
-| `relatedPages` | no | checked, not drawn; published targets must be published |
+| `relatedPages` | no | checked, not drawn; in a published pack, targets must be published |
 | `interviewQuestions`, `questionsToAsk`, `checklist`, `sources` | yes | may be `[]`; closing blocks; checklist ids in storage |
-| section `id` | yes | slug, unique; address bar |
+| section `id` | yes | same slug pattern, unique; address bar |
 | section `title`, `priority` | yes | `P0`–`P2`; priority chip on lessons only |
 | `summary`, `explanation`, `keyPoints` | yes | Markdown; on `jd-summary`: purpose, role, requirements |
 | `codeExamples`, `commonMistakes`, `selfCheck` | yes | may be `[]`; lessons only (not `jd-summary`) |
@@ -107,7 +107,9 @@ Pack and section fields (each `en`/`vi` pair must be non-blank unless noted):
 
 Unknown fields fail at every level, including `$schema`.
 
-A `knowledgeBaseRefs` entry is `{ slug, sectionId, summary? }`. `slug` names a knowledge-base doc; `sectionId` is the English id of a heading in that doc; optional `summary` has `en` and `vi`. It is checked but not drawn.
+Checklist `id` uses the same slug pattern. `sources[].url` must be `https://` with no user name or password (as `URL` parses it), or `/docs/en/<doc>` or `/docs/vi/<doc>` with an optional `#heading` that exists in that doc; no spaces, backslashes or control characters in the string.
+
+A `knowledgeBaseRefs` entry is `{ slug, sectionId, summary? }`. `slug` names a knowledge-base doc; `sectionId` matches the English heading id in that doc; optional `summary` has `en` and `vi`. It is checked but not drawn.
 
 ## Text and Markdown
 

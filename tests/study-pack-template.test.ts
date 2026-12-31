@@ -26,7 +26,10 @@ function assertExampleShapes(pack: Record<string, unknown>) {
   const lesson = sections[1]!
   expect((lesson.keyPoints as unknown[]).length).toBeGreaterThan(0)
   expect((lesson.codeExamples as unknown[]).length).toBeGreaterThan(0)
-  expect(lesson.tables).toBeDefined()
+  const tables = lesson.tables as { headers: unknown[]; rows: unknown[][] }[]
+  expect(tables.length).toBeGreaterThan(0)
+  expect(tables[0]!.headers.length).toBeGreaterThan(0)
+  expect(tables[0]!.rows.length).toBeGreaterThan(0)
   expect((lesson.diagrams as unknown[]).length).toBeGreaterThan(0)
   expect((lesson.commonMistakes as unknown[]).length).toBeGreaterThan(0)
   expect((lesson.selfCheck as unknown[]).length).toBeGreaterThan(0)
