@@ -52,6 +52,7 @@
 
 ## 8. Open items / status
 
+- Branch feat/study-pack-code-example / slice 5a1-code (component): CodeExample draws one code example of a study pack as text, checked by tests/study-code.test.ts and tests/study-pack-mapping.test.ts. No page uses it yet. No merge in this pass.
 - Branch feat/study-component-labels / slice R-locales-b: en.json and vi.json have the studyPages labels for the self-check, the detailed interview answer and the checklist reset, checked by tests/study-component-locales.test.ts. No page uses them yet. No merge in this pass.
 - Branch feat/study-pack-diagrams / slice 4d-table (diagrams): the study pack page shows the diagrams of a lesson as preformatted text under the explanation, and long code lines wrap in print, checked by tests/study-page-route.test.ts and tests/study-pack-mapping.test.ts. Nothing links to the page and no real pack exists. Nothing checked on a phone. No merge in this pass.
 - Branch feat/study-pack-tables / slice 4d-table (tables): the study pack page draws the tables of a lesson under the explanation, each in a box that scrolls sideways, checked by tests/study-table.test.ts and tests/study-page-route.test.ts. Nothing links to the page and no real pack exists. Nothing checked on a phone. No merge in this pass.
@@ -131,6 +132,7 @@
 - (uncertain) anything not confirmed by Parker is listed here before acting on it.
 
 ## 9. Changelog
+- 2026-12-31: Slice 5a1-code (component) — added CodeExample; component, two tests, README EN/VI and this context updated. No merge in this pass.
 - 2026-12-31: Slice R-locales-b — added the study page component labels; en.json, vi.json, test, README EN/VI and this context updated. No merge in this pass.
 - 2026-12-31: Slice 4d-table (diagrams) — StudySection shows diagrams as preformatted text and wraps code in print; component, two tests, README EN/VI and this context updated. No merge in this pass.
 - 2026-12-31: Slice 4d-table (tables) — added StudyTable and used it in StudySection; two components, two tests, README EN/VI and this context updated. No merge in this pass.
