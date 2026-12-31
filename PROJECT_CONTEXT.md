@@ -52,6 +52,7 @@
 
 ## 8. Open items / status
 
+- Branch feat/study-checklist-boxes / slice 5b-ui-a: StudyChecklist.vue draws the checklist items of a study pack as boxes and saves the ticked ids through the storage util, checked by tests/study-checklist-ui.test.ts. No page shows it yet. No merge in this pass.
 - Branch feat/study-checklist-storage / slice 5b-storage: study-checklist-storage.util.ts saves the ticked checklist item ids of a study pack in this browser, and scripts/check-study-lock.mjs allows browser storage in study page code only for that file at its reviewed bytes, running it on the pack texts; checked by tests/study-checklist-storage.test.ts and tests/study-lock-script.test.ts. No page uses it yet. No merge in this pass.
 - Branch feat/study-pack-closing-blocks / slice 5a2-close-b: the study pack page ends with closed blocks for the questions to ask, the checklist (a plain list, nothing saved) and the sources, each only when the pack has entries and listed in the contents only then. Checked by tests/study-page-route.test.ts and tests/study-pack-mapping.test.ts. Nothing links to the page yet. No merge in this pass.
 - Branch feat/study-pack-closing-model / slice 5a2-close-a: study-pack-mapping.util.ts also gives the questions to ask, checklist and sources of a study pack, and links a source only for an https: address or a path under /docs/, checked by tests/study-pack-mapping.test.ts. No page uses it yet. No merge in this pass.
@@ -139,6 +140,7 @@
 - (uncertain) anything not confirmed by Parker is listed here before acting on it.
 
 ## 9. Changelog
+- 2026-12-31: Slice 5b-ui-a — checklist boxes component; component, test, README EN/VI and this context updated. No merge in this pass.
 - 2026-12-31: Slice 5b-storage — checklist progress storage and the matching study lock check rule; util, script, two tests, README EN/VI and this context updated. No merge in this pass.
 - 2026-12-31: Slice 5a2-close-b — StudyClosing draws questions to ask, checklist and sources; component, view, two tests, README EN/VI and this context updated. No merge in this pass.
 - 2026-12-31: Slice 5a2-close-a — closing lists view model and source link rule; util, type, test, README EN/VI and this context updated. No merge in this pass.
