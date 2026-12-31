@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import CommonMistakes from '@/modules/study-pages/components/CommonMistakes/CommonMistakes.vue'
 import KeyPoints from '@/modules/study-pages/components/KeyPoints/KeyPoints.vue'
+import StudyTable from '@/modules/study-pages/components/StudyTable/StudyTable.vue'
 import type { StudySectionView } from '@/modules/study-pages/types/entities/study-section-view.type'
 import { STUDY_BLOCK_HEADING_CLASS } from '@/modules/study-pages/utils/study-class.util'
 import { renderFdeDetail } from '@/modules/study-pages/utils/study-markdown.util'
@@ -14,18 +15,22 @@ const MARKDOWN_CLASS = `mt-1 min-w-0 break-words text-base leading-relaxed text-
 const props = defineProps<{ section: StudySectionView }>()
 const { t } = useI18n()
 
-// A part the pack leaves empty gets no heading.
-const blocks = computed(() => [
-  { label: t('studyPages.summary'), text: props.section.summary },
-  { label: t('studyPages.explanation'), text: props.section.explanation },
-].filter((block) => block.text))
+// A part the pack leaves empty gets no heading, and a table with no cell is not drawn.
+const blocks = computed(() => {
+  const { summary, explanation, tables } = props.section
+  return [
+    { label: t('studyPages.summary'), text: summary, tables: [] },
+    { label: t('studyPages.explanation'), text: explanation, tables: tables.filter((table) => table.headers.length || table.rows.some((row) => row.length)) },
+  ].filter((block) => block.text || block.tables.length)
+})
 </script>
 
 <template>
   <div v-for="block in blocks" :key="block.label" class="mt-6 first:mt-4">
     <h3 :class="STUDY_BLOCK_HEADING_CLASS">{{ block.label }}</h3>
     <!-- Pack text reaches the page as markup only through this renderer, which prints raw HTML as text. -->
-    <div :class="MARKDOWN_CLASS" v-html="renderFdeDetail(block.text)" />
+    <div v-if="block.text" :class="MARKDOWN_CLASS" v-html="renderFdeDetail(block.text)" />
+    <StudyTable v-for="(table, index) in block.tables" :key="index" v-bind="table" class="mt-2 [h3+&]:mt-1" />
   </div>
   <div v-if="section.keyPoints.length" class="mt-6 first:mt-4">
     <h3 :class="STUDY_BLOCK_HEADING_CLASS">{{ t('studyPages.keyPoints') }}</h3>
