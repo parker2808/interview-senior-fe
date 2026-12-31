@@ -2,9 +2,11 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import type { StudyPack } from '@/modules/study-pages/types/entities/study-pack.type'
 import {
+  buildStudyClosing,
   buildStudyJdSummary,
   buildStudyQaItems,
   buildStudySections,
+  studySourceHref,
 } from '@/modules/study-pages/utils/study-pack-mapping.util'
 import { validateStudyPack } from '../scripts/lib/study-pack-validate.mjs'
 
@@ -155,6 +157,81 @@ describe('study pack mapping', () => {
     buildStudyJdSummary(pack)
     buildStudyQaItems(pack)
     expect(pack).toStrictEqual(secondPack())
+  })
+})
+
+describe('study pack closing lists', () => {
+  const pack = () => packOf({
+    questionsToAsk: [both('Who tends the lamp?'), both('Is the horn **tested**?')],
+    checklist: [{ id: 'oil', text: both('Fill the oil') }, { id: 'glass', text: both('Wipe the glass') }],
+    sources: [
+      { title: both('Keeper guide'), url: 'https://example.com/keeper' },
+      { title: both('Lamp notes'), url: '/docs/en/lamp#wick' },
+      { title: both('Old address'), url: 'http://example.com/old' },
+    ],
+  })
+
+  it('takes the three lists in one language, in pack order, and links only the sources it may', () => {
+    for (const [locale, say] of [['en', english], ['vi', vietnamese]] as const) {
+      expect(buildStudyClosing(pack(), locale), locale).toStrictEqual({
+        questionsToAsk: [say('Who tends the lamp?'), say('Is the horn **tested**?')],
+        checklist: [{ id: 'oil', text: say('Fill the oil') }, { id: 'glass', text: say('Wipe the glass') }],
+        sources: [
+          { title: say('Keeper guide'), href: 'https://example.com/keeper' },
+          { title: say('Lamp notes'), href: '/docs/en/lamp#wick' },
+          { title: say('Old address'), href: undefined },
+        ],
+      })
+    }
+  })
+
+  it('gives an absent list and an absent text as empty', () => {
+    expect(buildStudyClosing(packOf({}), 'en')).toStrictEqual({ questionsToAsk: [], checklist: [], sources: [] })
+    expect(buildStudyClosing(packOf({ questionsToAsk: [undefined], checklist: [{ id: 'bare' }], sources: [{}] }), 'en'))
+      .toStrictEqual({ questionsToAsk: [''], checklist: [{ id: 'bare', text: '' }], sources: [{ title: '', href: undefined }] })
+  })
+
+  // An address, and the `href` the page gives it: written as the browser reads it.
+  const LINKED: [string, string][] = [
+    ['https://example.com/guide?a=1&b=2#part', 'https://example.com/guide?a=1&b=2#part'],
+    ['https://EXAMPLE.com', 'https://example.com/'],
+    ['https://example.com/"><script>alert(1)</script>', 'https://example.com/%22%3E%3Cscript%3Ealert(1)%3C/script%3E'],
+    ['https://example.com/javascript:alert(1)', 'https://example.com/javascript:alert(1)'],
+    ['/docs/en/example#intro', '/docs/en/example#intro'],
+    ['/docs/en/old/../example?x=1', '/docs/en/example?x=1'],
+  ]
+  const REFUSED = [
+    'javascript:alert(1)', 'JavaScript:alert(1)', ' javascript:alert(1)', 'java\tscript:alert(1)', 'javascript://example.com/%0Aalert(1)',
+    '&#106;avascript:alert(1)', 'data:text/html,<script>alert(1)</script>', 'vbscript:msgbox(1)', 'file:///etc/hosts',
+    'blob:https://example.com/1', 'mailto:a@example.com', 'tel:123', 'http://example.com/docs/x', 'HTTPS://example.com',
+    'https:example.com', 'https:/example.com', '//example.com', '//example.com/docs/x', '/\\example.com', 'https://',
+    'https://[', 'https://user:word@example.com', 'https://user@example.com', ' https://example.com', 'https://exa mple.com',
+    'https://example.com/a\nb', 'https://example.com\\@example.org', 'https://example.com/\u0000', 'https://example.com/\u007f',
+    'https://example.com/a\u00a0b', '/docs', '/docsx/a', 'docs/en/a', './docs/en/a', '/page/x.html', '/api/study-pages',
+    '/docs/../api/study-pages', '/docs/%2e%2e/api/study-pages', '/docs/..//example.com', '#top', '?q=1',
+  ]
+
+  it.each(LINKED)('links %j', (url, href) => {
+    expect(studySourceHref(url)).toBe(href)
+  })
+
+  it.each(REFUSED)('does not link %j', (url) => {
+    expect(studySourceHref(url)).toBeUndefined()
+  })
+
+  it('links nothing that is not a string', () => {
+    for (const url of [undefined, null, '', 5, ['https://example.com'], { toString: () => 'https://example.com' }]) {
+      expect(studySourceHref(url), String(url)).toBeUndefined()
+    }
+  })
+
+  it('links the same addresses that the pack validator accepts', () => {
+    const valid = () => JSON.parse(readFileSync(new URL('./fixtures/study-packs/valid-shape/pack.json', import.meta.url), 'utf8'))
+    for (const url of [...LINKED.map(([from]) => from), ...REFUSED]) {
+      const sample = valid()
+      sample.sources[0].url = url
+      expect(Boolean(studySourceHref(url)), url).toBe(!validateStudyPack(sample).includes('$.sources[0].url: unsafe link'))
+    }
   })
 })
 
