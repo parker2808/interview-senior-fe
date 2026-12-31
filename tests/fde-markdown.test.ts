@@ -1,9 +1,7 @@
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { renderFdeDetail } from '../src/modules/fde/utils/fde-markdown.util'
-import {
-  plainStudyText,
-  renderFdeDetail as renderCoreDetail,
-} from '../src/modules/study-pages/utils/study-markdown.util'
+import { plainStudyText, renderFdeDetail } from '../src/modules/study-pages/utils/study-markdown.util'
 
 describe('FDE detail markdown', () => {
   it('renders paragraphs, bullets, bold and inline code', () => {
@@ -42,15 +40,28 @@ describe('FDE detail markdown', () => {
     expect(renderMarkdown('[Guide](https://example.test)')).toContain('<a href=')
   })
 
-  it('exposes the same renderFdeDetail from core and FDE paths', () => {
-    expect(renderCoreDetail).toBe(renderFdeDetail)
-  })
-
   it('plainStudyText strips bold, code marks and link targets', () => {
     expect(
       plainStudyText(
         'Use **bold** and `code`, see [the guide](https://example.test/a) and [notes](/docs/b). Keep a * b.',
       ),
     ).toBe('Use bold and code, see the guide and notes. Keep a * b.')
+  })
+})
+
+describe('removed FDE markdown re-export', () => {
+  it('is deleted, no app source names it, and the JD study view imports the core renderer', () => {
+    const sources = ['src', 'pages', 'server', 'plugins'].flatMap((dir) =>
+      readdirSync(dir, { recursive: true, withFileTypes: true })
+        .filter((entry) => entry.isFile())
+        .map((entry) => join(entry.parentPath, entry.name)),
+    )
+    const view = join('src', 'modules/jd/views/JdStudy.vue')
+    expect(sources).toContain(view)
+    expect(existsSync('src/modules/fde/utils/fde-markdown.util.ts')).toBe(false)
+    expect(sources.filter((file) => readFileSync(file, 'utf8').includes('fde-markdown.util'))).toEqual([])
+    expect(readFileSync(view, 'utf8')).toContain(
+      "import { renderFdeDetail } from '@/modules/study-pages/utils/study-markdown.util'",
+    )
   })
 })
