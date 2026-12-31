@@ -292,7 +292,7 @@ describe('study pack view wiring', () => {
   })
 
   it('draws the closing blocks from checked lists, as text, with one link binding and no second heading', () => {
-    expect(template().indexOf('<StudyClosing v-bind="content.closing" />')).toBeGreaterThan(template().indexOf('<InterviewQuestion'))
+    expect(template().indexOf('<StudyClosing v-bind="content.closing">')).toBeGreaterThan(template().indexOf('<InterviewQuestion'))
     const closing = readFileSync('src/modules/study-pages/components/StudyClosing/StudyClosing.vue', 'utf8')
     expect(closing.match(/<StudyCollapsibleSection/g)).toHaveLength(3)
     // The address comes only from the mapping, which refuses `javascript:` and paths outside /docs/.

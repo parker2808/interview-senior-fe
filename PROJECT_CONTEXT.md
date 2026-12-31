@@ -52,6 +52,7 @@
 
 ## 8. Open items / status
 
+- Branch feat/study-checklist-on-page / slice 5b-ui-c: the study pack page shows the checklist as boxes whose ticks stay in this browser, with a reset that can be undone, checked by tests/study-page-route.test.ts and tests/study-checklist-ui.test.ts. No merge in this pass.
 - Branch feat/study-checklist-reset / slice 5b-ui-b: the checklist component asks before a reset in a modal dialog and offers undo, checked by tests/study-checklist-ui.test.ts. No page shows it yet. No merge in this pass.
 - Branch feat/study-checklist-boxes / slice 5b-ui-a: StudyChecklist.vue draws the checklist items of a study pack as boxes and saves the ticked ids through the storage util, checked by tests/study-checklist-ui.test.ts. No page shows it yet. No merge in this pass.
 - Branch feat/study-checklist-storage / slice 5b-storage: study-checklist-storage.util.ts saves the ticked checklist item ids of a study pack in this browser, and scripts/check-study-lock.mjs allows browser storage in study page code only for that file at its reviewed bytes, running it on the pack texts; checked by tests/study-checklist-storage.test.ts and tests/study-lock-script.test.ts. No page uses it yet. No merge in this pass.
@@ -141,6 +142,7 @@
 - (uncertain) anything not confirmed by Parker is listed here before acting on it.
 
 ## 9. Changelog
+- 2026-12-31: Slice 5b-ui-c — study pack page shows the saved checklist; view, two tests, README EN/VI and this context updated. No merge in this pass.
 - 2026-12-31: Slice 5b-ui-b — checklist reset dialog and undo; component, test, README EN/VI and this context updated. No merge in this pass.
 - 2026-12-31: Slice 5b-ui-a — checklist boxes component; component, test, README EN/VI and this context updated. No merge in this pass.
 - 2026-12-31: Slice 5b-storage — checklist progress storage and the matching study lock check rule; util, script, two tests, README EN/VI and this context updated. No merge in this pass.

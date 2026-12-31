@@ -2,6 +2,7 @@
 import { contentLang, pickLocale } from '@/modules/content/utils/pick-locale.util'
 import InterviewPinGate from '@/modules/interview-qa/components/InterviewPinGate/InterviewPinGate.vue'
 import InterviewQuestion from '@/modules/study-pages/components/InterviewQuestion/InterviewQuestion.vue'
+import StudyChecklist from '@/modules/study-pages/components/StudyChecklist/StudyChecklist.vue'
 import StudyClosing from '@/modules/study-pages/components/StudyClosing/StudyClosing.vue'
 import StudyCollapsibleSection from '@/modules/study-pages/components/StudyCollapsibleSection/StudyCollapsibleSection.vue'
 import StudyJdSummary from '@/modules/study-pages/components/StudyJdSummary/StudyJdSummary.vue'
@@ -224,7 +225,11 @@ const BUTTON =
                 @toggle="toggleAnswer"
               />
             </StudyCollapsibleSection>
-            <StudyClosing v-bind="content.closing" />
+            <StudyClosing v-bind="content.closing">
+              <template #checklist="{ items: checklist }">
+                <StudyChecklist :slug="slug" :items="checklist" />
+              </template>
+            </StudyClosing>
             <!-- On screen only at the end of the page. -->
             <div ref="end" aria-hidden="true" class="h-px" />
           </div>
