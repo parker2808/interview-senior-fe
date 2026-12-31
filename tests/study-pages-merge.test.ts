@@ -85,15 +85,25 @@ describe('toPackMenuCards', () => {
           topicTags: [{ en: 't', vi: 't' }],
           locked: false,
           title: { en: 'title en', vi: 'title vi', extra: 'drop me' },
+          description: { en: 'desc en', vi: 'desc vi', extra: 'drop too' },
         }),
+        row('zz-negative-order', { order: -3 }),
       ]),
     ).toStrictEqual([
       {
         kind: 'vue',
         path: '/study-pages/zz-pack-alpha',
         title: { en: 'title en', vi: 'title vi' },
-        description: { en: 'zz-pack-alpha desc en', vi: 'zz-pack-alpha desc vi' },
+        description: { en: 'desc en', vi: 'desc vi' },
         order: 0,
+        locked: true,
+      },
+      {
+        kind: 'vue',
+        path: '/study-pages/zz-negative-order',
+        title: { en: 'zz-negative-order en', vi: 'zz-negative-order vi' },
+        description: { en: 'zz-negative-order desc en', vi: 'zz-negative-order desc vi' },
+        order: -3,
         locked: true,
       },
     ])
@@ -147,6 +157,12 @@ describe('mergeStudyMenu', () => {
     expect(
       mergeStudyMenu([], [vuePack('zz-pack-zulu', 1), vuePack('zz-pack-charlie', 1)]).map((e) => e.path),
     ).toEqual(['/study-pages/zz-pack-charlie', '/study-pages/zz-pack-zulu'])
+    expect(
+      mergeStudyMenu([], [vuePack('a1', 0), vuePack('a-b', 0)]).map((e) => e.path),
+    ).toEqual(['/study-pages/a-b', '/study-pages/a1'])
+    expect(
+      mergeStudyMenu([], [vuePack('a-2', 0), vuePack('a-10', 0)]).map((e) => e.path),
+    ).toEqual(['/study-pages/a-10', '/study-pages/a-2'])
   })
 
   it('U5 drops fixed-path collision and duplicate slug paths', () => {
@@ -160,17 +176,21 @@ describe('mergeStudyMenu', () => {
     expect(merged.filter((e) => e.path === '/study-pages/fde')).toEqual([fdeEntry])
   })
 
-  it('U6 leaves frozen inputs unchanged', () => {
-    const fixed = Object.freeze([
+  it('U6 does not sort fixed or pack inputs in place', () => {
+    const fixedEntries = [
       Object.freeze({ ...fdeEntry, order: 2 }),
       Object.freeze({ ...staticEntry, order: 1 }),
-    ]) as readonly StudyPageMenuEntry[]
-    const packs = Object.freeze([
-      Object.freeze(vuePack('zz-frozen-pack', 0, 'p')),
-    ]) as readonly StudyMenuCard[]
+    ]
+    const packEntries = [
+      Object.freeze(vuePack('zz-frozen-b', 2, 'b')),
+      Object.freeze(vuePack('zz-frozen-a', 1, 'a')),
+    ]
+    const fixed = Object.freeze(fixedEntries) as readonly StudyPageMenuEntry[]
+    const packs = Object.freeze(packEntries) as readonly StudyMenuCard[]
+    const fixedPaths = fixedEntries.map((entry) => entry.path)
+    const packPaths = packEntries.map((entry) => entry.path)
     mergeStudyMenu(fixed, packs)
-    expect(
-      [fixed, packs, fixed[0], packs[0]].every((value) => Object.isFrozen(value)),
-    ).toBe(true)
+    expect(fixedEntries.map((entry) => entry.path)).toEqual(fixedPaths)
+    expect(packEntries.map((entry) => entry.path)).toEqual(packPaths)
   })
 })
