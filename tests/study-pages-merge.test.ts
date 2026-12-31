@@ -7,19 +7,21 @@ import {
 } from '@/modules/study-pages/utils/study-pages-merge.util'
 
 const loc = (en: string, vi: string) => ({ en, vi })
-
-function goodRow(
-  slug: string,
-  overrides: Record<string, unknown> = {},
-): Record<string, unknown> {
-  return {
-    slug,
-    title: loc(`${slug} en`, `${slug} vi`),
-    description: loc(`${slug} desc en`, `${slug} desc vi`),
-    order: 0,
-    ...overrides,
-  }
-}
+const row = (slug: string, over: Record<string, unknown> = {}) => ({
+  slug,
+  title: loc(`${slug} en`, `${slug} vi`),
+  description: loc(`${slug} desc en`, `${slug} desc vi`),
+  order: 0,
+  ...over,
+})
+const vuePack = (slug: string, order: number, titleEn = 'x'): StudyMenuCard => ({
+  kind: 'vue',
+  path: `/study-pages/${slug}`,
+  title: loc(titleEn, titleEn),
+  description: loc(titleEn, titleEn),
+  order,
+  locked: true,
+})
 
 const staticEntry: StudyPageMenuEntry = {
   kind: 'static',
@@ -29,7 +31,6 @@ const staticEntry: StudyPageMenuEntry = {
   order: 1,
   contentLanguage: 'vi',
 }
-
 const fdeEntry: StudyPageMenuEntry = {
   kind: 'vue',
   path: '/study-pages/fde',
@@ -38,144 +39,103 @@ const fdeEntry: StudyPageMenuEntry = {
   order: 2,
 }
 
+const goodNeighbourCard = {
+  kind: 'vue' as const,
+  path: '/study-pages/zz-good-neighbour',
+  title: { en: 'zz-good-neighbour en', vi: 'zz-good-neighbour vi' },
+  description: { en: 'zz-good-neighbour desc en', vi: 'zz-good-neighbour desc vi' },
+  order: 0,
+  locked: true as const,
+}
+
+type LocField = 'title.en' | 'title.vi' | 'description.en' | 'description.vi'
+const LOC_FIELDS: LocField[] = ['title.en', 'title.vi', 'description.en', 'description.vi']
+
+function locRow(slug: string, field: LocField, blank: boolean) {
+  const isTitle = field.startsWith('title.')
+  const root = isTitle ? 'title' : 'description'
+  const key = field.slice(isTitle ? 6 : 12)
+  const base = row(slug)
+  const box = { ...(base[root] as Record<string, string>) }
+  if (blank) box[key] = '   '
+  else delete box[key]
+  return { ...base, [root]: box }
+}
+
 describe('toPackMenuCards', () => {
   it.each([
     ['null', null],
     ['undefined', undefined],
-    ['empty object', {}],
-    ['empty string', ''],
-    ['html string', '<html>'],
+    ['object', {}],
+    ['string', ''],
+    ['html', '<html>'],
     ['number', 1],
-  ])('U1 returns null for %s', (_name, answer) => {
+  ])('U1 non-list %s → null', (_label, answer) => {
     expect(toPackMenuCards(answer)).toBeNull()
   })
 
-  it('U1 returns an empty array for an empty list', () => {
+  it('U1 empty list → []', () => {
     expect(toPackMenuCards([])).toEqual([])
   })
 
-  it('U2 maps a good row to the card shape and ignores extras', () => {
-    const row = goodRow('zz-pack-alpha', {
-      topicTags: [{ en: 't', vi: 't' }],
-      locked: false,
-      title: { en: 'title en', vi: 'title vi', extra: 'drop me' },
-    })
-    expect(toPackMenuCards([row])).toStrictEqual([
+  it('U2 maps a good row and drops extras', () => {
+    expect(
+      toPackMenuCards([
+        row('zz-pack-alpha', {
+          topicTags: [{ en: 't', vi: 't' }],
+          locked: false,
+          title: { en: 'title en', vi: 'title vi', extra: 'drop me' },
+        }),
+      ]),
+    ).toStrictEqual([
       {
         kind: 'vue',
         path: '/study-pages/zz-pack-alpha',
         title: { en: 'title en', vi: 'title vi' },
-        description: {
-          en: 'zz-pack-alpha desc en',
-          vi: 'zz-pack-alpha desc vi',
-        },
+        description: { en: 'zz-pack-alpha desc en', vi: 'zz-pack-alpha desc vi' },
         order: 0,
         locked: true,
       },
     ])
   })
 
-  it('U3 drops invalid rows and keeps good neighbours', () => {
-    const good = goodRow('zz-good-neighbour')
-    const blank = (field: 'title.en' | 'title.vi' | 'description.en' | 'description.vi') => {
-      const [root, key] =
-        field === 'title.en' || field === 'title.vi'
-          ? ['title', field.slice(6)] as const
-          : ['description', field.slice(12)] as const
-      const base = goodRow(`zz-blank-${field.replace('.', '-')}`)
-      const container = { ...(base[root] as object) } as Record<string, string>
-      container[key] = '   '
-      return { ...base, [root]: container }
-    }
-    const missing = (field: 'title.en' | 'title.vi' | 'description.en' | 'description.vi') => {
-      const [root, key] =
-        field === 'title.en' || field === 'title.vi'
-          ? ['title', field.slice(6)] as const
-          : ['description', field.slice(12)] as const
-      const base = goodRow(`zz-missing-${field.replace('.', '-')}`)
-      const container = { ...(base[root] as object) } as Record<string, string>
-      delete container[key]
-      return { ...base, [root]: container }
-    }
+  it('U3 drops invalid rows, keeps good neighbours', () => {
     const rows: unknown[] = [
       null,
       'not-a-row',
-      goodRow('zz-no-slug-missing', { slug: undefined }),
-      goodRow('zz-bad-slug-dotdot', { slug: '../x' }),
-      goodRow('zz-bad-slug-upper', { slug: 'A' }),
-      goodRow('zz-bad-slug-double', { slug: 'a--b' }),
-      ...(
-        [
-          'title.en',
-          'title.vi',
-          'description.en',
-          'description.vi',
-        ] as const
-      ).flatMap((field) => [missing(field), blank(field)]),
-      goodRow('zz-title-string', { title: 'text' }),
-      goodRow('zz-desc-string', { description: 'text' }),
-      goodRow('zz-order-float', { order: 1.5 }),
-      goodRow('zz-order-string', { order: '1' }),
-      goodRow('zz-order-missing', { order: undefined }),
-      good,
+      row('zz-no-slug-missing', { slug: undefined }),
+      row('zz-bad-slug-dotdot', { slug: '../x' }),
+      row('zz-bad-slug-upper', { slug: 'A' }),
+      row('zz-bad-slug-double', { slug: 'a--b' }),
+      ...LOC_FIELDS.flatMap((field) => [
+        locRow(`zz-missing-${field.replace('.', '-')}`, field, false),
+        locRow(`zz-blank-${field.replace('.', '-')}`, field, true),
+      ]),
+      row('zz-title-string', { title: 'text' }),
+      row('zz-desc-string', { description: 'text' }),
+      row('zz-order-float', { order: 1.5 }),
+      row('zz-order-string', { order: '1' }),
+      row('zz-order-missing', { order: undefined }),
+      row('zz-good-neighbour'),
     ]
-    expect(toPackMenuCards(rows)).toStrictEqual([
-      {
-        kind: 'vue',
-        path: '/study-pages/zz-good-neighbour',
-        title: { en: 'zz-good-neighbour en', vi: 'zz-good-neighbour vi' },
-        description: {
-          en: 'zz-good-neighbour desc en',
-          vi: 'zz-good-neighbour desc vi',
-        },
-        order: 0,
-        locked: true,
-      },
-    ])
+    expect(toPackMenuCards(rows)).toStrictEqual([goodNeighbourCard])
   })
 })
 
 describe('mergeStudyMenu', () => {
-  it('U4 keeps constant entries first and sorts packs by order then slug', () => {
-    const fixed: StudyPageMenuEntry[] = [
-      { ...fdeEntry, order: 2 },
-      { ...staticEntry, order: 1 },
-    ]
-    const packs: StudyMenuCard[] = [
-      {
-        kind: 'vue',
-        path: '/study-pages/zz-pack-zulu',
-        title: loc('z', 'z'),
-        description: loc('z', 'z'),
-        order: 1,
-        locked: true,
-      },
-      {
-        kind: 'vue',
-        path: '/study-pages/zz-pack-alpha',
-        title: loc('a', 'a'),
-        description: loc('a', 'a'),
-        order: -1,
-        locked: true,
-      },
-      {
-        kind: 'vue',
-        path: '/study-pages/zz-pack-bravo',
-        title: loc('b', 'b'),
-        description: loc('b', 'b'),
-        order: 0,
-        locked: true,
-      },
-      {
-        kind: 'vue',
-        path: '/study-pages/zz-pack-charlie',
-        title: loc('c', 'c'),
-        description: loc('c', 'c'),
-        order: 1,
-        locked: true,
-      },
-    ]
-    const paths = mergeStudyMenu(fixed, packs).map((entry) => entry.path)
+  it('U4 constants first; packs by order then slug', () => {
+    const packs = (
+      [
+        ['zz-pack-zulu', 1],
+        ['zz-pack-alpha', -1],
+        ['zz-pack-bravo', 0],
+        ['zz-pack-charlie', 1],
+      ] as const
+    ).map(([slug, order]) => vuePack(slug, order))
+    const paths = mergeStudyMenu(
+      [{ ...fdeEntry, order: 2 }, { ...staticEntry, order: 1 }],
+      packs,
+    ).map((entry) => entry.path)
     expect(paths).toEqual([
       '/page/fe-interview.html',
       '/study-pages/fde',
@@ -184,62 +144,33 @@ describe('mergeStudyMenu', () => {
       '/study-pages/zz-pack-charlie',
       '/study-pages/zz-pack-zulu',
     ])
+    expect(
+      mergeStudyMenu([], [vuePack('zz-pack-zulu', 1), vuePack('zz-pack-charlie', 1)]).map((e) => e.path),
+    ).toEqual(['/study-pages/zz-pack-charlie', '/study-pages/zz-pack-zulu'])
   })
 
-  it('U5 drops a pack that collides with a fixed path and de-duplicates by slug', () => {
-    const packs: StudyMenuCard[] = [
-      {
-        kind: 'vue',
-        path: '/study-pages/fde',
-        title: loc('x', 'x'),
-        description: loc('x', 'x'),
-        order: 0,
-        locked: true,
-      },
-      {
-        kind: 'vue',
-        path: '/study-pages/zz-dup-same',
-        title: loc('high', 'high'),
-        description: loc('high', 'high'),
-        order: 5,
-        locked: true,
-      },
-      {
-        kind: 'vue',
-        path: '/study-pages/zz-dup-same',
-        title: loc('low', 'low'),
-        description: loc('low', 'low'),
-        order: 1,
-        locked: true,
-      },
-    ]
-    const merged = mergeStudyMenu([staticEntry, fdeEntry], packs)
+  it('U5 drops fixed-path collision and duplicate slug paths', () => {
+    const merged = mergeStudyMenu([staticEntry, fdeEntry], [
+      vuePack('fde', 0),
+      vuePack('zz-dup-same', 5, 'high'),
+      vuePack('zz-dup-same', 1, 'low'),
+    ])
     expect(merged.filter((e) => e.path === '/study-pages/zz-dup-same')).toHaveLength(1)
     expect(merged.find((e) => e.path === '/study-pages/zz-dup-same')?.title.en).toBe('low')
-    const fdeCards = merged.filter((e) => e.path === '/study-pages/fde')
-    expect(fdeCards).toHaveLength(1)
-    expect(fdeCards[0]).toEqual(fdeEntry)
+    expect(merged.filter((e) => e.path === '/study-pages/fde')).toEqual([fdeEntry])
   })
 
-  it('U6 does not mutate frozen inputs', () => {
+  it('U6 leaves frozen inputs unchanged', () => {
     const fixed = Object.freeze([
       Object.freeze({ ...fdeEntry, order: 2 }),
       Object.freeze({ ...staticEntry, order: 1 }),
     ]) as readonly StudyPageMenuEntry[]
     const packs = Object.freeze([
-      Object.freeze({
-        kind: 'vue' as const,
-        path: '/study-pages/zz-frozen-pack' as const,
-        title: Object.freeze(loc('p', 'p')),
-        description: Object.freeze(loc('p', 'p')),
-        order: 0,
-        locked: true as const,
-      }),
+      Object.freeze(vuePack('zz-frozen-pack', 0, 'p')),
     ]) as readonly StudyMenuCard[]
     mergeStudyMenu(fixed, packs)
-    expect(Object.isFrozen(fixed)).toBe(true)
-    expect(Object.isFrozen(packs)).toBe(true)
-    expect(Object.isFrozen(fixed[0])).toBe(true)
-    expect(Object.isFrozen(packs[0])).toBe(true)
+    expect(
+      [fixed, packs, fixed[0], packs[0]].every((value) => Object.isFrozen(value)),
+    ).toBe(true)
   })
 })
