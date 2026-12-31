@@ -1,10 +1,11 @@
 <script setup lang="ts">
+import InterviewQuestion from '@/modules/study-pages/components/InterviewQuestion/InterviewQuestion.vue'
 import StudyJdSummary from '@/modules/study-pages/components/StudyJdSummary/StudyJdSummary.vue'
 import StudyShell from '@/modules/study-pages/components/StudyShell/StudyShell.vue'
 import { buildFdeJdSummary } from '@/modules/fde/utils/fde-jd-summary.util'
 import type { LocaleCode } from '@/modules/content/types'
-import { buildFdeIndex, searchFde, snippetHtml } from '@/modules/fde/utils/fde-search.util'
-import { renderFdeDetail } from '@/modules/fde/utils/fde-markdown.util'
+import { buildFdeIndex, searchFde } from '@/modules/fde/utils/fde-search.util'
+import { toFdeQaItem, toFdeStudySnippet } from '@/modules/fde/utils/fde-study-view.util'
 import { shouldClearFdeSearch } from '@/modules/fde/utils/fde-keyboard.util'
 import type { FdeContent, FdeEntry, FdeLocalized } from '@/modules/fde/types/entities/fde-content.type'
 
@@ -30,6 +31,11 @@ const results = computed(() => searchFde(indexed.value, query.value).filter(({ e
   entry.section !== 'cheat',
 ))
 const visible = computed(() => results.value.slice(0, shownCount.value))
+const cards = computed(() => visible.value.map((hit) => ({
+  entry: hit.entry,
+  item: toFdeQaItem(hit.entry),
+  snippet: toFdeStudySnippet(hit, query.value, languageMode.value),
+})))
 watch([query, selectedSection, selectedRequirement], () => { shownCount.value = 30 })
 async function revealHash() {
   if (!route.hash) return
@@ -68,9 +74,6 @@ onUnmounted(() => document.removeEventListener('keydown', onKeydown))
 
 function text(value: FdeLocalized): string {
   return value[languageMode.value === 'en' ? 'en' : 'vi']
-}
-function plain(value: string): string {
-  return value.replace(/\*\*|`/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
 }
 function languages(): ('en' | 'vi')[] {
   return languageMode.value === 'both' ? ['en', 'vi'] : [languageMode.value]
@@ -122,37 +125,27 @@ function requirement(entry: FdeEntry): string {
       <p v-else-if="status === 'pending'" class="mt-8 text-ink-muted">{{ t('fde.loading') }}</p>
       <p v-else-if="!results.length" class="mt-8 text-ink-muted">{{ t('fde.empty') }}</p>
       <div v-else class="mt-4 space-y-3">
-        <article v-for="hit in visible" :id="hit.entry.id" :key="hit.entry.id" class="scroll-mt-64 rounded-2xl border border-line bg-surface-elevated p-4 shadow-sm sm:p-6">
-          <div class="flex flex-wrap items-start justify-between gap-2">
-            <div class="min-w-0 flex-1">
-              <div class="flex flex-wrap items-center gap-2 text-xs font-semibold text-accent-ink">
-                <span class="rounded bg-accent-soft px-2 py-1">{{ hit.entry.id }}</span>
-                <span>{{ t(`fde.sections.${hit.entry.section}`) }}</span>
-                <span class="text-ink-muted">{{ requirement(hit.entry) }}</span>
-              </div>
-              <h2 class="mt-2 text-lg font-bold leading-snug text-ink sm:text-xl">{{ plain(text(hit.entry.title)) }}</h2>
-            </div>
-            <a :href="`#${hit.entry.id}`" :aria-label="t('fde.linkTo', { id: hit.entry.id })" class="rounded p-2 text-accent-ink hover:bg-accent-soft">#</a>
-          </div>
-          <div v-if="query && hit.score" class="mt-2 border-l-2 border-accent pl-3 text-sm leading-relaxed text-ink-muted">
-            <span v-if="languageMode !== 'both' && hit.matchedLang !== languageMode" class="font-semibold">{{ hit.matchedLang.toUpperCase() }}: </span>
-            <span v-html="snippetHtml(hit)" />
-          </div>
-          <div v-for="lang in languages()" :key="lang" class="mt-4" :lang="lang">
-            <p v-if="languageMode === 'both'" class="mb-1 text-xs font-bold uppercase text-accent-ink">{{ lang }}</p>
-            <p class="text-base font-semibold leading-relaxed text-ink sm:text-lg">{{ plain(hit.entry.shortAnswer[lang]) }}</p>
-            <ul class="mt-3 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-ink-muted sm:text-base">
-              <li v-for="(point, index) in hit.entry.keyPoints" :key="index">{{ plain(point[lang]) }}</li>
-            </ul>
-          </div>
-          <button type="button" class="mt-4 min-h-11 rounded-lg border border-line px-3 py-2 text-sm font-semibold text-accent-ink hover:bg-accent-soft" :aria-expanded="expanded.includes(hit.entry.id)" @click="toggle(hit.entry.id)">{{ expanded.includes(hit.entry.id) ? t('fde.less') : t('fde.more') }}</button>
-          <div v-if="expanded.includes(hit.entry.id)" class="mt-3 border-t border-line pt-3">
-            <div v-for="lang in languages()" :key="lang" :lang="lang" class="mb-4">
-              <p v-if="languageMode === 'both'" class="mb-1 text-xs font-bold uppercase text-accent-ink">{{ lang }}</p>
-              <div class="prose-doc min-w-0 max-w-full break-words text-sm leading-7 text-ink sm:text-base" v-html="renderFdeDetail(hit.entry.detail[lang])" />
-            </div>
-          </div>
-        </article>
+        <InterviewQuestion
+          v-for="{ entry, item, snippet } in cards"
+          :key="item.id"
+          class="scroll-mt-64"
+          :item="item"
+          :langs="languages()"
+          :open="expanded.includes(item.id)"
+          short-format="plain"
+          :labels="{ show: t('fde.more'), hide: t('fde.less') }"
+          :snippet="snippet"
+          @toggle="toggle"
+        >
+          <template #meta>
+            <span class="rounded bg-accent-soft px-2 py-1">{{ item.id }}</span>
+            <span>{{ t(`fde.sections.${entry.section}`) }}</span>
+            <span class="text-ink-muted">{{ requirement(entry) }}</span>
+          </template>
+          <template #actions>
+            <a :href="`#${item.id}`" :aria-label="t('fde.linkTo', { id: item.id })" class="rounded p-2 text-accent-ink hover:bg-accent-soft">#</a>
+          </template>
+        </InterviewQuestion>
       </div>
       <button v-if="results.length > shownCount" type="button" class="mt-6 w-full rounded-xl border border-line bg-surface-elevated py-3 font-semibold text-accent-ink" @click="shownCount += 30">{{ t('fde.loadMore') }}</button>
     </main>
