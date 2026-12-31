@@ -753,7 +753,7 @@ describe('study page interview questions', () => {
     expect([byTag('DETAILS').map((node) => node.props.open), byId(ID)!.all().find((node) => node.tagName === 'H2')!.text]).toEqual([[undefined, undefined, undefined], 'studyPages.interviewQuestions'])
     expect(byTag('A').at(-1)!.props.href).toBe(`#${ID}`)
     // The question is text, as the pack wrote it. The short answer is markdown. No detailed answer is in the page.
-    expect([cards().map((node) => node.props.id), text('H2').slice(-2), markup().slice(-2), long(), shown()]).toEqual([
+    expect([cards().map((node) => node.props.id), text('H3').slice(-2), markup().slice(-2), long(), shown()]).toEqual([
       ['iq_1', 'iq_2'], ['Which **kite** 1?', 'Which **kite** 2?'],
       ['<p>The <strong>short</strong> 1</p>\n', '<p>The <strong>short</strong> 2</p>\n'], [], [CLOSED, CLOSED],
     ])
@@ -772,7 +772,7 @@ describe('study page interview questions', () => {
     await press(0)
     locale.value = 'vi'
     await settle()
-    expect([text('H2').at(-2), long()]).toEqual(['Which **kite** 1? (vi)', ['<p>The <code>long</code> 1 (vi)</p>\n', '<p>The <code>long</code> 2 (vi)</p>\n']])
+    expect([text('H3').at(-2), long()]).toEqual(['Which **kite** 1? (vi)', ['<p>The <code>long</code> 1 (vi)</p>\n', '<p>The <code>long</code> 2 (vi)</p>\n']])
     await press(1)
     expect(long()).toEqual(['<p>The <code>long</code> 1 (vi)</p>\n'])
   })
@@ -1063,7 +1063,8 @@ describe('study page route', () => {
     // So was the self-check question, as text.
     expect(rendered.split('studyPages.selfCheck</h3>')[1]).toContain('&lt;img src=z onerror=alert(11)&gt;')
     // So were the interview question, as text, and its short answer, as safe markdown.
-    const [question, short] = rendered.split('id="iq_1"')[1]!.split('</h2>')
+    // Cut at the end of the card, so a block after it cannot stand in for the short answer.
+    const [question, short] = rendered.split('id="iq_1"')[1]!.split('</article>')[0]!.split('</h3>')
     expect(question).toContain('&lt;img src=z onerror=alert(11)&gt;')
     expect(short).toContain('&lt;img src=z onerror=alert(11)&gt;')
     // So were the closing blocks: each question, checklist item and source title, as text.

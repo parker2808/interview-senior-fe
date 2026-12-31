@@ -52,6 +52,7 @@
 
 ## 8. Open items / status
 
+- Branch feat/study-pack-flat-content / slice FL2b: interview questions on the study pack page are flat, and tests/study-flat-content.test.ts guards the sections against frames. No merge in this pass.
 - Branch feat/study-pages-flat-card / slice FL2a: the shared question card takes variant="flat", checked by tests/study-qa-card.test.ts; no page passes it yet. No merge in this pass.
 - Branch feat/fde-cheat-sheet-collapse / slice K3: the three FDE cheat sheet groups are collapsible and start open, checked by tests/study-cheat-sections.test.ts. No merge in this pass.
 - Branch feat/fde-study-menu / slice FDE-7: /study-pages lists the FDE study page as a Vue entry after the static page, checked by tests/study-pages-menu.test.ts. Nothing checked on an iPhone. No merge in this pass.
@@ -148,6 +149,7 @@
 - (uncertain) anything not confirmed by Parker is listed here before acting on it.
 
 ## 9. Changelog
+- 2027-01-01: Slice FL2b — flat interview questions on the study pack page; view, two tests, README EN/VI and this context updated. No merge in this pass.
 - 2027-01-01: Slice FL2a — flat look for the shared question card; card, test, README EN/VI and this context updated. No merge in this pass.
 - 2026-12-31: Slice K3 — collapsible FDE cheat sheet groups; view, new test, one case of tests/fde-jd-summary.test.ts, README EN/VI and this context updated. No merge in this pass.
 - 2026-12-31: Slice FDE-7 — the study pages menu lists the FDE study page; entry type, menu source, test, README EN/VI and this context updated. No merge in this pass.
