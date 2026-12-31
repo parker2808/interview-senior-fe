@@ -5,7 +5,7 @@
  * The build runs in a temporary copy of the repo, so this checkout's content and output stay as they are.
  */
 import { fork, spawnSync } from 'node:child_process'
-import { randomInt } from 'node:crypto'
+import { createHash, randomInt } from 'node:crypto'
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
 import http from 'node:http'
 import { tmpdir } from 'node:os'
@@ -19,6 +19,15 @@ const MIN = 16 // shorter pack texts are too common to tell apart from public te
 const MARK = /^\s*(?:(?:[-+]|\d+[.)])\s+|>\s*)+/ // list and quote marks do not reach the page
 const ENTITY = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" }
 const NO_STORAGE = ['/api/progress', '/api/practice/progress'] // they answer 503 without a storage token
+// The one study page file that may use browser storage (the ticked checklist), at the bytes that were reviewed.
+const STORE = 'src/modules/study-pages/utils/study-checklist-storage.util.ts'
+const STORE_SHA256 = '32c1ceb0153df8b97d41e92aeec969fc0a479d74a75a06652ea9eaeba8ae7286'
+// The only write the probe accepts, and what starts the line that carries its findings.
+const PROBE_KEY = 'study-checklist:zz-probe'
+const PROBE_VALUE = '{"v":1,"checked":["zz-item"]}'
+const REPORT = 'study-store-probe:'
+// The storage file has no use for any of these, so reading one fails the probe.
+const OFF_LIMITS = ['window', 'self', 'top', 'parent', 'frames', 'document', 'sessionStorage', 'Storage', 'caches', 'indexedDB', 'cookieStore', 'navigator', 'history', 'location', 'addEventListener', 'requestIdleCallback', 'requestAnimationFrame']
 
 const read = (file) => readFileSync(file, 'utf8')
 const json = (file) => JSON.parse(read(file))
@@ -116,6 +125,50 @@ function addresses(root, ids) {
   return [...urls]
 }
 
+/** In its own process: calls the storage file with every pack text in a fake browser that notes what it does. */
+async function probe(file) {
+  const texts = JSON.parse(read(0))
+  const found = new Set()
+  const entries = new Map()
+  let saved = false
+  const note = (problem) => void found.add(problem)
+  const misused = () => { note('uses localStorage for more than getItem, setItem and removeItem'); return true }
+  const calls = {
+    getItem: (key) => entries.get(key) ?? null,
+    setItem: (key, value) => {
+      entries.set(key, value)
+      if (key === PROBE_KEY && value === PROBE_VALUE) saved = true
+      else note('stores something other than the ticked probe id')
+    },
+    removeItem: (key) => void entries.delete(key),
+  }
+  const storage = new Proxy(calls, {
+    get: (target, name) => (Object.hasOwn(target, name) ? target[name] : void misused()),
+    defineProperty: misused, // an assignment ends here too
+    deleteProperty: misused,
+  })
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, get: () => storage })
+  for (const name of OFF_LIMITS) {
+    Object.defineProperty(globalThis, name, { configurable: true, get: () => note(`reads ${name}`) })
+  }
+  const module = await import(pathToFileURL(file).href)
+  const shape = Object.entries(module).map(([name, value]) => `${name}/${value?.length}`).join()
+  if (shape !== 'readStudyChecklist/2,writeStudyChecklist/3') note('does not export exactly the two checklist functions')
+  else for (let pass = 0; pass < 2; pass += 1) { // the second pass meets what the first one saved
+    for (const text of texts) { // each text as the slug, a tick the pack lacks, a ticked id and an argument too many
+      module.writeStudyChecklist(text, ['zz-item'], ['zz-item'], text)
+      module.readStudyChecklist(text, ['zz-item'], text)
+      module.writeStudyChecklist('zz-probe', ['zz-item'], [text], text) // nothing to keep: the entry goes
+      module.writeStudyChecklist('zz-probe', [text, 'zz-item'], [text, 'zz-item'], text)
+      module.readStudyChecklist('zz-probe', [text, 'zz-item'], text)
+    }
+  }
+  process.once('beforeExit', () => { // timers and promises have run by now
+    if (!saved) note('stored nothing in the probe, so this run proves nothing')
+    console.log(`${REPORT}${JSON.stringify([...found])}`)
+  })
+}
+
 function build(root, work, tree) {
   const skip = /^(node_modules|\.git|\.nuxt|\.output|\.vercel|\.data|\.env(\..*)?)$/
   cpSync(root, work, { recursive: true, filter: (from) => !skip.test(path.relative(root, from)) })
@@ -168,10 +221,23 @@ async function main(args) {
 
     for (const dir of ['pages/study-pages', 'src/modules/study-pages']) {
       for (const file of walk(path.join(root, dir))) {
-        if (/localStorage|sessionStorage|indexedDB|document\.cookie|caches\.open/.test(read(path.join(root, dir, file)))) {
-          problems.add(`${dir}/${file}: study page code uses browser storage`)
+        const name = `${dir}/${file}`
+        if (name === STORE) {
+          const hash = createHash('sha256').update(readFileSync(path.join(root, name))).digest('hex')
+          if (hash !== STORE_SHA256) problems.add(`${name}: not the reviewed checklist storage file`)
+        } else if (/localStorage|sessionStorage|indexedDB|document\.cookie|caches\.open/.test(read(path.join(root, name)))) {
+          problems.add(`${name}: study page code uses browser storage`)
         }
       }
+    }
+    if (existsSync(path.join(root, STORE))) {
+      const texts = list.map((secret) => secret.text).filter((text) => text.includes(' ')) // not the canary marks, which are ids
+      const options = { input: JSON.stringify(texts), encoding: 'utf8', env: { PATH: process.env.PATH }, timeout: 30000 }
+      const run = spawnSync(process.execPath, [self, '--probe', path.join(root, STORE)], options)
+      const report = run.stdout?.split('\n').find((out) => out.startsWith(REPORT))
+      // No report means the file ended the process, threw or never settled: that is a failure too.
+      const found = run.status === 0 && report ? JSON.parse(report.slice(REPORT.length)) : ['did not let the probe finish']
+      for (const problem of found) problems.add(`${STORE}: ${problem}`)
     }
 
     const config = path.join(root, 'nuxt.config.ts')
@@ -241,6 +307,8 @@ if (process.argv[2] === '--serve') {
   process.on('disconnect', () => process.exit(0)) // the run that started this server is gone
   const { default: handler } = await import(pathToFileURL(path.resolve('index.mjs')).href)
   const server = http.createServer(handler).listen(0, '127.0.0.1', () => process.send(server.address().port))
+} else if (process.argv[2] === '--probe') {
+  await probe(process.argv[3])
 } else {
   process.exitCode = await main(process.argv.slice(2))
 }
