@@ -218,7 +218,7 @@ describe('FDE generic JD summary', () => {
     const i = siblings.indexOf(s)
     expect(elemHas(siblings[i - 1]!, (e) => e.tag === 'h1')).toBe(true)
     expect(siblings[i + 1]).toMatchObject({ tag: 'p', attrs: { 'v-if': 'error' } })
-    expect(siblings[i + 2]).toMatchObject({ tag: 'section', attrs: { 'v-for': 'group in groups' } })
+    expect(siblings[i + 2]).toMatchObject({ tag: 'StudyCollapsibleSection', attrs: { 'v-for': 'group in groups' } })
   })
 
   it.each([['B1', STUDY_VIEW, 'fde-study-jd'], ['B2', CHEAT_VIEW, 'fde-cheat-jd']] as const)('%s', async (_id, viewPath, compileId) => {

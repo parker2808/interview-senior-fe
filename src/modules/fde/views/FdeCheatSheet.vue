@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StudyCollapsibleSection from '@/modules/study-pages/components/StudyCollapsibleSection/StudyCollapsibleSection.vue'
 import StudyJdSummary from '@/modules/study-pages/components/StudyJdSummary/StudyJdSummary.vue'
 import StudyShell from '@/modules/study-pages/components/StudyShell/StudyShell.vue'
 import { buildFdeJdSummary } from '@/modules/fde/utils/fde-jd-summary.util'
@@ -32,15 +33,14 @@ const plain = (value: string) => value.replace(/\*\*|`/g, '')
       </div>
       <StudyJdSummary id="jd-summary" :model="jdModel" :langs="jdLangs" format="plain" :labels="jdLabels" />
       <p v-if="error" role="alert" class="mt-4 text-ink">{{ t('fde.unavailable') }}</p>
-      <section v-for="group in groups" :key="group.section" class="mt-2 rounded-xl border border-line bg-surface-elevated px-3 py-2 sm:p-4">
-        <h2 class="mb-1 text-base font-bold text-accent-ink">{{ t(`fde.sections.${group.section}`) }}</h2>
-        <ol class="space-y-1 pl-5 text-xs leading-5 text-ink sm:text-sm" :class="group.section === 'pitch' ? 'list-decimal' : 'list-disc'">
+      <StudyCollapsibleSection v-for="group in groups" :id="group.section" :key="group.section" :title="t(`fde.sections.${group.section}`)" title-class="text-base font-bold text-accent-ink" default-open class="mt-2 rounded-xl border border-line bg-surface-elevated px-3 py-2 sm:p-4">
+        <ol class="mt-1 space-y-1 pl-5 text-xs leading-5 text-ink sm:text-sm" :class="group.section === 'pitch' ? 'list-decimal' : 'list-disc'">
           <li v-for="entry in group.entries" :key="entry.id">
             <p v-if="mode !== 'vi'" lang="en">{{ plain(entry.shortAnswer.en) }}</p>
             <p v-if="mode !== 'en'" lang="vi" :class="mode === 'both' ? 'text-ink-muted' : ''">{{ plain(entry.shortAnswer.vi) }}</p>
           </li>
         </ol>
-      </section>
+      </StudyCollapsibleSection>
       <NuxtLink to="/study-pages/fde" class="mt-2 inline-block text-xs font-semibold text-accent-ink">{{ t('fde.back') }}</NuxtLink>
     </main>
   </StudyShell>
