@@ -15,4 +15,17 @@ export const STUDY_PAGE_MENU_ENTRIES: readonly StudyPageMenuEntry[] = [
     order: 1,
     contentLanguage: 'vi',
   },
+  {
+    kind: 'vue',
+    path: '/study-pages/fde',
+    title: {
+      en: 'FDE interview prep',
+      vi: 'Ôn phỏng vấn FDE',
+    },
+    description: {
+      en: 'Find a speakable answer first, then expand the explanation.',
+      vi: 'Xem câu trả lời ngắn trước, mở giải thích khi cần.',
+    },
+    order: 2,
+  },
 ]

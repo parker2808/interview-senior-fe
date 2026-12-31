@@ -52,6 +52,7 @@
 
 ## 8. Open items / status
 
+- Branch feat/fde-study-menu / slice FDE-7: /study-pages lists the FDE study page as a Vue entry after the static page, checked by tests/study-pages-menu.test.ts. Nothing checked on an iPhone. No merge in this pass.
 - Branch chore/remove-fde-markdown-reexport / slice F4: the FDE markdown re-export is deleted and the JD study view imports renderFdeDetail from study-pages, checked by tests/fde-markdown.test.ts. No merge in this pass.
 - Branch feat/fde-study-card / slice F2: the FDE study page draws its entries with the shared InterviewQuestion card through the FDE adapter, checked by tests/fde-study-view.test.ts. Nothing checked on an iPhone. No merge in this pass.
 - Branch feat/study-pack-open-all / slice K4: the study pack page has Open all and Close all for its sections and role summary, checked by tests/study-open-all.test.ts. No merge in this pass.
@@ -145,6 +146,7 @@
 - (uncertain) anything not confirmed by Parker is listed here before acting on it.
 
 ## 9. Changelog
+- 2026-12-31: Slice FDE-7 — the study pages menu lists the FDE study page; entry type, menu source, test, README EN/VI and this context updated. No merge in this pass.
 - 2026-12-31: Slice F4 — removed the FDE markdown re-export; view, two tests, README EN/VI and this context updated. No merge in this pass.
 - 2026-12-31: Slice F2 — the FDE study page uses the shared Q&A card; view, rendering tests, README EN/VI and this context updated. No merge in this pass.
 - 2026-12-31: Slice K4 — open all and close all on the study pack page; view, both locale files, test, README EN/VI and this context updated. No merge in this pass.

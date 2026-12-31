@@ -5,9 +5,12 @@ import { STUDY_PAGE_MENU_ENTRIES } from '@/modules/study-pages/constants/study-p
 import type { StudyPageMenuEntry } from '@/modules/study-pages/types/entities/study-page.type'
 
 const PUBLIC_PAGE_DIR = join(process.cwd(), 'public/page')
+const VUE_PAGE_DIR = join(process.cwd(), 'pages/study-pages')
 
 /** Public URL paths for static study pages: `/page/<slug>.html` only. */
 const SAFE_STATIC_PATH = /^\/page\/[a-z0-9]+(?:-[a-z0-9]+)*\.html$/
+/** One literal segment under `/study-pages/`: no `[slug]`, no `index`, no query. */
+const SAFE_VUE_PATH = /^\/study-pages\/(?!index$)[a-z0-9]+(?:-[a-z0-9]+)*$/
 
 export type StudyPageMenuValidateOptions = {
   /** Reverse check uses this list instead of reading `public/page/`. */
@@ -23,6 +26,12 @@ function defaultPathToPublicFile(path: string): string {
   }
   const fileName = path.slice('/page/'.length)
   return join(PUBLIC_PAGE_DIR, fileName)
+}
+
+/** The two files that give Nuxt a literal route. `[slug].vue` does not count. */
+function vuePageFiles(path: string): string[] {
+  const name = path.slice('/study-pages/'.length)
+  return [join(VUE_PAGE_DIR, `${name}.vue`), join(VUE_PAGE_DIR, name, 'index.vue')]
 }
 
 function isNonEmptyLocalized(value: StudyPageMenuEntry['title']): boolean {
@@ -50,12 +59,13 @@ export function collectStudyPageMenuErrors(
   const orders = new Set<number>()
 
   for (const entry of entries) {
-    if (entry.kind !== 'static') {
-      errors.push(`entry order ${entry.order}: kind must be "static"`)
+    const { kind, order } = entry
+    if (kind !== 'static' && kind !== 'vue') {
+      errors.push(`entry order ${order}: unknown kind "${kind}"`)
       continue
     }
 
-    if (!SAFE_STATIC_PATH.test(entry.path)) {
+    if (!(kind === 'static' ? SAFE_STATIC_PATH : SAFE_VUE_PATH).test(entry.path)) {
       errors.push(`unsafe path: ${entry.path}`)
     }
 
@@ -78,6 +88,13 @@ export function collectStudyPageMenuErrors(
       errors.push(`duplicate path: ${entry.path}`)
     } else {
       paths.add(entry.path)
+    }
+
+    if (kind === 'vue') {
+      if (SAFE_VUE_PATH.test(entry.path) && !vuePageFiles(entry.path).some((file) => fileExists(file))) {
+        errors.push(`missing page for ${entry.path}`)
+      }
+      continue
     }
 
     const filePath = resolveFile(entry.path)
@@ -112,7 +129,19 @@ function sampleEntry(overrides: Partial<StudyPageMenuEntry> & Pick<StudyPageMenu
   }
 }
 
-describe('study pages static menu', () => {
+function vueEntry(path: string, order = 1): StudyPageMenuEntry {
+  return { ...sampleEntry({ path: '/page/fixture.html', order }), kind: 'vue', path: path as `/study-pages/${string}` }
+}
+
+function vueErrors(path: string, fileExists?: (absolutePath: string) => boolean): string[] {
+  return collectStudyPageMenuErrors([vueEntry(path)], { publicPageHtmlFiles: [], fileExists })
+}
+
+function localeFde(locale: 'en' | 'vi'): { title: string; subtitle: string } {
+  return JSON.parse(readFileSync(join(process.cwd(), `i18n/locales/${locale}.json`), 'utf8')).fde
+}
+
+describe('study pages menu', () => {
   it('lists every public/page/*.html file exactly once with safe paths', () => {
     const errors = collectStudyPageMenuErrors(STUDY_PAGE_MENU_ENTRIES)
     expect(errors, errors.join('\n')).toEqual([])
@@ -178,5 +207,54 @@ describe('study pages static menu', () => {
       fileExists: () => true,
     })
     expect(errors.some((e) => e.startsWith('unsafe path:'))).toBe(true)
+  })
+
+  it('lists FDE once, after the static page, with the FDE title and subtitle in both locales', () => {
+    const [en, vi] = [localeFde('en'), localeFde('vi')]
+    expect(STUDY_PAGE_MENU_ENTRIES.filter((e) => e.kind === 'vue')).toEqual([
+      {
+        kind: 'vue',
+        path: '/study-pages/fde',
+        title: { en: en.title, vi: vi.title },
+        description: { en: en.subtitle, vi: vi.subtitle },
+        order: 2,
+      },
+    ])
+    const inOrder = [...STUDY_PAGE_MENU_ENTRIES].sort((a, b) => a.order - b.order)
+    expect(inOrder.map((e) => e.path)).toEqual(['/page/fe-interview.html', '/study-pages/fde'])
+  })
+
+  it('rejects a vue entry with no page file, even beside [slug].vue', () => {
+    expect(vueErrors('/study-pages/no-such-page')).toEqual(['missing page for /study-pages/no-such-page'])
+  })
+
+  it.each(['no-such-page.vue', 'no-such-page/index.vue'])('accepts a vue entry backed by %s', (file) => {
+    expect(vueErrors('/study-pages/no-such-page', (path) => path === join(VUE_PAGE_DIR, file))).toEqual([])
+  })
+
+  it.each([
+    '/study-pages/[slug]',
+    '/study-pages/index',
+    '/study-pages/',
+    '/study-pages/fde/cheat-sheet',
+    '/study-pages/fde?tab=1',
+    '/study-pages/../index',
+    '/fde',
+  ])('rejects the vue path %s', (path) => {
+    expect(vueErrors(path, () => true)).toEqual([`unsafe path: ${path}`])
+  })
+
+  it('rejects an unknown kind', () => {
+    const entry = { ...vueEntry('/study-pages/fde'), kind: 'iframe' } as unknown as StudyPageMenuEntry
+    const errors = collectStudyPageMenuErrors([entry], { publicPageHtmlFiles: [] })
+    expect(errors).toEqual(['entry order 1: unknown kind "iframe"'])
+  })
+
+  it('reports a duplicate vue path', () => {
+    const errors = collectStudyPageMenuErrors(
+      [vueEntry('/study-pages/fde', 1), vueEntry('/study-pages/fde', 2)],
+      { publicPageHtmlFiles: [] },
+    )
+    expect(errors).toEqual(['duplicate path: /study-pages/fde'])
   })
 })
