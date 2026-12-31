@@ -28,6 +28,12 @@ Design and implementation notes under [specs/](specs/):
 | [specs/2026-12-30-study-collapsible-sections.md](specs/2026-12-30-study-collapsible-sections.md) | Collapsible study sections |
 | [specs/2026-12-30-study-content-flatten.md](specs/2026-12-30-study-content-flatten.md) | Flat content inside study sections |
 
+## Study pack authoring
+
+| Path | Role |
+| --- | --- |
+| [study-pack-template.md](study-pack-template.md) | Template JSON, field rules, and author checklist for study packs |
+
 ## README screenshots
 
 Product screenshots for the root README: [readme/](readme/) (`hub.png`, `knowledge-base.png`, `plan.png`).
