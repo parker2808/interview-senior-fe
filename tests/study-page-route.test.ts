@@ -5,6 +5,7 @@ import * as Vue from 'vue'
 import { compileScript, parse } from 'vue/compiler-sfc'
 import { renderToString } from 'vue/server-renderer'
 import * as pickLocale from '@/modules/content/utils/pick-locale.util'
+import * as searchText from '@/modules/knowledge-base/utils/search-text.util'
 import * as studyClass from '@/modules/study-pages/utils/study-class.util'
 import * as markdown from '@/modules/study-pages/utils/study-markdown.util'
 import * as mapping from '@/modules/study-pages/utils/study-pack-mapping.util'
@@ -26,6 +27,7 @@ const MISTAKES = 'src/modules/study-pages/components/CommonMistakes/CommonMistak
 const TABLE = 'src/modules/study-pages/components/StudyTable/StudyTable.vue'
 const CODE = 'src/modules/study-pages/components/CodeExample/CodeExample.vue'
 const CHECK = 'src/modules/study-pages/components/SelfCheck/SelfCheck.vue'
+const CARD = 'src/modules/study-pages/components/InterviewQuestion/InterviewQuestion.vue'
 const vue = (component: unknown) => ({ __esModule: true, default: component })
 
 /** `import.meta` cannot run here, so the two flags become the `__server__` global. */
@@ -60,6 +62,10 @@ function loadView(loader: unknown) {
       '@/modules/study-pages/utils/study-markdown.util': markdown,
     })),
     '@/modules/study-pages/utils/study-pack-mapping.util': mapping,
+    '@/modules/study-pages/components/InterviewQuestion/InterviewQuestion.vue': vue(load(CARD, {
+      '@/modules/knowledge-base/utils/search-text.util': searchText,
+      '@/modules/study-pages/utils/study-markdown.util': markdown,
+    })),
     '@/modules/study-pages/components/StudySection/StudySection.vue': vue(load(LESSON, {
       '@/modules/study-pages/utils/study-class.util': studyClass,
       '@/modules/study-pages/utils/study-markdown.util': markdown,
@@ -382,7 +388,7 @@ describe('study page texts', () => {
 })
 
 describe('study page contents', () => {
-  // Lists that the view does not render yet, so they get no entry.
+  // Only the interview questions are rendered so far; the other lists get no entry.
   const CLOSING = { interviewQuestions: [{}], questionsToAsk: [{}], checklist: [{}], sources: [{}] }
   const links = () => byTag('A').map((a) => [a.props.href, a.all().map((node) => node.text.trim()).join(''), a.props['aria-current']])
   const current = () => byTag('A').filter((a) => a.props['aria-current']).map((a) => a.props.href)
@@ -398,10 +404,10 @@ describe('study page contents', () => {
 
   it('lists the sections and no unrendered closing block, the first marked, in the chosen language', async () => {
     await openWithClosingLists()
-    expect(links()).toEqual([['#one', 'Title one', 'true'], ['#two', 'Title two', undefined]])
+    expect(links()).toEqual([['#one', 'Title one', 'true'], ['#two', 'Title two', undefined], ['#closing_interview_questions', 'studyPages.interviewQuestions', undefined]])
     locale.value = 'vi'
     await settle()
-    expect(links().map((link) => link[1])).toEqual(['Title one (vi)', 'Title two (vi)'])
+    expect(links().map((link) => link[1])).toEqual(['Title one (vi)', 'Title two (vi)', 'studyPages.interviewQuestions'])
   })
 
   it('puts the sections after the list, in a grid from md, with nothing focusable around the list', async () => {
@@ -720,6 +726,92 @@ describe('study page lessons', () => {
   })
 })
 
+describe('study page interview questions', () => {
+  const ID = 'closing_interview_questions'
+  const item = (n: number) => ({ question: localized(`Which **kite** ${n}?`), shortAnswer: localized(`The **short** ${n}`), detailedAnswer: localized(`The \`long\` ${n}`) })
+  const cards = () => byTag('ARTICLE')
+  const reveals = () => cards().map((card) => card.all().find((node) => node.tagName === 'BUTTON')!)
+  const shown = () => reveals().map((node) => [node.text.trim(), node.props['aria-expanded']])
+  const long = () => markup().filter((html) => html.includes('<code>long</code>'))
+  const press = async (index: number) => { reveals()[index]!.props.onClick(); await settle() }
+  const CLOSED = ['studyPages.showDetail', false]
+  beforeEach(() => { packed = () => ({ ...PACK(), interviewQuestions: [item(1), item(2)] }) })
+
+  it('asks each question after the lessons, in a closed block the contents list names, with only its short answer', async () => {
+    await open('ready')
+    expect(byTag('SECTION').map((node) => node.props.id)).toEqual(['one', 'two', ID])
+    expect([byTag('DETAILS').map((node) => node.props.open), byId(ID)!.all().find((node) => node.tagName === 'H2')!.text]).toEqual([[undefined, undefined, undefined], 'studyPages.interviewQuestions'])
+    expect(byTag('A').at(-1)!.props.href).toBe(`#${ID}`)
+    // The question is text, as the pack wrote it. The short answer is markdown. No detailed answer is in the page.
+    expect([cards().map((node) => node.props.id), text('H2').slice(-2), markup().slice(-2), long(), shown()]).toEqual([
+      ['iq_1', 'iq_2'], ['Which **kite** 1?', 'Which **kite** 2?'],
+      ['<p>The <strong>short</strong> 1</p>\n', '<p>The <strong>short</strong> 2</p>\n'], [], [CLOSED, CLOSED],
+    ])
+    // A long word wraps in the card, and no paragraph margin is left under an answer. On paper there is no button,
+    // and code wraps with no fill.
+    for (const card of cards()) {
+      expect(String(card.props.class).split(' ')).toEqual(expect.arrayContaining(['mt-4', 'break-words', '[&_.prose-doc>:last-child]:mb-0', 'print:[&>button]:hidden',
+        'print:[&_pre]:whitespace-pre-wrap', 'print:[&_pre_code]:break-words', 'print:[&_pre]:bg-transparent', 'print:[&_pre]:text-ink']))
+    }
+  })
+
+  it('shows each detailed answer only while it is open, in the chosen language', async () => {
+    await open('ready')
+    await press(1)
+    expect([shown(), long()]).toEqual([[CLOSED, ['studyPages.hideDetail', true]], ['<p>The <code>long</code> 2</p>\n']])
+    await press(0)
+    locale.value = 'vi'
+    await settle()
+    expect([text('H2').at(-2), long()]).toEqual(['Which **kite** 1? (vi)', ['<p>The <code>long</code> 1 (vi)</p>\n', '<p>The <code>long</code> 2 (vi)</p>\n']])
+    await press(1)
+    expect(long()).toEqual(['<p>The <code>long</code> 1 (vi)</p>\n'])
+  })
+
+  it('keeps an open answer through a recheck, and forgets it and every question with the pack', async () => {
+    await open('ready')
+    await press(0)
+    await become('ready')
+    expect(long()).toHaveLength(1)
+    for (const state of ['locked', 'expired', 'missing', 'unconfigured', 'error']) {
+      await become(state)
+      expect([cards(), markup(), JSON.stringify(nodes().map((node) => node.text)).includes('kite')], state).toEqual([[], [], false])
+      expect(JSON.stringify(cached.map((value) => (value as { _value?: unknown })._value)), state).not.toMatch(/kite|short|long/)
+      await become('ready')
+      expect([shown(), long()], state).toEqual([[CLOSED, CLOSED], []])
+      await press(0)
+    }
+  })
+
+  it('draws no block and no contents entry for a pack with no question', async () => {
+    hash = `#${ID}`
+    for (const questions of [undefined, []]) {
+      packed = () => ({ ...PACK(), interviewQuestions: questions })
+      await open('ready')
+      expect([byId(ID), cards(), byTag('A').map((node) => node.props.href), focused()]).toEqual([undefined, [], ['#one', '#two'], []])
+    }
+  })
+
+  it('opens and focuses the block from the list and from the address, and marks it at the end of the page', async () => {
+    await open('ready')
+    expect(watchers[0]!.seen.map((node) => node.props.id)).toEqual(['one', 'two', ID])
+    byTag('A')[2]!.props.onClick({ button: 0, preventDefault: vi.fn() })
+    await settle()
+    expect([focused(), byTag('DETAILS').map((node) => node.open), router.replace.mock.calls[0]![0].hash]).toEqual([[ID], [false, false, true], `#${ID}`])
+    hash = `#${ID}`
+    for (const start of ['ready', 'locked']) {
+      await open(start)
+      await become('ready')
+      expect([focused(), byTag('DETAILS')[2]!.open], start).toEqual([[ID], true])
+    }
+    hash = ''
+    await open('ready')
+    screen.scrollY = 40
+    watchers.at(-1)!.report([{ isIntersecting: true }])
+    await settle()
+    expect(byTag('A').filter((node) => node.props['aria-current']).map((node) => node.props.href)).toEqual([`#${ID}`])
+  })
+})
+
 // The real page, view, loader and pack API, rendered as the server renders them.
 describe('study page route', () => {
   const PIN = '123456'
@@ -735,7 +827,7 @@ describe('study page route', () => {
     '![<img src=y onerror=alert(10)>](y)', '| a |\n| - |\n| b |',
   ].join('\n\n')
   // Every element this page may hold once a pack is open.
-  const ALLOWED = 'a br button code details div em h1 h2 h3 li main nav ol p pre section shell span strong summary table tbody td th thead tr ul'.split(' ')
+  const ALLOWED = 'a article br button code details div em h1 h2 h3 li main nav ol p pre section shell span strong summary table tbody td th thead tr ul'.split(' ')
   let written: string, rendered: string
   let cookies: Record<string, string>, sent: string[], broken: boolean
   let headers: Record<string, string>, head: any, states: Map<string, Vue.Ref>, loaded: unknown[]
@@ -770,7 +862,7 @@ describe('study page route', () => {
           tables: [{ headers: [localized(written)], rows: [[localized(written)]] }], diagrams: [localized(written)],
           codeExamples: [{ lang: written, code: localized(written) }],
           selfCheck: [{ question: localized(written), answer: localized(`${REPLY} ${written}`) }],
-        })) }) }),
+        })), interviewQuestions: [{ question: localized(written), shortAnswer: localized(written), detailedAnswer: localized(`${REPLY} ${written}`) }] }) }),
       defineEventHandler: (handler: unknown) => handler,
       getRouterParam: (event: { slug: string }) => event.slug,
       getHeader: () => undefined, setHeader: () => {},
@@ -819,7 +911,7 @@ describe('study page route', () => {
     await visit(session())
     const tags = rendered.match(/<[^>]*>/g)!
     expect(tags.filter((tag) => /^<(script|img|svg|iframe|object|embed|style|link|meta|base)\b|\son\w+=|javascript:/i.test(tag))).toEqual([])
-    expect(tags.filter((tag) => /^<a\b/.test(tag) && !/href="#(jd-summary|one)"/.test(tag))).toEqual([])
+    expect(tags.filter((tag) => /^<a\b/.test(tag) && !/href="#(jd-summary|one|closing_interview_questions)"/.test(tag))).toEqual([])
     expect(tags.filter((tag) => /^<[a-z]/i.test(tag) && !ALLOWED.includes(/^<([a-z0-9-]+)/i.exec(tag)![1]!))).toEqual([])
     expect(rendered).toContain('&lt;img src=x onerror=alert(1)&gt;')
     // Both lists were drawn, so the checks above cover them.
@@ -830,13 +922,31 @@ describe('study page route', () => {
     for (const cell of ['th', 'td', 'pre', 'code']) expect(rendered).toMatch(new RegExp(`<${cell} [^>]*>[^<]*&lt;img src=z onerror=alert\\(11\\)&gt;`))
     // So was the self-check question, as text.
     expect(rendered.split('studyPages.selfCheck</h3>')[1]).toContain('&lt;img src=z onerror=alert(11)&gt;')
+    // So were the interview question, as text, and its short answer, as safe markdown.
+    const [question, short] = rendered.split('id="iq_1"')[1]!.split('</h2>')
+    expect(question).toContain('&lt;img src=z onerror=alert(11)&gt;')
+    expect(short).toContain('&lt;img src=z onerror=alert(11)&gt;')
   })
 
-  it('leaves every self-check answer out of the page as drawn, and sends it only with a session', async () => {
+  it('turns no pack text into markup in a detailed answer opened in the browser', async () => {
+    vi.stubGlobal('__server__', false)
+    packed = () => ({ ...PACK(), interviewQuestions: [{ question: localized(HOSTILE), shortAnswer: localized(HOSTILE), detailedAnswer: localized(`${REPLY} ${HOSTILE}`) }] })
+    await open('ready')
+    byTag('ARTICLE')[0]!.all().find((node) => node.tagName === 'BUTTON')!.props.onClick()
+    await settle()
+    const detail = markup().filter((html) => html.includes(REPLY))
+    expect(detail).toHaveLength(1)
+    const tags = markup().join('').match(/<[^>]*>/g)!
+    expect(tags.filter((tag) => /^<(script|img|svg|iframe|object|embed|style|link|meta|base|a)\b|\son\w+=|javascript:/i.test(tag))).toEqual([])
+    expect(detail[0]).toContain('&lt;img src=z onerror=alert(11)&gt;')
+  })
+
+  it('leaves every self-check answer and detailed answer out of the page as drawn, and sends them only with a session', async () => {
     expect(await visit()).not.toContain(REPLY)
     // The data sent for the browser to start from holds the whole pack. The view removes it once it is mounted.
     expect(await visit(session())).toContain(REPLY)
     expect(rendered).toContain('studyPages.showAnswer')
+    expect(rendered).toContain('studyPages.showDetail')
     expect(rendered).not.toContain(REPLY)
   })
 

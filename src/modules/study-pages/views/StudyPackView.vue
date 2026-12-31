@@ -1,15 +1,16 @@
 <script setup lang="ts">
 import { contentLang, pickLocale } from '@/modules/content/utils/pick-locale.util'
 import InterviewPinGate from '@/modules/interview-qa/components/InterviewPinGate/InterviewPinGate.vue'
+import InterviewQuestion from '@/modules/study-pages/components/InterviewQuestion/InterviewQuestion.vue'
 import StudyCollapsibleSection from '@/modules/study-pages/components/StudyCollapsibleSection/StudyCollapsibleSection.vue'
 import StudyJdSummary from '@/modules/study-pages/components/StudyJdSummary/StudyJdSummary.vue'
 import StudySection from '@/modules/study-pages/components/StudySection/StudySection.vue'
 import StudyShell from '@/modules/study-pages/components/StudyShell/StudyShell.vue'
 import StudyToc from '@/modules/study-pages/components/StudyToc/StudyToc.vue'
 import { useStudyPack } from '@/modules/study-pages/composables/use-study-pack.composable'
-import { buildStudyJdSummary, buildStudySections } from '@/modules/study-pages/utils/study-pack-mapping.util'
+import { buildStudyJdSummary, buildStudyQaItems, buildStudySections } from '@/modules/study-pages/utils/study-pack-mapping.util'
 import { revealStudyTarget } from '@/modules/study-pages/utils/study-reveal.util'
-import { buildStudyToc } from '@/modules/study-pages/utils/study-toc-model.util'
+import { buildStudyToc, STUDY_CLOSING_IDS } from '@/modules/study-pages/utils/study-toc-model.util'
 
 const props = defineProps<{ slug: string }>()
 const { t, locale } = useI18n()
@@ -31,8 +32,8 @@ onMounted(() => {
 const { state, pack, unlocking, unlockError, submitPasscode, askPin } = await useStudyPack(props.slug)
 if (import.meta.server && state.value === 'missing') setResponseStatus(event!, 404)
 
-// A closing block is listed once this page renders it; none does yet.
-const NOT_RENDERED = { interviewQuestions: [], questionsToAsk: [], checklist: [], sources: [] }
+// A closing block is listed once this page renders it; only the interview questions so far.
+const NOT_RENDERED = { questionsToAsk: [], checklist: [], sources: [] }
 // The block last chosen or reached by scrolling; the first section until then.
 const currentId = ref('')
 const items = computed(() => {
@@ -52,12 +53,27 @@ const content = computed(() => {
   if (!pack.value) return null
   const model = buildStudyJdSummary(pack.value)
   const labels = { role: t('studyPages.roleNeeds'), purpose: t('studyPages.pagePurpose') }
+  const langs = [contentLang(locale.value)]
   return {
     title: pickLocale(pack.value.title, locale.value),
-    summary: model && { model, labels, langs: [contentLang(locale.value)] },
+    summary: model && { model, labels, langs },
     lessons: buildStudySections(pack.value, locale.value),
+    questions: buildStudyQaItems(pack.value),
+    answerLabels: { show: t('studyPages.showDetail'), hide: t('studyPages.hideDetail') },
+    langs,
   }
 })
+
+// The detailed answers the reader has open, by card id. Emptied with the pack, so each one starts closed again.
+const openAnswers = ref<string[]>([])
+watch(() => !pack.value, () => (openAnswers.value = []))
+function toggleAnswer(id: string) {
+  openAnswers.value = openAnswers.value.includes(id)
+    ? openAnswers.value.filter((other) => other !== id)
+    : [...openAnswers.value, id]
+}
+// Paper has nothing to press, cannot scroll a code block and may drop its fill.
+const CARD_PRINT = 'print:[&>button]:hidden print:[&_pre]:whitespace-pre-wrap print:[&_pre_code]:break-words print:[&_pre]:bg-transparent print:[&_pre]:text-ink'
 
 // Opens the listed block the URL fragment names, scrolls to it and focuses it.
 watch(
@@ -187,6 +203,26 @@ const BUTTON =
                 <span v-if="section.priority" data-mark class="mt-1 rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-semibold text-accent-ink">{{ section.priority }}</span>
               </template>
               <StudySection :section="section" />
+            </StudyCollapsibleSection>
+            <StudyCollapsibleSection
+              v-if="content.questions.length"
+              :id="STUDY_CLOSING_IDS.interviewQuestions"
+              :title="t('studyPages.interviewQuestions')"
+              class="mt-4"
+            >
+              <!-- The card writes the question as text and its answers through the safe renderer. -->
+              <InterviewQuestion
+                v-for="item in content.questions"
+                :key="item.id"
+                :item="item"
+                :langs="content.langs"
+                :open="openAnswers.includes(item.id)"
+                short-format="markdown"
+                :labels="content.answerLabels"
+                class="mt-4 break-words [&_.prose-doc>:last-child]:mb-0"
+                :class="CARD_PRINT"
+                @toggle="toggleAnswer"
+              />
             </StudyCollapsibleSection>
             <!-- On screen only at the end of the page. -->
             <div ref="end" aria-hidden="true" class="h-px" />

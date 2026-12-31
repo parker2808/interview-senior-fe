@@ -205,6 +205,15 @@ describe('study pack view wiring', () => {
     expect(list).not.toMatch(/BlockRenderer|marked|innerHTML|<h[1-6][\s>]|border|bg-|rounded|shadow|ring-|outline/)
   })
 
+  it('draws each interview question with the shared card, which binds markup only through the safe renderers', () => {
+    expect(template().indexOf('<InterviewQuestion')).toBeGreaterThan(template().indexOf('<StudySection '))
+    expect(template()).toContain('short-format="markdown"')
+    expect(template()).not.toMatch(/v-html|innerHTML|snippet/)
+    const card = readFileSync('src/modules/study-pages/components/InterviewQuestion/InterviewQuestion.vue', 'utf8')
+    expect(card).toContain('min-h-11')
+    expect(card.match(/v-html\s*=\s*"[^"(]*/g)).toEqual(['v-html="highlightSnippet', 'v-html="renderFdeDetail', 'v-html="renderFdeDetail', 'v-html="renderFdeDetail'])
+  })
+
   it('draws a code example in a box that scrolls sideways', () => {
     expect(readFileSync('src/modules/study-pages/components/CodeExample/CodeExample.vue', 'utf8')).toContain('overflow-x-auto')
   })
