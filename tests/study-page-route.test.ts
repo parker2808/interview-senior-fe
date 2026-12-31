@@ -28,6 +28,7 @@ const TABLE = 'src/modules/study-pages/components/StudyTable/StudyTable.vue'
 const CODE = 'src/modules/study-pages/components/CodeExample/CodeExample.vue'
 const CHECK = 'src/modules/study-pages/components/SelfCheck/SelfCheck.vue'
 const CARD = 'src/modules/study-pages/components/InterviewQuestion/InterviewQuestion.vue'
+const CLOSING_BLOCKS = 'src/modules/study-pages/components/StudyClosing/StudyClosing.vue'
 const vue = (component: unknown) => ({ __esModule: true, default: component })
 
 /** `import.meta` cannot run here, so the two flags become the `__server__` global. */
@@ -53,6 +54,10 @@ function loadView(loader: unknown) {
   shell.inheritAttrs = false
   const section = vue(load(SECTION, { '@/modules/study-pages/utils/study-reveal.util': reveal }))
   return load(VIEW, {
+    '@/modules/study-pages/components/StudyClosing/StudyClosing.vue': vue(load(CLOSING_BLOCKS, {
+      '@/modules/study-pages/components/StudyCollapsibleSection/StudyCollapsibleSection.vue': section,
+      '@/modules/study-pages/utils/study-toc-model.util': tocModel,
+    })),
     '@/modules/content/utils/pick-locale.util': pickLocale,
     '@/modules/interview-qa/components/InterviewPinGate/InterviewPinGate.vue': vue(load(GATE)),
     '@/modules/study-pages/components/StudyCollapsibleSection/StudyCollapsibleSection.vue': section,
@@ -388,7 +393,6 @@ describe('study page texts', () => {
 })
 
 describe('study page contents', () => {
-  // Only the interview questions are rendered so far; the other lists get no entry.
   const CLOSING = { interviewQuestions: [{}], questionsToAsk: [{}], checklist: [{}], sources: [{}] }
   const links = () => byTag('A').map((a) => [a.props.href, a.all().map((node) => node.text.trim()).join(''), a.props['aria-current']])
   const current = () => byTag('A').filter((a) => a.props['aria-current']).map((a) => a.props.href)
@@ -402,12 +406,14 @@ describe('study page contents', () => {
     await settle()
   }
 
-  it('lists the sections and no unrendered closing block, the first marked, in the chosen language', async () => {
+  it('lists the sections, then every closing block with entries, the first marked, in the chosen language', async () => {
     await openWithClosingLists()
-    expect(links()).toEqual([['#one', 'Title one', 'true'], ['#two', 'Title two', undefined], ['#closing_interview_questions', 'studyPages.interviewQuestions', undefined]])
+    const closing = [['interview_questions', 'interviewQuestions'], ['questions_to_ask', 'askInterviewer'], ['checklist', 'checklist'], ['sources', 'sources']]
+    expect(links()).toEqual([['#one', 'Title one', 'true'], ['#two', 'Title two', undefined],
+      ...closing.map(([id, key]) => [`#closing_${id}`, `studyPages.${key}`, undefined])])
     locale.value = 'vi'
     await settle()
-    expect(links().map((link) => link[1])).toEqual(['Title one (vi)', 'Title two (vi)', 'studyPages.interviewQuestions'])
+    expect(links().slice(0, 2).map((link) => link[1])).toEqual(['Title one (vi)', 'Title two (vi)'])
   })
 
   it('puts the sections after the list, in a grid from md, with nothing focusable around the list', async () => {
@@ -438,12 +444,12 @@ describe('study page contents', () => {
     expect(router.push).not.toHaveBeenCalled()
   })
 
-  it('marks the section the address names, and ignores a closing block that is not rendered', async () => {
+  it('marks the section the address names, and ignores a closing block that is not there', async () => {
     hash = '#two'
     await open('ready')
     expect(current()).toEqual(['#two'])
     hash = '#closing_sources'
-    await openWithClosingLists()
+    await open('ready')
     expect([current(), focused(), router.replace.mock.calls]).toEqual([['#one'], [], []])
   })
 })
@@ -812,6 +818,109 @@ describe('study page interview questions', () => {
   })
 })
 
+describe('study page closing blocks', () => {
+  const IDS = ['closing_questions_to_ask', 'closing_checklist', 'closing_sources']
+  const HOSTILE = '<img src=x onerror=alert(1)> **bold** [link](javascript:alert(2))'
+  const lists = () => ({
+    questionsToAsk: [localized('Which **kite**?'), localized(HOSTILE)],
+    checklist: [{ id: 'reel', text: localized('Pack the reel') }, { id: 'bad', text: localized(HOSTILE) }],
+    sources: [{ title: localized('Guide'), url: 'https://example.com/guide' }, { title: localized(HOSTILE), url: '/docs/en/kite#tail' }],
+  })
+  const withLists = (more: object) => () => ({ ...PACK(), ...more })
+  const block = (id: string) => byId(id)!.all()
+  const items = (id: string) => block(id).filter((node) => node.tagName === 'LI').map((li) => li.all().map((node) => node.text.trim()).join(''))
+  const anchors = () => block('closing_sources').filter((node) => node.tagName === 'A')
+  const listed = () => byTag('A').map((a) => a.props.href).filter((href) => href.startsWith('#closing_'))
+  beforeEach(() => { packed = withLists(lists()) })
+
+  it('shows the three blocks closed after the interview questions, with all pack text as text', async () => {
+    packed = withLists({ ...lists(), interviewQuestions: [{ question: localized('Why?') }] })
+    await open('ready')
+    expect(byTag('SECTION').map((node) => node.props.id)).toEqual(['one', 'two', 'closing_interview_questions', ...IDS])
+    expect(byTag('DETAILS').slice(-3).map((node) => node.props.open)).toEqual([undefined, undefined, undefined])
+    expect(text('H2').slice(-3)).toEqual(['studyPages.askInterviewer', 'studyPages.checklist', 'studyPages.sources'])
+    expect(IDS.map(items)).toEqual([['Which **kite**?', HOSTILE], ['Pack the reel', HOSTILE], ['Guide↗', `${HOSTILE}↗`]])
+    expect(IDS.flatMap((id) => block(id).flatMap((node) => node.props.innerHTML ?? []))).toEqual([])
+    expect(IDS.flatMap(block).filter((node) => ['IMG', 'INPUT', 'BUTTON', 'H3'].includes(node.tagName))).toEqual([])
+    // One gap above each block, long words wrap, and only the two plain lists have bullets.
+    const classes = (node: Node) => String(node.props.class).split(' ')
+    for (const id of ['closing_interview_questions', ...IDS]) expect(classes(byId(id)!), id).toContain('mt-4')
+    // The end-of-page marker stays after the last block.
+    expect(byId(IDS[2]!)!.parentElement!.children.filter((node) => !node.tagName.startsWith('#')).at(-1)!.props['aria-hidden']).toBe('true')
+    expect(IDS.flatMap(block).filter((node) => node.tagName === 'UL').map((ul) => [classes(ul).includes('break-words'), classes(ul).includes('list-disc')]))
+      .toEqual([[true, true], [true, true], [true, false]])
+    // The arrow is for the eye only.
+    expect(anchors().map((a) => a.all().find((node) => node.tagName === 'SPAN')!.props['aria-hidden'])).toEqual(['true', 'true'])
+    locale.value = 'vi'
+    await settle()
+    expect(IDS.map((id) => items(id)[0])).toEqual(['Which **kite**? (vi)', 'Pack the reel (vi)', 'Guide (vi)↗'])
+  })
+
+  it('links a source only for an https: address or a path under /docs/, in a new tab that learns nothing of this one', async () => {
+    const urls = ['https://example.com/a', 'javascript:alert(1)', 'data:text/html,x', 'vbscript:x', 'http://example.com', '//example.com', '/docs/../api/study-pages', '/docs/en/kite']
+    packed = withLists({ sources: urls.map((url, index) => ({ title: localized(`Source ${index}`), url })) })
+    await open('ready')
+    expect(anchors().map((a) => [a.props.href, a.props.target, a.props.rel]))
+      .toEqual(['https://example.com/a', '/docs/en/kite'].map((href) => [href, '_blank', 'noopener noreferrer']))
+    // A refused address leaves its title, and is in the page nowhere.
+    expect(items('closing_sources')).toEqual(urls.map((_, index) => `Source ${index}${[0, 7].includes(index) ? '↗' : ''}`))
+    expect(JSON.stringify(block('closing_sources').map((node) => [node.text, node.props.href]))).not.toMatch(/javascript|data:|vbscript|http:|api/)
+  })
+
+  it('draws a block and its contents entry only for a list with entries', async () => {
+    for (const [field, id] of [['questionsToAsk', IDS[0]], ['checklist', IDS[1]], ['sources', IDS[2]]] as const) {
+      packed = withLists({ questionsToAsk: [], checklist: [], sources: [], [field]: lists()[field] })
+      await open('ready')
+      expect([byTag('SECTION').map((node) => node.props.id), listed()], field).toEqual([['one', 'two', id], [`#${id}`]])
+    }
+    for (const empty of [{}, { questionsToAsk: [], checklist: [], sources: [] }]) {
+      packed = withLists(empty)
+      await open('ready')
+      expect([byTag('SECTION').map((node) => node.props.id), listed(), byTag('LI').length]).toEqual([['one', 'two'], [], 2])
+    }
+  })
+
+  it('opens and focuses each block from the list and from the address, and takes all of it off with the pack', async () => {
+    await open('ready')
+    for (const [index, id] of IDS.entries()) {
+      byTag('A')[2 + index]!.props.onClick({ button: 0, preventDefault: vi.fn() })
+      await settle()
+      expect([focused().includes(id), byId(id)!.all().find((node) => node.tagName === 'DETAILS')!.open], id).toEqual([true, true])
+    }
+    hash = `#${IDS[2]}`
+    for (const start of ['ready', 'locked']) {
+      await open(start)
+      await become('ready')
+      expect(focused(), start).toEqual([IDS[2]])
+    }
+    // One screen from here, so no computed of an earlier one is read below.
+    cached = []
+    await open('ready')
+    for (const state of ['locked', 'expired', 'missing', 'unconfigured', 'error']) {
+      await become(state)
+      expect([IDS.filter(byId), byTag('LI')], state).toEqual([[], []])
+      expect(JSON.stringify(cached.map((value) => (value as { _value?: unknown })._value)), state).not.toMatch(/kite|reel|Guide|example|docs/)
+      await become('ready')
+    }
+  })
+
+  it('lets the checklist slot replace the plain list, with the items', async () => {
+    const section = vue(load(SECTION, { '@/modules/study-pages/utils/study-reveal.util': reveal }))
+    const closing = load(CLOSING_BLOCKS, {
+      '@/modules/study-pages/components/StudyCollapsibleSection/StudyCollapsibleSection.vue': section,
+      '@/modules/study-pages/utils/study-toc-model.util': tocModel,
+    })
+    unmount?.()
+    root = new Node('ROOT'); body = new Node('BODY')
+    const app = renderer(body).createApp({ render: () => Vue.h(closing,
+      { questionsToAsk: [], sources: [], checklist: [{ id: 'reel', text: 'Pack the reel' }] },
+      { checklist: ({ items }: { items: { id: string }[] }) => Vue.h('boxes', items.map((item) => item.id).join()) }) })
+    app.mount(root)
+    unmount = () => app.unmount()
+    expect([text('BOXES'), byTag('LI')]).toEqual([['reel'], []])
+  })
+})
+
 // The real page, view, loader and pack API, rendered as the server renders them.
 describe('study page route', () => {
   const PIN = '123456'
@@ -828,13 +937,14 @@ describe('study page route', () => {
   ].join('\n\n')
   // Every element this page may hold once a pack is open.
   const ALLOWED = 'a article br button code details div em h1 h2 h3 li main nav ol p pre section shell span strong summary table tbody td th thead tr ul'.split(' ')
-  let written: string, rendered: string
+  let written: string, rendered: string, addresses: string[]
   let cookies: Record<string, string>, sent: string[], broken: boolean
   let headers: Record<string, string>, head: any, states: Map<string, Vue.Ref>, loaded: unknown[]
 
   beforeEach(() => {
     broken = false
     written = MARK
+    addresses = ['https://example.com/guide', '/docs/en/example#intro']
     vi.stubEnv('INTERVIEW_PASSCODE', PIN)
     const globals = {
       __server__: true, onUnmounted: Vue.onUnmounted,
@@ -862,7 +972,9 @@ describe('study page route', () => {
           tables: [{ headers: [localized(written)], rows: [[localized(written)]] }], diagrams: [localized(written)],
           codeExamples: [{ lang: written, code: localized(written) }],
           selfCheck: [{ question: localized(written), answer: localized(`${REPLY} ${written}`) }],
-        })), interviewQuestions: [{ question: localized(written), shortAnswer: localized(written), detailedAnswer: localized(`${REPLY} ${written}`) }] }) }),
+        })), interviewQuestions: [{ question: localized(written), shortAnswer: localized(written), detailedAnswer: localized(`${REPLY} ${written}`) }],
+            questionsToAsk: [localized(written)], checklist: [{ id: 'todo', text: localized(written) }],
+            sources: addresses.map((url) => ({ title: localized(written), url })) }) }),
       defineEventHandler: (handler: unknown) => handler,
       getRouterParam: (event: { slug: string }) => event.slug,
       getHeader: () => undefined, setHeader: () => {},
@@ -908,10 +1020,14 @@ describe('study page route', () => {
 
   it('turns no pack text into an element, a handler or a link', async () => {
     written = HOSTILE
+    // A source address that stays inside its attribute, one that is refused, and one of hostile text.
+    addresses = ['https://example.com/"onmouseover="alert(13)', 'javascript:alert(14)', 'data:text/html,<script>alert(15)</script>', HOSTILE]
     await visit(session())
     const tags = rendered.match(/<[^>]*>/g)!
     expect(tags.filter((tag) => /^<(script|img|svg|iframe|object|embed|style|link|meta|base)\b|\son\w+=|javascript:/i.test(tag))).toEqual([])
-    expect(tags.filter((tag) => /^<a\b/.test(tag) && !/href="#(jd-summary|one|closing_interview_questions)"/.test(tag))).toEqual([])
+    // The contents list, and the one source address that may be linked, encoded.
+    expect(tags.filter((tag) => /^<a\b/.test(tag) && !/href="#(jd-summary|one|closing_(interview_questions|questions_to_ask|checklist|sources))"/.test(tag)))
+      .toEqual([expect.stringMatching(/^<a href="https:\/\/example\.com\/%22onmouseover=%22alert\(13\)" target="_blank" rel="noopener noreferrer" /)])
     expect(tags.filter((tag) => /^<[a-z]/i.test(tag) && !ALLOWED.includes(/^<([a-z0-9-]+)/i.exec(tag)![1]!))).toEqual([])
     expect(rendered).toContain('&lt;img src=x onerror=alert(1)&gt;')
     // Both lists were drawn, so the checks above cover them.
@@ -926,6 +1042,10 @@ describe('study page route', () => {
     const [question, short] = rendered.split('id="iq_1"')[1]!.split('</h2>')
     expect(question).toContain('&lt;img src=z onerror=alert(11)&gt;')
     expect(short).toContain('&lt;img src=z onerror=alert(11)&gt;')
+    // So were the closing blocks: each question, checklist item and source title, as text.
+    const [asked, todo, sources] = rendered.split(/<section id="closing_(?:questions_to_ask|checklist|sources)"/).slice(1)
+    for (const block of [asked, todo, sources]) expect(block).toContain('&lt;img src=z onerror=alert(11)&gt;')
+    expect(sources!.match(/<li\b/g)).toHaveLength(addresses.length)
   })
 
   it('turns no pack text into markup in a detailed answer opened in the browser', async () => {

@@ -2,13 +2,14 @@
 import { contentLang, pickLocale } from '@/modules/content/utils/pick-locale.util'
 import InterviewPinGate from '@/modules/interview-qa/components/InterviewPinGate/InterviewPinGate.vue'
 import InterviewQuestion from '@/modules/study-pages/components/InterviewQuestion/InterviewQuestion.vue'
+import StudyClosing from '@/modules/study-pages/components/StudyClosing/StudyClosing.vue'
 import StudyCollapsibleSection from '@/modules/study-pages/components/StudyCollapsibleSection/StudyCollapsibleSection.vue'
 import StudyJdSummary from '@/modules/study-pages/components/StudyJdSummary/StudyJdSummary.vue'
 import StudySection from '@/modules/study-pages/components/StudySection/StudySection.vue'
 import StudyShell from '@/modules/study-pages/components/StudyShell/StudyShell.vue'
 import StudyToc from '@/modules/study-pages/components/StudyToc/StudyToc.vue'
 import { useStudyPack } from '@/modules/study-pages/composables/use-study-pack.composable'
-import { buildStudyJdSummary, buildStudyQaItems, buildStudySections } from '@/modules/study-pages/utils/study-pack-mapping.util'
+import { buildStudyClosing, buildStudyJdSummary, buildStudyQaItems, buildStudySections } from '@/modules/study-pages/utils/study-pack-mapping.util'
 import { revealStudyTarget } from '@/modules/study-pages/utils/study-reveal.util'
 import { buildStudyToc, STUDY_CLOSING_IDS } from '@/modules/study-pages/utils/study-toc-model.util'
 
@@ -32,8 +33,6 @@ onMounted(() => {
 const { state, pack, unlocking, unlockError, submitPasscode, askPin } = await useStudyPack(props.slug)
 if (import.meta.server && state.value === 'missing') setResponseStatus(event!, 404)
 
-// A closing block is listed once this page renders it; only the interview questions so far.
-const NOT_RENDERED = { questionsToAsk: [], checklist: [], sources: [] }
 // The block last chosen or reached by scrolling; the first section until then.
 const currentId = ref('')
 const items = computed(() => {
@@ -45,7 +44,7 @@ const items = computed(() => {
     sources: t('studyPages.sources'),
   }
   const current = currentId.value || (pack.value.sections[0]?.id ?? '')
-  return buildStudyToc({ ...pack.value, ...NOT_RENDERED }, locale.value, titles, current)
+  return buildStudyToc(pack.value, locale.value, titles, current)
 })
 
 // What the pack puts on the page. The `v-if` below reads it, so it is rebuilt empty, not kept, once the pack goes.
@@ -59,6 +58,7 @@ const content = computed(() => {
     summary: model && { model, labels, langs },
     lessons: buildStudySections(pack.value, locale.value),
     questions: buildStudyQaItems(pack.value),
+    closing: buildStudyClosing(pack.value, locale.value),
     answerLabels: { show: t('studyPages.showDetail'), hide: t('studyPages.hideDetail') },
     langs,
   }
@@ -224,6 +224,7 @@ const BUTTON =
                 @toggle="toggleAnswer"
               />
             </StudyCollapsibleSection>
+            <StudyClosing v-bind="content.closing" />
             <!-- On screen only at the end of the page. -->
             <div ref="end" aria-hidden="true" class="h-px" />
           </div>

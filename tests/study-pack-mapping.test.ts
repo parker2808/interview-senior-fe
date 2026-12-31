@@ -291,6 +291,17 @@ describe('study pack view wiring', () => {
     expect(card.match(/v-html\s*=\s*"[^"(]*/g)).toEqual(['v-html="highlightSnippet', 'v-html="renderFdeDetail', 'v-html="renderFdeDetail', 'v-html="renderFdeDetail'])
   })
 
+  it('draws the closing blocks from checked lists, as text, with one link binding and no second heading', () => {
+    expect(template().indexOf('<StudyClosing v-bind="content.closing" />')).toBeGreaterThan(template().indexOf('<InterviewQuestion'))
+    const closing = readFileSync('src/modules/study-pages/components/StudyClosing/StudyClosing.vue', 'utf8')
+    expect(closing.match(/<StudyCollapsibleSection/g)).toHaveLength(3)
+    // The address comes only from the mapping, which refuses `javascript:` and paths outside /docs/.
+    expect(closing.match(/\S*href="[^"]*"/g)).toEqual([':href="source.href"'])
+    expect(closing).not.toMatch(/\.url\b|v-bind="source"|v-html|innerHTML|<h[1-6][\s>]|border|bg-|rounded|shadow|ring-|outline/)
+    expect(closing).toContain('target="_blank" rel="noopener noreferrer"')
+    expect(closing).toContain('min-h-11')
+  })
+
   it('draws a code example in a box that scrolls sideways', () => {
     expect(readFileSync('src/modules/study-pages/components/CodeExample/CodeExample.vue', 'utf8')).toContain('overflow-x-auto')
   })
