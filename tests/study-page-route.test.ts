@@ -7,6 +7,7 @@ import { renderToString } from 'vue/server-renderer'
 import * as pickLocale from '@/modules/content/utils/pick-locale.util'
 import * as searchText from '@/modules/knowledge-base/utils/search-text.util'
 import * as studyClass from '@/modules/study-pages/utils/study-class.util'
+import * as storage from '@/modules/study-pages/utils/study-checklist-storage.util'
 import * as markdown from '@/modules/study-pages/utils/study-markdown.util'
 import * as mapping from '@/modules/study-pages/utils/study-pack-mapping.util'
 import * as reveal from '@/modules/study-pages/utils/study-reveal.util'
@@ -29,6 +30,7 @@ const CODE = 'src/modules/study-pages/components/CodeExample/CodeExample.vue'
 const CHECK = 'src/modules/study-pages/components/SelfCheck/SelfCheck.vue'
 const CARD = 'src/modules/study-pages/components/InterviewQuestion/InterviewQuestion.vue'
 const CLOSING_BLOCKS = 'src/modules/study-pages/components/StudyClosing/StudyClosing.vue'
+const CHECKLIST = 'src/modules/study-pages/components/StudyChecklist/StudyChecklist.vue'
 const vue = (component: unknown) => ({ __esModule: true, default: component })
 
 /** `import.meta` cannot run here, so the two flags become the `__server__` global. */
@@ -58,6 +60,8 @@ function loadView(loader: unknown) {
       '@/modules/study-pages/components/StudyCollapsibleSection/StudyCollapsibleSection.vue': section,
       '@/modules/study-pages/utils/study-toc-model.util': tocModel,
     })),
+    '@/modules/study-pages/components/StudyChecklist/StudyChecklist.vue':
+      vue(load(CHECKLIST, { '@/modules/study-pages/utils/study-checklist-storage.util': storage })),
     '@/modules/content/utils/pick-locale.util': pickLocale,
     '@/modules/interview-qa/components/InterviewPinGate/InterviewPinGate.vue': vue(load(GATE)),
     '@/modules/study-pages/components/StudyCollapsibleSection/StudyCollapsibleSection.vue': section,
@@ -838,17 +842,20 @@ describe('study page closing blocks', () => {
     await open('ready')
     expect(byTag('SECTION').map((node) => node.props.id)).toEqual(['one', 'two', 'closing_interview_questions', ...IDS])
     expect(byTag('DETAILS').slice(-3).map((node) => node.props.open)).toEqual([undefined, undefined, undefined])
-    expect(text('H2').slice(-3)).toEqual(['studyPages.askInterviewer', 'studyPages.checklist', 'studyPages.sources'])
+    // The third name is the title of the closed reset dialog.
+    expect(text('H2').slice(-4)).toEqual(['studyPages.askInterviewer', 'studyPages.checklist', 'studyPages.resetConfirm', 'studyPages.sources'])
     expect(IDS.map(items)).toEqual([['Which **kite**?', HOSTILE], ['Pack the reel', HOSTILE], ['Guide↗', `${HOSTILE}↗`]])
     expect(IDS.flatMap((id) => block(id).flatMap((node) => node.props.innerHTML ?? []))).toEqual([])
-    expect(IDS.flatMap(block).filter((node) => ['IMG', 'INPUT', 'BUTTON', 'H3'].includes(node.tagName))).toEqual([])
+    expect(IDS.flatMap(block).filter((node) => ['IMG', 'H3'].includes(node.tagName))).toEqual([])
+    // Only the checklist has controls: one box for each item.
+    expect(IDS.map((id) => block(id).filter((node) => node.tagName === 'INPUT').length)).toEqual([0, 2, 0])
     // One gap above each block, long words wrap, and only the two plain lists have bullets.
     const classes = (node: Node) => String(node.props.class).split(' ')
     for (const id of ['closing_interview_questions', ...IDS]) expect(classes(byId(id)!), id).toContain('mt-4')
     // The end-of-page marker stays after the last block.
     expect(byId(IDS[2]!)!.parentElement!.children.filter((node) => !node.tagName.startsWith('#')).at(-1)!.props['aria-hidden']).toBe('true')
     expect(IDS.flatMap(block).filter((node) => node.tagName === 'UL').map((ul) => [classes(ul).includes('break-words'), classes(ul).includes('list-disc')]))
-      .toEqual([[true, true], [true, true], [true, false]])
+      .toEqual([[true, true], [true, false], [true, false]])
     // The arrow is for the eye only.
     expect(anchors().map((a) => a.all().find((node) => node.tagName === 'SPAN')!.props['aria-hidden'])).toEqual(['true', 'true'])
     locale.value = 'vi'
@@ -904,6 +911,23 @@ describe('study page closing blocks', () => {
     }
   })
 
+  it('keeps the ticks under the pack of the address, and shows none once the session ends', async () => {
+    const saved = new Map([['study-checklist:alpha', '{"v":1,"checked":["bad"]}']])
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => saved.get(key) ?? null,
+      setItem: (key: string, value: string) => void saved.set(key, value),
+    })
+    const boxes = () => byTag('INPUT').map((box) => box.props.checked)
+    await open('ready')
+    expect(boxes()).toEqual([false, true])
+    byTag('INPUT')[0]!.props.onChange()
+    await become('expired')
+    expect(boxes()).toEqual([])
+    expect([...saved]).toEqual([['study-checklist:alpha', '{"v":1,"checked":["reel","bad"]}']])
+    await become('ready')
+    expect(boxes()).toEqual([true, true])
+  })
+
   it('lets the checklist slot replace the plain list, with the items', async () => {
     const section = vue(load(SECTION, { '@/modules/study-pages/utils/study-reveal.util': reveal }))
     const closing = load(CLOSING_BLOCKS, {
@@ -936,7 +960,7 @@ describe('study page route', () => {
     '![<img src=y onerror=alert(10)>](y)', '| a |\n| - |\n| b |',
   ].join('\n\n')
   // Every element this page may hold once a pack is open.
-  const ALLOWED = 'a article br button code details div em h1 h2 h3 li main nav ol p pre section shell span strong summary table tbody td th thead tr ul'.split(' ')
+  const ALLOWED = 'a article br button code details dialog div em h1 h2 h3 input label li main nav ol p pre section shell span strong summary table tbody td th thead tr ul'.split(' ')
   let written: string, rendered: string, addresses: string[]
   let cookies: Record<string, string>, sent: string[], broken: boolean
   let headers: Record<string, string>, head: any, states: Map<string, Vue.Ref>, loaded: unknown[]
