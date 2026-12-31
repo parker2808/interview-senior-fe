@@ -23,6 +23,7 @@ const SUMMARY = 'src/modules/study-pages/components/StudyJdSummary/StudyJdSummar
 const LESSON = 'src/modules/study-pages/components/StudySection/StudySection.vue'
 const POINTS = 'src/modules/study-pages/components/KeyPoints/KeyPoints.vue'
 const MISTAKES = 'src/modules/study-pages/components/CommonMistakes/CommonMistakes.vue'
+const TABLE = 'src/modules/study-pages/components/StudyTable/StudyTable.vue'
 const vue = (component: unknown) => ({ __esModule: true, default: component })
 
 /** `import.meta` cannot run here, so the two flags become the `__server__` global. */
@@ -64,6 +65,7 @@ function loadView(loader: unknown) {
         vue(load(POINTS, { '@/modules/study-pages/utils/study-markdown.util': markdown })),
       '@/modules/study-pages/components/CommonMistakes/CommonMistakes.vue':
         vue(load(MISTAKES, { '@/modules/study-pages/utils/study-markdown.util': markdown })),
+      '@/modules/study-pages/components/StudyTable/StudyTable.vue': vue(load(TABLE)),
     })),
     '@/modules/study-pages/components/StudyShell/StudyShell.vue': vue(shell),
     '@/modules/study-pages/components/StudyToc/StudyToc.vue':
@@ -592,9 +594,22 @@ describe('study page lessons', () => {
     expect(inside('one', 'UL')).toEqual([])
     locale.value = 'vi'
     await settle()
-    expect(points()[0]).toEqual(['UL', '<p>Keep <strong>one</strong> (vi)</p>\n'])
+    expect([points()[0], points()[2]]).toEqual([['UL', '<p>Keep <strong>one</strong> (vi)</p>\n'], ['UL', '<p>Not <strong>this</strong> (vi)</p>\n']])
     await become('expired')
     expect([byTag('UL'), markup()]).toEqual([[], []])
+  })
+
+  it('shows a table of a lesson in the chosen language, and takes it off with the pack', async () => {
+    const tables = [{ headers: [localized('Head')], rows: [[localized('Cell')]] }]
+    packed = () => ({ ...PACK(), sections: [{ id: 'table', title: localized('Table'), tables }] })
+    await open('ready')
+    const cells = () => [...text('TH'), ...text('TD')]
+    expect(cells()).toEqual(['Head', 'Cell'])
+    locale.value = 'vi'
+    await settle()
+    expect(cells()).toEqual(['Head (vi)', 'Cell (vi)'])
+    await become('expired')
+    expect([byTag('TABLE'), cells()]).toEqual([[], []])
   })
 
   it('shows each list under its own heading, and only when it has items', async () => {
@@ -644,7 +659,7 @@ describe('study page route', () => {
     '![<img src=y onerror=alert(10)>](y)', '| a |\n| - |\n| b |',
   ].join('\n\n')
   // Every element this page may hold once a pack is open.
-  const ALLOWED = 'a br button code details div em h1 h2 h3 li main nav ol p pre section shell span strong summary ul'.split(' ')
+  const ALLOWED = 'a br button code details div em h1 h2 h3 li main nav ol p pre section shell span strong summary table tbody td th thead tr ul'.split(' ')
   let written: string, rendered: string
   let cookies: Record<string, string>, sent: string[], broken: boolean
   let headers: Record<string, string>, head: any, states: Map<string, Vue.Ref>, loaded: unknown[]
@@ -676,6 +691,7 @@ describe('study page route', () => {
         ? [{ slug: 'alpha', status: 'published' }, { slug: 'draft', status: 'draft' }]
         : { slug: rel.split('/')[1], status: 'published', title: localized(written), sections: ['jd-summary', 'one'].map((id) => ({
           id, priority: written, title: localized(written), summary: localized(written), explanation: localized(written), keyPoints: [localized(written)], commonMistakes: [localized(written)],
+          tables: [{ headers: [localized(written)], rows: [[localized(written)]] }],
         })) }) }),
       defineEventHandler: (handler: unknown) => handler,
       getRouterParam: (event: { slug: string }) => event.slug,
@@ -732,6 +748,8 @@ describe('study page route', () => {
     const [points, mistakes] = rendered.split('studyPages.keyPoints</h3>')[1]!.split('studyPages.commonMistakes</h3>')
     expect(points).toContain('&lt;img src=z onerror=alert(11)&gt;')
     expect(mistakes).toContain('&lt;img src=z onerror=alert(11)&gt;')
+    // So was the table.
+    for (const cell of ['th', 'td']) expect(rendered).toMatch(new RegExp(`<${cell} [^>]*>[^<]*&lt;img src=z onerror=alert\\(11\\)&gt;`))
   })
 
   it('answers 404 after a session for an unknown, draft or malformed slug, and shows the gate without one', async () => {
