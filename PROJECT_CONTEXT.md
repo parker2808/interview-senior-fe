@@ -52,6 +52,7 @@
 
 ## 8. Open items / status
 
+- Branch feat/fde-study-card / slice F2: the FDE study page draws its entries with the shared InterviewQuestion card through the FDE adapter, checked by tests/fde-study-view.test.ts. Nothing checked on an iPhone. No merge in this pass.
 - Branch feat/study-pack-open-all / slice K4: the study pack page has Open all and Close all for its sections and role summary, checked by tests/study-open-all.test.ts. No merge in this pass.
 - Branch feat/study-checklist-on-page / slice 5b-ui-c: the study pack page shows the checklist as boxes whose ticks stay in this browser, with a reset that can be undone, checked by tests/study-page-route.test.ts and tests/study-checklist-ui.test.ts. No merge in this pass.
 - Branch feat/study-checklist-reset / slice 5b-ui-b: the checklist component asks before a reset in a modal dialog and offers undo, checked by tests/study-checklist-ui.test.ts. No page shows it yet. No merge in this pass.
@@ -143,6 +144,7 @@
 - (uncertain) anything not confirmed by Parker is listed here before acting on it.
 
 ## 9. Changelog
+- 2026-12-31: Slice F2 — the FDE study page uses the shared Q&A card; view, rendering tests, README EN/VI and this context updated. No merge in this pass.
 - 2026-12-31: Slice K4 — open all and close all on the study pack page; view, both locale files, test, README EN/VI and this context updated. No merge in this pass.
 - 2026-12-31: Slice 5b-ui-c — study pack page shows the saved checklist; view, two tests, README EN/VI and this context updated. No merge in this pass.
 - 2026-12-31: Slice 5b-ui-b — checklist reset dialog and undo; component, test, README EN/VI and this context updated. No merge in this pass.
