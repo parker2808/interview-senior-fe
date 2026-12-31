@@ -202,7 +202,18 @@
     "interviewQuestions": "Interview questions",
     "askInterviewer": "Questions to ask the interviewer",
     "checklist": "Study checklist",
-    "sources": "Sources"
+    "sources": "Sources",
+    "selfCheck": "Self-check",
+    "showAnswer": "Show answer",
+    "hideAnswer": "Hide answer",
+    "showDetail": "Show detailed answer",
+    "hideDetail": "Hide detailed answer",
+    "resetChecklist": "Reset checklist",
+    "resetConfirm": "Reset checklist?",
+    "resetWarning": "Your progress on this device will be cleared. You can undo this right after.",
+    "resetDone": "Checklist reset",
+    "resetCancel": "Cancel",
+    "resetUndo": "Undo"
   },
   "interview": {
     "title": "Interview Q&A",

@@ -202,7 +202,18 @@
     "interviewQuestions": "Câu hỏi phỏng vấn",
     "askInterviewer": "Câu hỏi hỏi lại người phỏng vấn",
     "checklist": "Checklist ôn tập",
-    "sources": "Nguồn"
+    "sources": "Nguồn",
+    "selfCheck": "Tự kiểm tra",
+    "showAnswer": "Hiện đáp án",
+    "hideAnswer": "Ẩn đáp án",
+    "showDetail": "Hiện câu trả lời chi tiết",
+    "hideDetail": "Ẩn câu trả lời chi tiết",
+    "resetChecklist": "Đặt lại checklist",
+    "resetConfirm": "Đặt lại checklist?",
+    "resetWarning": "Tiến độ trên máy này sẽ xóa. Có thể hoàn tác ngay sau đó.",
+    "resetDone": "Đã đặt lại checklist",
+    "resetCancel": "Hủy",
+    "resetUndo": "Hoàn tác"
   },
   "interview": {
     "title": "Interview Q&A",
