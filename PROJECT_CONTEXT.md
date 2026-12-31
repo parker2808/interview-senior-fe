@@ -52,6 +52,7 @@
 
 ## 8. Open items / status
 
+- Branch feat/study-menu-packs / Phase 32c: /study-pages lists published study packs after the static and FDE entries, checked by tests/study-pages-menu-packs.test.ts. Nothing checked on an iPhone. No merge in this pass.
 - Branch feat/study-menu-merge / Phase 32b: study-pages-merge.util.ts turns the pack list into menu cards, checked by tests/study-pages-merge.test.ts. No page uses it yet. No merge in this pass.
 - Branch feat/study-menu-labels / Phase 32a: en.json and vi.json have the menu labels for locked, list loading and list error, checked by tests/study-pages-menu-locales.test.ts. No page uses them yet. No merge in this pass.
 - Branch docs/study-pack-template / Phase 33: docs/study-pack-template.md and tests/study-pack-template.test.ts give authors a pack template, checklist and validator check on the example; README EN/VI and docs/README.md link it. No merge in this pass.
@@ -152,6 +153,7 @@
 - (uncertain) anything not confirmed by Parker is listed here before acting on it.
 
 ## 9. Changelog
+- 2027-01-01: Phase 32c — the study pages menu lists published packs; view, two tests, README EN/VI and this context updated. No merge in this pass.
 - 2027-01-01: Phase 32b — added the menu merge util; util, test, README EN/VI and this context updated. No merge in this pass.
 - 2027-01-01: Phase 32a — added the study menu list labels; both locale files, test, README EN/VI and this context updated. No merge in this pass.
 - 2027-01-01: Phase 33 — study pack authoring template and checklist in docs/study-pack-template.md; tests/study-pack-template.test.ts; README EN/VI, docs/README.md and this context updated. No merge in this pass.
