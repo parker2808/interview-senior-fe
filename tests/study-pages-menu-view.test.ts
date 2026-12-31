@@ -21,7 +21,6 @@ const FORBIDDEN_VIEW_SUBSTRINGS = [
   'loadError',
   'Could not load',
   '$fetch',
-  'useFetch',
   'useAsyncData',
 ] as const
 
@@ -66,6 +65,16 @@ describe('study pages menu route and view', () => {
     expect(view, 'studyPages.vietnameseOnly').toMatch(
       /studyPages\.vietnameseOnly/,
     )
+    expect(view, 'studyPages.locked').toMatch(/studyPages\.locked/)
+    expect(view, 'studyPages.listLoading').toMatch(/studyPages\.listLoading/)
+    expect(view, 'studyPages.listError').toMatch(/studyPages\.listError/)
+    expect(view, 'common.retry').toMatch(/common\.retry/)
+    expect(view, 'useFetch study-pages API').toMatch(
+      /useFetch<unknown>\('\/api\/study-pages'/,
+    )
+    expect(view, 'reload click').toMatch(/@click="reload"/)
+    expect(view, 'reload reloads page').toMatch(/window\.location\.reload\(\)/)
+    expect(view, 'no v-html').not.toMatch(/v-html/)
     expect(view, 'Open href binding').toMatch(/:href="entry\.path"/)
 
     for (const forbidden of FORBIDDEN_VIEW_SUBSTRINGS) {
