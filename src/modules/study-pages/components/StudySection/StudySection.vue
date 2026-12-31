@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CodeExample from '@/modules/study-pages/components/CodeExample/CodeExample.vue'
 import CommonMistakes from '@/modules/study-pages/components/CommonMistakes/CommonMistakes.vue'
 import KeyPoints from '@/modules/study-pages/components/KeyPoints/KeyPoints.vue'
 import StudyTable from '@/modules/study-pages/components/StudyTable/StudyTable.vue'
@@ -16,13 +17,13 @@ const MARKDOWN_CLASS = `mt-1 min-w-0 break-words text-base leading-relaxed text-
 const props = defineProps<{ section: StudySectionView }>()
 const { t } = useI18n()
 
-// A part the pack leaves empty gets no heading, and a table with no cell or an empty diagram is not drawn.
+// A part the pack leaves empty gets no heading. A table with no cell, an empty diagram or an empty example is not drawn.
 const blocks = computed(() => {
-  const { summary, explanation, tables, diagrams } = props.section
+  const { summary, explanation, tables, diagrams, codeExamples } = props.section
   return [
-    { label: t('studyPages.summary'), text: summary, tables: [], diagrams: [] },
-    { label: t('studyPages.explanation'), text: explanation, tables: tables.filter((table) => table.headers.length || table.rows.some((row) => row.length)), diagrams: diagrams.filter(Boolean) },
-  ].filter((block) => block.text || block.tables.length || block.diagrams.length)
+    { label: t('studyPages.summary'), text: summary, tables: [], diagrams: [], code: [] },
+    { label: t('studyPages.explanation'), text: explanation, tables: tables.filter((table) => table.headers.length || table.rows.some((row) => row.length)), diagrams: diagrams.filter(Boolean), code: codeExamples.map((example) => example.code).filter(Boolean) },
+  ].filter((block) => block.text || block.tables.length || block.diagrams.length || block.code.length)
 })
 </script>
 
@@ -31,10 +32,13 @@ const blocks = computed(() => {
     <h3 :class="STUDY_BLOCK_HEADING_CLASS">{{ block.label }}</h3>
     <!-- Pack text reaches the page as markup only through this renderer, which prints raw HTML as text. -->
     <div v-if="block.text" :class="MARKDOWN_CLASS" v-html="renderFdeDetail(block.text)" />
-    <StudyTable v-for="(table, index) in block.tables" :key="index" v-bind="table" class="mt-2 [h3+&]:mt-1" />
+    <StudyTable v-for="(table, index) in block.tables" :key="index" :headers="table.headers" :rows="table.rows" class="mt-2 [h3+&]:mt-1" />
     <!-- A diagram is text as the pack wrote it. Nothing runs it. -->
     <div v-if="block.diagrams.length" :class="CODE_CLASS" class="mt-2 [&>*+*]:mt-2 [h3+&]:mt-1">
       <pre v-for="(diagram, index) in block.diagrams" :key="index" tabindex="0" class="max-w-full overflow-x-auto">{{ diagram }}</pre>
+    </div>
+    <div v-if="block.code.length" :class="CODE_CLASS" class="mt-2 [&>*+*]:mt-2 [h3+&]:mt-1">
+      <CodeExample v-for="(code, index) in block.code" :key="index" :code="code" />
     </div>
   </div>
   <div v-if="section.keyPoints.length" class="mt-6 first:mt-4">
