@@ -213,7 +213,9 @@
     "resetWarning": "Your progress on this device will be cleared. You can undo this right after.",
     "resetDone": "Checklist reset",
     "resetCancel": "Cancel",
-    "resetUndo": "Undo"
+    "resetUndo": "Undo",
+    "openAll": "Open all",
+    "closeAll": "Close all"
   },
   "interview": {
     "title": "Interview Q&A",

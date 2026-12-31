@@ -213,7 +213,9 @@
     "resetWarning": "Tiến độ trên máy này sẽ xóa. Có thể hoàn tác ngay sau đó.",
     "resetDone": "Đã đặt lại checklist",
     "resetCancel": "Hủy",
-    "resetUndo": "Hoàn tác"
+    "resetUndo": "Hoàn tác",
+    "openAll": "Mở hết mục",
+    "closeAll": "Thu gọn hết mục"
   },
   "interview": {
     "title": "Interview Q&A",
