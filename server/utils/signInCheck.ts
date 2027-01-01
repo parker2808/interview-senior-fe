@@ -83,7 +83,7 @@ function refuse(event: RequestEvent, hits: number[]): never {
   })
 }
 
-/** Five failed 401 verifies per IP/network in 10 minutes; sync block after store read; signin storage. */
+/** Runs `verify` for a sign-in request unless the request is refused first. */
 export async function checkSignIn<R extends { ok: boolean; status?: number }>(
   event: RequestEvent,
   verify: () => R,

@@ -69,10 +69,11 @@ afterEach(() => {
 })
 
 describe('checkSignIn', () => {
-  it('C1 five 401 then sixth ok throws 429 without calling verify', async () => {
+  it('C1 sixth request is refused without calling verify', async () => {
     let n = 0
     const verify = () => { n++; return n <= 5 ? fail401() : ok() }
-    const e = await fails(5, {}, verify)
+    const e = event()
+    for (let i = 0; i < 5; i++) expect(await run(e, verify)).toEqual(fail401())
     expect(n).toBe(5)
     await reject429(e, verify)
     expect(n).toBe(5)
@@ -84,7 +85,7 @@ describe('checkSignIn', () => {
     await fails(25, {}, verify)
     expect(n).toBe(25)
   })
-  it('C3 sliding window at 599999 and 600000 ms', async () => {
+  it('C3 old stamps expire', async () => {
     vi.useFakeTimers()
     vi.setSystemTime(1_000_000)
     const e = await fails(5)
@@ -95,11 +96,14 @@ describe('checkSignIn', () => {
     await run(e, fail401)
   })
   it('C4 other IP, header priority, x-forwarded-for ignored', async () => {
-    const e1 = await fails(5, { 'x-vercel-forwarded-for': '203.0.113.1', 'x-real-ip': '203.0.113.9' })
+    const e1 = event({ 'x-vercel-forwarded-for': '203.0.113.1', 'x-real-ip': '203.0.113.9' })
+    for (let i = 0; i < 5; i++) expect(await run(e1, fail401)).toEqual(fail401())
     await reject429(e1, fail401)
     expect(await run(event({ 'x-real-ip': '203.0.113.2' }), ok)).toEqual({ ok: true })
     await reject429(event({ 'x-real-ip': '203.0.113.1', 'x-forwarded-for': '198.51.100.1' }), fail401)
     expect(await run(event({ 'x-forwarded-for': '203.0.113.99' }), ok)).toEqual({ ok: true })
+    const unknownFull = await fails(5)
+    await reject429(unknownFull, fail401)
     expect(await run(event({ 'x-vercel-forwarded-for': '203.0.113.3, 203.0.113.4' }), ok)).toEqual({ ok: true })
     await reject429(event({ 'x-vercel-forwarded-for': '203.0.113.1, 203.0.113.2' }), fail401)
   })
@@ -116,7 +120,9 @@ describe('checkSignIn', () => {
     expect(warnSpy).toHaveBeenCalledOnce()
     expect(warnSpy.mock.calls[0]![0]).toBe('auth: shared sign-in store unavailable')
     restubError()
-    await reject429(e, fail401)
+    const e6 = event({ 'x-real-ip': '10.0.0.60' })
+    for (let i = 0; i < 5; i++) expect(await run(e6, fail401)).toEqual(fail401())
+    await reject429(e6, fail401)
   })
   it('C7 store get and set never settle continues after 500 ms', async () => {
     getImpl = () => new Promise(() => {})
@@ -133,12 +139,15 @@ describe('checkSignIn', () => {
     store.set(key, 'text')
     vi.resetModules()
     await run(event(), fail401)
-    const farFuture = now + 120_000
-    store.set(key, [now - 700_000, farFuture, now - 100])
+    store.set(key, [now - 700_000, now + 120_000, now - 100])
     vi.resetModules()
     const eFar = event()
-    await run(eFar, fail401)
-    expect(farFuture).toBeGreaterThan(now + 60_000)
+    expect(await run(eFar, fail401)).toEqual(fail401())
+    store.set(key, [now + 600_000])
+    vi.resetModules()
+    const eBoundary = event()
+    for (let i = 0; i < 5; i++) expect(await run(eBoundary, fail401)).toEqual(fail401())
+    await reject429(eBoundary, fail401)
     store.set(key, [now + 59_500])
     vi.resetModules()
     const eCap = event()
@@ -158,7 +167,7 @@ describe('checkSignIn', () => {
     vi.resetModules()
     await fails(5)
   })
-  it('C9 twenty parallel wrong calls verify runs five times', async () => {
+  it('C9 parallel requests share one list', async () => {
     let v = 0
     const verify = () => { v++; return fail401() }
     getImpl = () => new Promise((r) => setTimeout(() => r(undefined), 20))
@@ -176,15 +185,15 @@ describe('checkSignIn', () => {
     expect(v).toBe(0)
     expect(getSpy).toBe(0)
     expect(setSpy).toBe(0)
-    for (let i = 0; i < 6; i++) {
-      await expect(run(event({ 'sec-fetch-site': 'cross-site' }), fail401)).rejects.toMatchObject({ statusCode: 403 })
-    }
-    await fails(5, { 'x-real-ip': '10.0.0.50' })
+    const crossIp = { 'sec-fetch-site': 'cross-site', 'x-real-ip': '10.0.0.50' }
+    for (let i = 0; i < 6; i++) await expect(run(event(crossIp), fail401)).rejects.toMatchObject({ statusCode: 403 })
+    const e50 = event({ 'x-real-ip': '10.0.0.50' })
+    for (let i = 0; i < 5; i++) expect(await run(e50, fail401)).toEqual(fail401())
+    await reject429(e50, fail401)
     v = 0
     const okHdr = { 'x-real-ip': '10.0.0.51' }
     for (const site of ['same-origin', 'none', '']) {
-      const h = site ? { 'sec-fetch-site': site } : {}
-      await run(event({ ...h, ...okHdr }), () => { v++; return fail401() })
+      await run(event({ ...(site ? { 'sec-fetch-site': site } : {}), ...okHdr }), () => { v++; return fail401() })
     }
     expect(v).toBe(3)
   })
@@ -252,14 +261,16 @@ describe('checkSignIn', () => {
     const h = { 'x-real-ip': '203.0.113.6' }
     store.set(keyFor('203.0.113.6'), [now + 1, now + 2, now + 3, now + 4, now + 5])
     vi.resetModules()
-    await reject429(event(h), fail401)
     getSpy = 0
     setSpy = 0
+    await reject429(event(h), fail401)
+    expect(getSpy).toBe(1)
+    getSpy = 0
     await reject429(event(h), fail401)
     expect(getSpy).toBe(0)
     expect(setSpy).toBe(0)
   })
-  it('C18 key cap evicts oldest IP bucket', async () => {
+  it('C18 oldest key is dropped', async () => {
     const hdrA = { 'x-real-ip': '203.0.113.7' }
     denyStore()
     await fails(5, hdrA)
