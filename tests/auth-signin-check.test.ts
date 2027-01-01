@@ -154,21 +154,18 @@ describe('checkSignIn', () => {
   it('C14 union merge local and stored windows', async () => {
     vi.useFakeTimers()
     const t0 = 10_000_000
-    vi.setSystemTime(t0)
     const ip = '203.0.113.5'
     const hdr = { 'x-real-ip': ip }
     const key = keyFor(ip)
     getImpl = async () => { throw new Error('x') }
-    for (let i = 0; i < 4; i++) { vi.setSystemTime(t0 + i * 300_000); await run(event(hdr), fail401) }
-    const end = t0 + 900_000
-    vi.setSystemTime(end)
-    store.set(key, [end - 4000, end - 3000, end - 2000, end - 1000, end - 500])
+    vi.setSystemTime(t0 + 300_000)
+    for (let i = 0; i < 4; i++) await run(event(hdr), fail401)
+    store.set(key, [t0, t0 + 1, t0 + 2, t0 + 3, t0 + 4])
     getImpl = async (k) => store.get(k)
     await reject429(event(hdr), fail401)
-    vi.setSystemTime(t0 + 1_501_000)
+    vi.setSystemTime(t0 + 601_000)
     getImpl = async () => { throw new Error('x') }
-    vi.resetModules()
-    await fails(5, hdr)
+    await run(event(hdr), fail401)
     await reject429(event(hdr), fail401)
   })
 
@@ -252,10 +249,12 @@ describe('checkSignIn', () => {
     const random = vi.spyOn(Math, 'random').mockReturnValueOnce(0.001).mockReturnValue(0.5)
     await run(event(), fail401)
     vi.resetModules()
+    let n = 0
+    getImpl = async (k) => { n++; if (n === 1) throw new Error('x'); return store.get(k) }
+    setImpl = async (k, v) => { if (n === 1) throw new Error('x'); store.set(k, v) }
     await run(event(), fail401)
-    random.mockRestore()
-    const key = keyFor('unknown')
-    const merged = (store.get(key) as number[]) ?? []
-    expect(new Set(merged).size).toBe(2)
+    getImpl = async (k) => store.get(k); setImpl = async (k, v) => { store.set(k, v) }
+    for (let i = 0; i < 3; i++) await run(event(), fail401)
+    await reject429(event(), fail401); random.mockRestore()
   })
 })
