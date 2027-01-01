@@ -233,7 +233,7 @@ Không để giá trị secret trong git. Copy `.env.example` rồi điền loca
 | `CONTENT_LOCAL_PATH` | local | Checkout hoặc export data repo; bỏ qua GitHub |
 | `INTERVIEW_PASSCODE` | Vercel + local | PIN 6 số cho Q&A và bộ ôn tập; dùng `EDIT_PASSCODE` khi chưa đặt |
 | `EDIT_PASSCODE` | Vercel + local | PIN 6 số sửa plan (phải khác) |
-| `INTERVIEW_TOKEN_SECRET` / `EDIT_TOKEN_SECRET` | tuỳ chọn | Secret HMAC cho session token |
+| `INTERVIEW_TOKEN_SECRET` / `EDIT_TOKEN_SECRET` | Vercel; local không bắt buộc | Ký phiên đăng nhập; trên Vercel dùng chuỗi ngẫu nhiên từ 32 ký tự để giữ đăng nhập |
 | `PROGRESS_WRITE_TOKEN` | tuỳ chọn | Auth ghi progress thay thế |
 | `BLOB_READ_WRITE_TOKEN` | Vercel | Blob private cho `/api/progress` |
 | `VERCEL_DEPLOY_HOOK_URL` | secret **data repo** | Action trên `main` kích hoạt rebuild site |

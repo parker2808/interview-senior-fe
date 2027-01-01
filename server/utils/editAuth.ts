@@ -19,14 +19,21 @@ export function safeEqualString(a: unknown, b: unknown): boolean {
   return timingSafeEqual(left, right)
 }
 
+const PROCESS_KEY = randomBytes(32).toString('hex')
+const noticed = new Set<string>()
+
+export function sessionKey(scope: 'interview' | 'edit', ...values: Array<string | undefined>): string {
+  const configured = values.find((value) => (value?.length ?? 0) >= 32)
+  if (configured) return configured
+  if (!noticed.has(scope)) {
+    noticed.add(scope)
+    console.warn(`auth: temporary session key in use (${scope})`)
+  }
+  return PROCESS_KEY
+}
+
 function tokenSecret() {
-  const explicit = process.env.EDIT_TOKEN_SECRET
-  if (explicit) return explicit
-  const pass = process.env.EDIT_PASSCODE || ''
-  const write = process.env.PROGRESS_WRITE_TOKEN || ''
-  return createHmac('sha256', 'study-plan-edit-v1')
-    .update(`${pass}:${write}`)
-    .digest('hex')
+  return sessionKey('edit', process.env.EDIT_TOKEN_SECRET)
 }
 
 function b64url(buf: Buffer | string) {
