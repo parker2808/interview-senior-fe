@@ -101,6 +101,9 @@ export default defineNuxtConfig({
 
   nitro: {
     preset: 'vercel',
+    storage: {
+      signin: { driver: 'vercelRuntimeCache', base: 'signin' },
+    },
   },
 
   typescript: {

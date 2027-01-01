@@ -52,6 +52,7 @@
 
 ## 8. Open items / status
 
+- Branch refactor/signin-check: Added a server check for sign-in requests, not used by a route yet; checked by tests/auth-signin-check.test.ts. No merge in this pass.
 - Branch refactor/signin-headers: The two sign-in routes now answer same-origin pages only; checked by tests/auth-signin-headers.test.ts. No merge in this pass.
 - Branch refactor/session-key-config / Part A: sign-in session setup now comes from server configuration, or a temporary value when none is set; checked by tests/auth-session-key.test.ts. No API change. No merge in this pass.
 - Branch feat/study-menu-packs / Phase 32c: /study-pages lists published study packs after the static and FDE entries, checked by tests/study-pages-menu-packs.test.ts. Nothing checked on an iPhone. No merge in this pass.
@@ -155,6 +156,7 @@
 - (uncertain) anything not confirmed by Parker is listed here before acting on it.
 
 ## 9. Changelog
+- 2027-01-01: Added a server check for sign-in requests, not used by a route yet; checked by tests/auth-signin-check.test.ts. No merge in this pass.
 - 2027-01-01: The two sign-in routes now answer same-origin pages only; checked by tests/auth-signin-headers.test.ts.
 - 2027-01-01: Part A session key — sign-in session setup now comes from server configuration, or a temporary value when none is set; checked by tests/auth-session-key.test.ts. No API change. No merge in this pass.
 - 2027-01-01: Phase 32c — the study pages menu lists published packs; view, two tests, README EN/VI and this context updated. No merge in this pass.
