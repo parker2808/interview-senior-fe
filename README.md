@@ -248,7 +248,7 @@ No secret values belong in git. Copy `.env.example` and fill locally / on Vercel
 | `CONTENT_LOCAL_PATH` | local | Checkout or export of the data repo; skips GitHub |
 | `INTERVIEW_PASSCODE` | Vercel + local | 6-digit PIN for Q&A and study packs; `EDIT_PASSCODE` is used when unset |
 | `EDIT_PASSCODE` | Vercel + local | 6-digit plan-edit PIN (must differ) |
-| `INTERVIEW_TOKEN_SECRET` / `EDIT_TOKEN_SECRET` | optional | HMAC secrets for session tokens |
+| `INTERVIEW_TOKEN_SECRET` / `EDIT_TOKEN_SECRET` | Vercel; optional locally | Session signing; use 32+ random characters on Vercel so sign-ins persist |
 | `PROGRESS_WRITE_TOKEN` | optional | Alternate progress write auth |
 | `BLOB_READ_WRITE_TOKEN` | Vercel | Private Blob store for `/api/progress` |
 | `VERCEL_DEPLOY_HOOK_URL` | **data repo** secret | Action on `main` triggers a site rebuild |

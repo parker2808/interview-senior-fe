@@ -5,6 +5,7 @@ import { createHmac, randomBytes } from 'node:crypto'
 import {
   isSixDigitPasscode,
   safeEqualString,
+  sessionKey,
 } from './editAuth'
 
 export const INTERVIEW_TOKEN_TTL_MS = 12 * 60 * 60 * 1000
@@ -14,10 +15,11 @@ function interviewPasscodeExpected() {
 }
 
 function tokenSecret() {
-  const explicit = process.env.INTERVIEW_TOKEN_SECRET || process.env.EDIT_TOKEN_SECRET
-  if (explicit) return explicit
-  const pass = interviewPasscodeExpected()
-  return createHmac('sha256', 'interview-qa-v1').update(pass).digest('hex')
+  return sessionKey(
+    'interview',
+    process.env.INTERVIEW_TOKEN_SECRET,
+    process.env.EDIT_TOKEN_SECRET,
+  )
 }
 
 function b64url(buf: Buffer | string) {
