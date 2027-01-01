@@ -167,9 +167,9 @@ describe('auth session key', () => {
     sk('interview', undefined, undefined)
     sk('edit', undefined)
     sk('edit', undefined)
-    expect(warn.mock.calls.map((c) => c[0])).toEqual([
-      'auth: temporary session key in use (interview)',
-      'auth: temporary session key in use (edit)',
+    expect(warn.mock.calls).toEqual([
+      ['auth: temporary session key in use (interview)'],
+      ['auth: temporary session key in use (edit)'],
     ])
 
     warn.mockClear()
