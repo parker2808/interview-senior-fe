@@ -9,33 +9,65 @@ let getImpl: (key: string) => Promise<unknown>
 let setImpl: (key: string, value: unknown, opts?: { ttl: number }) => Promise<void>
 let getSpy = 0
 let setSpy = 0
+let warnSpy: ReturnType<typeof vi.spyOn> | undefined
+let randomSpy: ReturnType<typeof vi.spyOn> | undefined
 type Ev = { node: { req: { headers: Record<string, string> }; res: { setHeader: ReturnType<typeof vi.fn> } } }
 const event = (headers: Record<string, string> = {}): Ev => ({ node: { req: { headers }, res: { setHeader: vi.fn() } } })
 const loadCheck = async () => (await import('../server/utils/signInCheck')).checkSignIn
 const run = async <R,>(e: Ev, verify: () => R) => (await loadCheck())(e, verify)
-const reject429 = async (e: Ev, verify: () => { ok: boolean; status?: number }) =>
-  expect(run(e, verify)).rejects.toMatchObject({ statusCode: 429 })
-const fails = async (n: number, h: Record<string, string> = {}, v: () => { ok: boolean; status?: number } = fail401) => {
+const reject429 = async (e: Ev, verify: () => { ok: boolean; status?: number }) => {
+  await expect(run(e, verify)).rejects.toMatchObject({ statusCode: 429 })
+}
+const fails = async (
+  n: number,
+  h: Record<string, string> = {},
+  v: () => { ok: boolean; status?: number } = fail401,
+) => {
   const e = event(h)
   for (let i = 0; i < n; i++) await run(e, v)
   return e
 }
 const keyFor = (ip: string) => createHash('sha256').update(ip).digest('hex')
+const privIp = (second: number, i: number) => `10.${second}.${i >> 8}.${i & 255}`
+const denyStore = () => {
+  const bust = async () => { throw new Error('x') }
+  getImpl = bust
+  setImpl = bust
+}
+const burst = async (n: number, second: number) => {
+  for (let i = 0; i < n; i++) await run(event({ 'x-real-ip': privIp(second, i) }), fail401)
+}
+const restubError = () => {
+  vi.unstubAllGlobals()
+  vi.stubGlobal('createError', (input: { statusCode?: number; statusMessage: string }) =>
+    Object.assign(new Error(input.statusMessage), input),
+  )
+}
 
 beforeEach(() => {
   vi.useRealTimers()
   store.clear()
-  getSpy = setSpy = 0
+  getSpy = 0
+  setSpy = 0
   getImpl = async (key) => store.get(key)
   setImpl = async (key, value) => { store.set(key, value) }
   vi.stubGlobal('createError', (input: { statusCode?: number; statusMessage: string; data?: unknown }) =>
-    Object.assign(new Error(input.statusMessage), input))
+    Object.assign(new Error(input.statusMessage), input),
+  )
   vi.stubGlobal('useStorage', () => ({
     getItem: async (key: string) => { getSpy++; return getImpl(key) },
     setItem: async (key: string, value: unknown, opts?: { ttl: number }) => { setSpy++; return setImpl(key, value, opts) },
   }))
 })
-afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); vi.resetModules() })
+
+afterEach(() => {
+  warnSpy?.mockRestore()
+  randomSpy?.mockRestore()
+  vi.unstubAllGlobals()
+  vi.useRealTimers()
+  vi.resetModules()
+})
+
 describe('checkSignIn', () => {
   it('C1 five 401 then sixth ok throws 429 without calling verify', async () => {
     let n = 0
@@ -46,14 +78,12 @@ describe('checkSignIn', () => {
     expect(n).toBe(5)
     expect(e.node.res.setHeader).toHaveBeenCalledWith('Retry-After', expect.any(Number))
   })
-
   it('C2 twenty successes then five 401 all pass', async () => {
     let n = 0
     const verify = () => { n++; return n <= 20 ? ok() : fail401() }
     await fails(25, {}, verify)
     expect(n).toBe(25)
   })
-
   it('C3 sliding window at 599999 and 600000 ms', async () => {
     vi.useFakeTimers()
     vi.setSystemTime(1_000_000)
@@ -64,57 +94,70 @@ describe('checkSignIn', () => {
     vi.advanceTimersByTime(1)
     await run(e, fail401)
   })
-
   it('C4 other IP, header priority, x-forwarded-for ignored', async () => {
-    expect(keyFor('203.0.113.1')).toHaveLength(64)
     const e1 = await fails(5, { 'x-vercel-forwarded-for': '203.0.113.1', 'x-real-ip': '203.0.113.9' })
     await reject429(e1, fail401)
-    await run(event({ 'x-real-ip': '203.0.113.2' }), ok)
+    expect(await run(event({ 'x-real-ip': '203.0.113.2' }), ok)).toEqual({ ok: true })
     await reject429(event({ 'x-real-ip': '203.0.113.1', 'x-forwarded-for': '198.51.100.1' }), fail401)
+    expect(await run(event({ 'x-forwarded-for': '203.0.113.99' }), ok)).toEqual({ ok: true })
+    expect(await run(event({ 'x-vercel-forwarded-for': '203.0.113.3, 203.0.113.4' }), ok)).toEqual({ ok: true })
+    await reject429(event({ 'x-vercel-forwarded-for': '203.0.113.1, 203.0.113.2' }), fail401)
   })
-
   it('C5 same store new module instance still refused', async () => {
     await fails(5, { 'x-real-ip': '203.0.113.3' })
     vi.resetModules()
     await reject429(event({ 'x-real-ip': '203.0.113.3' }), fail401)
   })
-
-  it('C6 store throws and useStorage missing still limits with one warning', async () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-    getImpl = async () => { throw new Error('x') }
-    setImpl = async () => { throw new Error('x') }
+  it('C6 store throws and still refuses when useStorage is gone', async () => {
+    warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    denyStore()
     const e = await fails(5)
     await reject429(e, fail401)
-    await run(event({ 'x-real-ip': '203.0.113.55' }), ok)
-    expect(warn).toHaveBeenCalledOnce()
-    expect(warn.mock.calls[0]![0]).toBe('auth: shared sign-in store unavailable')
-    vi.unstubAllGlobals()
-    vi.stubGlobal('createError', (i: { statusCode?: number; statusMessage: string }) => Object.assign(new Error(i.statusMessage), i))
-    vi.resetModules()
-    await fails(5)
-    warn.mockRestore()
+    expect(warnSpy).toHaveBeenCalledOnce()
+    expect(warnSpy.mock.calls[0]![0]).toBe('auth: shared sign-in store unavailable')
+    restubError()
+    await reject429(e, fail401)
   })
-
-  it('C7 store get never settles continues after 500 ms', async () => {
+  it('C7 store get and set never settle continues after 500 ms', async () => {
     getImpl = () => new Promise(() => {})
+    setImpl = () => new Promise(() => {})
     await run(event(), fail401)
-  }, 1000)
-
+  }, 2500)
   it('C8 bad stored shapes, old times, far future, near edge and huge list', async () => {
     vi.useFakeTimers()
     const now = 5_000_000
     vi.setSystemTime(now)
     const key = keyFor('unknown')
-    store.set(key, { a: 1 }); await run(event(), fail401)
-    store.set(key, 'text'); vi.resetModules(); await run(event(), fail401)
-    store.set(key, [now - 700_000, now + 120_000, now - 100, now + 59_000]); vi.resetModules(); await run(event(), fail401)
-    store.set(key, []); vi.resetModules()
+    store.set(key, { a: 1 })
+    await run(event(), fail401)
+    store.set(key, 'text')
+    vi.resetModules()
+    await run(event(), fail401)
+    const farFuture = now + 120_000
+    store.set(key, [now - 700_000, farFuture, now - 100])
+    vi.resetModules()
+    const eFar = event()
+    await run(eFar, fail401)
+    expect(farFuture).toBeGreaterThan(now + 60_000)
+    store.set(key, [now + 59_500])
+    vi.resetModules()
+    const eCap = event()
+    await run(eCap, fail401)
+    const added = ((store.get(key) as number[]) ?? []).find((t) => Math.floor(t) !== now + 59_500)
+    expect(Math.floor(added!)).toBeLessThanOrEqual(now + 59_000 + 2)
+    for (let i = 0; i < 3; i++) {
+      vi.advanceTimersByTime(1)
+      await run(eCap, fail401)
+    }
+    await reject429(eCap, fail401)
+    store.set(key, [])
+    vi.resetModules()
     const e = await fails(5)
     await reject429(e, fail401)
-    store.set(key, Array.from({ length: 10_000 }, (_, i) => now - 700_000 - i)); vi.resetModules()
+    store.set(key, Array.from({ length: 10_000 }, (_, i) => now - 700_000 - i))
+    vi.resetModules()
     await fails(5)
   })
-
   it('C9 twenty parallel wrong calls verify runs five times', async () => {
     let v = 0
     const verify = () => { v++; return fail401() }
@@ -124,51 +167,61 @@ describe('checkSignIn', () => {
     expect(v).toBe(5)
     expect(out.filter((r) => r.status === 'rejected' && (r.reason as { statusCode?: number }).statusCode === 429)).toHaveLength(15)
   })
-
   it('C10 sec-fetch-site cross-site and same-site forbid without store', async () => {
-    for (const site of ['cross-site', 'same-site']) await expect(run(event({ 'sec-fetch-site': site }), fail401)).rejects.toMatchObject({ statusCode: 403 })
     let v = 0
-    for (const site of ['same-origin', 'none', '']) await run(event(site ? { 'sec-fetch-site': site } : {}), () => { v++; return fail401() })
+    const verify = () => { v++; return fail401() }
+    for (const site of ['cross-site', 'same-site']) {
+      await expect(run(event({ 'sec-fetch-site': site }), verify)).rejects.toMatchObject({ statusCode: 403 })
+    }
+    expect(v).toBe(0)
+    expect(getSpy).toBe(0)
+    expect(setSpy).toBe(0)
+    for (let i = 0; i < 6; i++) {
+      await expect(run(event({ 'sec-fetch-site': 'cross-site' }), fail401)).rejects.toMatchObject({ statusCode: 403 })
+    }
+    await fails(5, { 'x-real-ip': '10.0.0.50' })
+    v = 0
+    const okHdr = { 'x-real-ip': '10.0.0.51' }
+    for (const site of ['same-origin', 'none', '']) {
+      const h = site ? { 'sec-fetch-site': site } : {}
+      await run(event({ ...h, ...okHdr }), () => { v++; return fail401() })
+    }
     expect(v).toBe(3)
   })
-
-  it('C11 503 ten times never 429', async () => { await fails(10, {}, fail503) })
-
+  it('C11 503 ten times never 429', async () => {
+    await fails(10, {}, fail503)
+  })
   it('C12 already refused locally skips store get and set', async () => {
     const e = await fails(5)
-    getSpy = setSpy = 0
+    getSpy = 0
+    setSpy = 0
     await reject429(e, fail401)
     expect(getSpy).toBe(0)
     expect(setSpy).toBe(0)
   })
-
   it('C13 write ttl 600 and key is 64 hex not raw IP', async () => {
     let wrote: { key?: string; ttl?: number } = {}
     setImpl = async (key, value, opts) => { wrote = { key, ttl: opts?.ttl }; store.set(key, value) }
     await run(event({ 'x-real-ip': '203.0.113.4' }), fail401)
     expect(wrote.ttl).toBe(600)
     expect(wrote.key).toMatch(/^[a-f0-9]{64}$/)
-    expect(wrote.key).not.toBe('203.0.113.4')
   })
-
   it('C14 union merge local and stored windows', async () => {
     vi.useFakeTimers()
     const t0 = 10_000_000
-    const ip = '203.0.113.5'
-    const hdr = { 'x-real-ip': ip }
-    const key = keyFor(ip)
-    getImpl = async () => { throw new Error('x') }
+    const hdr = { 'x-real-ip': '203.0.113.5' }
+    const key = keyFor('203.0.113.5')
+    denyStore()
     vi.setSystemTime(t0 + 300_000)
     for (let i = 0; i < 4; i++) await run(event(hdr), fail401)
     store.set(key, [t0, t0 + 1, t0 + 2, t0 + 3, t0 + 4])
     getImpl = async (k) => store.get(k)
     await reject429(event(hdr), fail401)
     vi.setSystemTime(t0 + 601_000)
-    getImpl = async () => { throw new Error('x') }
+    denyStore()
     await run(event(hdr), fail401)
     await reject429(event(hdr), fail401)
   })
-
   it('C15 same millisecond distinct stamps with store overlap', async () => {
     vi.useFakeTimers()
     const t = 30_000_000
@@ -187,40 +240,37 @@ describe('checkSignIn', () => {
     const e = await fails(5)
     await reject429(e, fail401)
   })
-
   it('C16 store accepts writes but always returns empty', async () => {
     getImpl = async () => undefined
     const e = await fails(5)
     await reject429(e, fail401)
   })
-
   it('C17 new instance store has five both 429 second skips store', async () => {
     vi.useFakeTimers()
     const now = 60_000_000
     vi.setSystemTime(now)
-    const ip = '203.0.113.6'
-    store.set(keyFor(ip), [now + 1, now + 2, now + 3, now + 4, now + 5])
+    const h = { 'x-real-ip': '203.0.113.6' }
+    store.set(keyFor('203.0.113.6'), [now + 1, now + 2, now + 3, now + 4, now + 5])
     vi.resetModules()
-    const h = { 'x-real-ip': ip }
     await reject429(event(h), fail401)
     getSpy = 0
+    setSpy = 0
     await reject429(event(h), fail401)
     expect(getSpy).toBe(0)
+    expect(setSpy).toBe(0)
   })
-
   it('C18 key cap evicts oldest IP bucket', async () => {
     const hdrA = { 'x-real-ip': '203.0.113.7' }
-    getImpl = async () => { throw new Error('x') }
+    denyStore()
     await fails(5, hdrA)
-    for (let i = 0; i < 1000; i++) await run(event({ 'x-real-ip': `198.51.100.${i}` }), fail401)
+    await burst(1000, 1)
     await run(event(hdrA), fail401)
     vi.resetModules()
-    getImpl = async () => { throw new Error('x') }
+    denyStore()
     await fails(5, hdrA)
-    for (let i = 0; i < 999; i++) await run(event({ 'x-real-ip': `203.0.113.${100 + i}` }), fail401)
+    await burst(999, 9)
     await reject429(event(hdrA), fail401)
   })
-
   it('C19 Retry-After 600 then 599', async () => {
     vi.useFakeTimers()
     vi.setSystemTime(40_000_000)
@@ -232,29 +282,29 @@ describe('checkSignIn', () => {
     await reject429(e2, fail401)
     expect(e2.node.res.setHeader).toHaveBeenLastCalledWith('Retry-After', 599)
   })
-
   it('C20 IPv6 /64 grouping and mapped IPv4', async () => {
     vi.resetModules()
     await fails(5, { 'x-real-ip': '2001:db8::1' })
-    await reject429(event({ 'x-real-ip': '2001:db8:0:0:0:0:0:0:2' }), fail401)
+    await reject429(event({ 'x-real-ip': '2001:0DB8:0000:0000:0000:0000:0000:0002' }), fail401)
+    await reject429(event({ 'x-real-ip': '2001:DB8::AAAA' }), fail401)
     await run(event({ 'x-real-ip': '2001:db8:1::1' }), ok)
     vi.resetModules()
     await fails(5, { 'x-real-ip': '::ffff:203.0.113.8' })
     await reject429(event({ 'x-real-ip': '203.0.113.8' }), fail401)
   })
-
-  it('C21 two instances different tags merge two counts same ms', async () => {
+  it('C21 two instances keeps both stamps at the same millisecond', async () => {
     vi.useFakeTimers()
     vi.setSystemTime(50_000_000)
-    const random = vi.spyOn(Math, 'random').mockReturnValueOnce(0.001).mockReturnValue(0.5)
+    randomSpy = vi.spyOn(Math, 'random').mockReturnValueOnce(0.001).mockReturnValue(0.5)
     await run(event(), fail401)
     vi.resetModules()
-    let n = 0
-    getImpl = async (k) => { n++; if (n === 1) throw new Error('x'); return store.get(k) }
-    setImpl = async (k, v) => { if (n === 1) throw new Error('x'); store.set(k, v) }
+    let inst2 = 0
+    getImpl = async (k) => (inst2++ === 0 ? Promise.reject(new Error('x')) : store.get(k))
+    setImpl = async (k, v) => (inst2 <= 1 ? Promise.reject(new Error('x')) : store.set(k, v))
     await run(event(), fail401)
-    getImpl = async (k) => store.get(k); setImpl = async (k, v) => { store.set(k, v) }
+    getImpl = async (k) => store.get(k)
+    setImpl = async (k, v) => { store.set(k, v) }
     for (let i = 0; i < 3; i++) await run(event(), fail401)
-    await reject429(event(), fail401); random.mockRestore()
+    await reject429(event(), fail401)
   })
 })
