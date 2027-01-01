@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const PIN_INTERVIEW = '314159'
 const PIN_EDIT = '271828'
-const WRONG = ['100001', '100002', '100003', '100004', '100005'] as const
+const OTHERS = ['100001', '100002', '100003', '100004', '100005'] as const
 const IP_SHARED = '10.0.0.1'
 
 type RouteLoader = () => Promise<{ default: (event: TestEvent) => Promise<unknown> }>
@@ -80,8 +80,8 @@ const loadEdit = () => import('../server/api/auth/edit')
 const interviewCookie = 'sf_interview_session'
 const editCookie = 'sf_edit_session'
 
-async function fiveWrong(loader: RouteLoader) {
-  for (const value of WRONG) {
+async function sendOthers(loader: RouteLoader) {
+  for (const value of OTHERS) {
     const r = await post(loader, value)
     expect(r.status).toBe(401)
   }
@@ -89,13 +89,13 @@ async function fiveWrong(loader: RouteLoader) {
 
 describe('interview sign-in route', () => {
   it('refuses a sixth POST with the configured passcode and sets no cookie', async () => {
-    await fiveWrong(loadInterview)
+    await sendOthers(loadInterview)
     const r = await post(loadInterview, PIN_INTERVIEW)
     expect(r.status).toBe(429)
     expect(jar.has(interviewCookie)).toBe(false)
   })
 
-  it('sets the session cookie when the passcode is accepted under the limit', async () => {
+  it('sets the session cookie for the configured passcode', async () => {
     const r = await post(loadInterview, PIN_INTERVIEW)
     expect(r.status).toBe(200)
     expect(jar.has(interviewCookie)).toBe(true)
@@ -104,13 +104,13 @@ describe('interview sign-in route', () => {
 
 describe('edit sign-in route', () => {
   it('refuses a sixth POST with the configured passcode and sets no cookie', async () => {
-    await fiveWrong(loadEdit)
+    await sendOthers(loadEdit)
     const r = await post(loadEdit, PIN_EDIT)
     expect(r.status).toBe(429)
     expect(jar.has(editCookie)).toBe(false)
   })
 
-  it('sets the session cookie when the passcode is accepted under the limit', async () => {
+  it('sets the session cookie for the configured passcode', async () => {
     const r = await post(loadEdit, PIN_EDIT)
     expect(r.status).toBe(200)
     expect(jar.has(editCookie)).toBe(true)
@@ -118,11 +118,11 @@ describe('edit sign-in route', () => {
 })
 
 describe('shared sign-in routes', () => {
-  it('uses one budget across interview and edit', async () => {
-    for (const value of WRONG.slice(0, 3)) {
+  it('both routes share one list', async () => {
+    for (const value of OTHERS.slice(0, 3)) {
       expect((await post(loadInterview, value)).status).toBe(401)
     }
-    for (const value of WRONG.slice(3, 5)) {
+    for (const value of OTHERS.slice(3, 5)) {
       expect((await post(loadEdit, value)).status).toBe(401)
     }
     expect((await post(loadInterview, PIN_INTERVIEW)).status).toBe(429)
