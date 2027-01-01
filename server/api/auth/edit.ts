@@ -1,4 +1,5 @@
 import { issueEditToken, verifyPasscode, EDIT_TOKEN_TTL_MS } from '../../utils/editAuth'
+import { checkSignIn } from '../../utils/signInCheck'
 import {
   EDIT_SESSION_COOKIE,
   setSessionCookie,
@@ -31,7 +32,7 @@ export default defineEventHandler(async (event) => {
   const passcode =
     body && typeof body.passcode === 'string' ? body.passcode.trim() : ''
 
-  const auth = verifyPasscode(passcode)
+  const auth = await checkSignIn(event, () => verifyPasscode(passcode))
   if (!auth.ok) {
     throw createError({
       statusCode: auth.status,

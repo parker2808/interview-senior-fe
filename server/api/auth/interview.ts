@@ -3,6 +3,7 @@ import {
   issueInterviewToken,
   verifyInterviewPasscode,
 } from '../../utils/interviewAuth'
+import { checkSignIn } from '../../utils/signInCheck'
 import {
   INTERVIEW_SESSION_COOKIE,
   setSessionCookie,
@@ -35,7 +36,7 @@ export default defineEventHandler(async (event) => {
   const passcode =
     body && typeof body.passcode === 'string' ? body.passcode.trim() : ''
 
-  const auth = verifyInterviewPasscode(passcode)
+  const auth = await checkSignIn(event, () => verifyInterviewPasscode(passcode))
   if (!auth.ok) {
     throw createError({
       statusCode: auth.status,
