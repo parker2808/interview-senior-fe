@@ -267,8 +267,7 @@ describe('checkSignIn', () => {
     expect(getSpy).toBe(1)
     getSpy = 0
     await reject429(event(h), fail401)
-    expect(getSpy).toBe(0)
-    expect(setSpy).toBe(0)
+    expect([getSpy, setSpy]).toEqual([0, 0])
   })
   it('C18 oldest key is dropped', async () => {
     const hdrA = { 'x-real-ip': '203.0.113.7' }
