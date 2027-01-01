@@ -52,6 +52,7 @@
 
 ## 8. Open items / status
 
+- Branch fix/pin-button-contrast: The PIN form button text is readable in the dark theme; checked by tests/interview-pin-gate-contrast.test.ts. No merge in this pass.
 - Branch fix/signin-check-routes: The two sign-in routes now run the shared server check; checked by tests/auth-signin-routes.test.ts. No merge in this pass.
 - Branch refactor/signin-check: Added a server check for sign-in requests, not used by a route yet; checked by tests/auth-signin-check.test.ts. No merge in this pass.
 - Branch refactor/signin-headers: The two sign-in routes now answer same-origin pages only; checked by tests/auth-signin-headers.test.ts. No merge in this pass.
@@ -157,6 +158,7 @@
 - (uncertain) anything not confirmed by Parker is listed here before acting on it.
 
 ## 9. Changelog
+- 2027-01-01: The PIN form button text is readable in the dark theme; checked by tests/interview-pin-gate-contrast.test.ts.
 - 2027-01-01: The two sign-in routes now run the shared server check; checked by tests/auth-signin-routes.test.ts. No merge in this pass.
 - 2027-01-01: Added a server check for sign-in requests, not used by a route yet; checked by tests/auth-signin-check.test.ts. No merge in this pass.
 - 2027-01-01: The two sign-in routes now answer same-origin pages only; checked by tests/auth-signin-headers.test.ts.

@@ -103,7 +103,7 @@ function onSubmit(e: Event) {
         </p>
         <button
           type="submit"
-          class="mt-5 min-h-11 w-full rounded-lg bg-accent px-4 text-sm font-semibold text-white disabled:opacity-50"
+          class="mt-5 min-h-11 w-full rounded-lg bg-accent px-4 text-sm font-semibold text-surface-elevated disabled:opacity-50"
           :disabled="unlocking || digits.length !== 6"
         >
           {{ unlocking ? $t('interview.unlocking') : $t('interview.unlock') }}
