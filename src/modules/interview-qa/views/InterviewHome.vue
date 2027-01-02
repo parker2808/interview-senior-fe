@@ -238,7 +238,7 @@ async function onUnlock(passcode: string) {
               class="min-h-9 rounded-lg px-2.5 text-xs font-semibold"
               :class="
                 categoryFilter === 'all'
-                  ? 'bg-accent text-white'
+                  ? 'bg-accent text-surface-elevated'
                   : 'border border-line bg-white'
               "
               @click="categoryFilter = 'all'"
@@ -252,7 +252,7 @@ async function onUnlock(passcode: string) {
               class="min-h-9 rounded-lg px-2.5 text-xs font-semibold"
               :class="
                 categoryFilter === cat.id
-                  ? 'bg-accent text-white'
+                  ? 'bg-accent text-surface-elevated'
                   : 'border border-line bg-white'
               "
               @click="categoryFilter = cat.id"
@@ -330,7 +330,7 @@ async function onUnlock(passcode: string) {
                   class="min-h-9 rounded-lg px-2.5 text-xs font-semibold"
                   :class="
                     categoryFilter === 'all'
-                      ? 'bg-accent text-white'
+                      ? 'bg-accent text-surface-elevated'
                       : 'border border-line bg-white'
                   "
                   @click="categoryFilter = 'all'"
@@ -344,7 +344,7 @@ async function onUnlock(passcode: string) {
                   class="min-h-9 rounded-lg px-2.5 text-xs font-semibold"
                   :class="
                     categoryFilter === cat.id
-                      ? 'bg-accent text-white'
+                      ? 'bg-accent text-surface-elevated'
                       : 'border border-line bg-white'
                   "
                   @click="categoryFilter = cat.id"
