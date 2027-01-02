@@ -52,6 +52,7 @@
 
 ## 8. Open items / status
 
+- Branch docs/study-pack-published / Phase 38: README EN/VI and docs/study-pack-template.md note that a study pack is published, listed on `/study-pages`, and opens with the interview PIN. No merge in this pass.
 - Branch fix/filter-button-contrast: Selected interview filter buttons stay readable in the dark theme; checked by tests/interview-filter-contrast.test.ts. No merge in this pass.
 - Branch fix/pin-button-contrast: The PIN form button text is readable in the dark theme; checked by tests/interview-pin-gate-contrast.test.ts. No merge in this pass.
 - Branch fix/signin-check-routes: The two sign-in routes now run the shared server check; checked by tests/auth-signin-routes.test.ts. No merge in this pass.
@@ -159,6 +160,7 @@
 - (uncertain) anything not confirmed by Parker is listed here before acting on it.
 
 ## 9. Changelog
+- 2027-01-02: Phase 38 — README EN/VI and study-pack-template.md note that a study pack is published, listed on `/study-pages`, and opens with the interview PIN; this context updated.
 - 2027-01-02: Selected interview filter buttons stay readable in the dark theme; checked by tests/interview-filter-contrast.test.ts.
 - 2027-01-01: The PIN form button text is readable in the dark theme; checked by tests/interview-pin-gate-contrast.test.ts.
 - 2027-01-01: The two sign-in routes now run the shared server check; checked by tests/auth-signin-routes.test.ts. No merge in this pass.

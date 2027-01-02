@@ -164,7 +164,7 @@ node scripts/check-study-lock.mjs --content <content-dir>
 ```sh
 INTERVIEW_PASSCODE=<six digits> CONTENT_LOCAL_PATH=<content-copy> npm run dev
 ```
-- Open `http://localhost:3000/study-pages/<slug>` and enter the same six digits. The `/study-pages` menu does not list packs yet.
+- Open `http://localhost:3000/study-pages/<slug>` and enter the same six digits. The `/study-pages` menu lists published packs.
 - Do not commit the `published` change unless the owner asked to publish.
 
 ## Checklist
